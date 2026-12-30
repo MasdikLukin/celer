@@ -2,6 +2,7 @@
 // Programs that don't import canvas never link the adapter or frameworks.
 use std::{env, fs, path::PathBuf, process::Command};
 fn main() {
+    println!("cargo:rerun-if-changed=compiler/src/errors.hpp");
     println!("cargo:rerun-if-changed=canvas");
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     build_io(&out);
@@ -11,32 +12,6 @@ fn main() {
         assert!(path.is_absolute());
         println!("cargo:rustc-env=CELER_EXPORT_ZIG={}", path.display());
         println!("cargo:rerun-if-changed={}", path.display());
-    }
-    for (platform, triple) in [
-        ("windows", "x86_64-windows-gnu"),
-        ("linux", "x86_64-linux-musl"),
-    ] {
-        let mut jobs = vec![];
-        for name in ["files", "json", "toml"] {
-            let object = out.join(format!("{platform}-{name}.o"));
-            if let Some(path) = &zig {
-                jobs.push(
-                    Command::new(path)
-                        .args(["c++", "-target", triple, "-std=c++17", "-O2", "-c", "-I"])
-                        .arg(&out)
-                        .arg(format!("compiler/io/{name}.cpp"))
-                        .arg("-o")
-                        .arg(object)
-                        .spawn()
-                        .unwrap(),
-                );
-            } else {
-                fs::write(object, []).unwrap();
-            }
-        }
-        for mut job in jobs {
-            assert!(job.wait().unwrap().success(), "Export SDK build failed");
-        }
     }
     let mut header = String::from(
         "#pragma once\n#include <string>\n#include <cstdint>\nnamespace Canvas {\nvoid finish();\n",
@@ -78,6 +53,36 @@ fn main() {
     }
     header += "}\n";
     fs::write(out.join("canvas.hpp"), header).unwrap();
+    for (platform, triple) in [
+        ("windows", "x86_64-windows-gnu"),
+        ("linux", "x86_64-linux-gnu.2.31"),
+    ] {
+        let mut jobs = vec![];
+        for name in ["canvas", "files", "json", "toml"] {
+            let object = out.join(format!("{platform}-{name}.o"));
+            if let Some(path) = &zig {
+                jobs.push(
+                    Command::new(path)
+                        .args(["c++", "-target", triple, "-std=c++17", "-O2", "-c", "-I"])
+                        .arg(&out)
+                        .arg(if name == "canvas" {
+                            "canvas/opengl.cpp".into()
+                        } else {
+                            format!("compiler/io/{name}.cpp")
+                        })
+                        .arg("-o")
+                        .arg(object)
+                        .spawn()
+                        .unwrap(),
+                );
+            } else {
+                fs::write(object, []).unwrap();
+            }
+        }
+        for mut job in jobs {
+            assert!(job.wait().unwrap().success(), "Export SDK build failed");
+        }
+    }
     if env::var("CARGO_CFG_TARGET_OS").unwrap() == "macos" {
         let status = Command::new("/usr/bin/clang++")
             .args([

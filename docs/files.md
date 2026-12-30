@@ -1,4 +1,4 @@
-# Файлы и данные в Celer 0.1.0
+# Файлы и данные в Celer 0.1.2
 
 В Studio откройте **Examples → Files and data**. Шесть [примеров](../Studio/examples) можно запускать повторно. Они создают отдельную временную папку и удаляют свои файлы либо работают в памяти.
 
@@ -88,3 +88,19 @@ print(loaded.get("level").as_int())
 Все три парсера загружают документ целиком и используют тот же лимит текста. См. [JSON](../Studio/examples/saves.cel), [CSV](../Studio/examples/tables.cel), [список сигнатур](../compiler/io/api.txt) и [результаты измерений](../benchmarks/io/README.md).
 
 Компилятор поставляется с nlohmann/json 3.11.3 и toml++ 3.4.0. Исходные заголовки и лицензии MIT находятся в [vendor](../compiler/io/vendor). В исполняемый файл подключаются только запрошенные парсеры JSON и TOML.
+
+## Закрытие файла при выходе из блока
+
+```python
+import std.fs as fs
+
+try:
+    with fs.open("notes.txt") as file:
+        print(file.read_line())
+except FileNotFoundError:
+    print("No notes yet")
+except IOError as e:
+    print(e.message)
+```
+
+Блок with закрывает поток при выходе, в том числе через return или исключение. Если файл открыт отдельно, можно сразу написать `defer file.close()`. [Запускаемый пример](../Studio/examples/recovery.cel) создаёт и удаляет временный каталог.

@@ -2,7 +2,7 @@
 const past=[],future=[]
 let destination,chooser,searchID=0,searchTimer
 const titles={everywhere:'Поиск везде',quick:'Найти файл',global:'Поиск по проекту',recent:'Недавние файлы'}
-const actions={tests:'Запустить тесты файла  ⇧⌘T',docs:'Документация',contextHelp:'Контекстная справка',quick:'Найти файл  ⌘P',global:'Поиск по проекту  ⇧⌘F',recent:'Недавние файлы  ⌘E',replace:'Найти и заменить  ⌘R',definition:'К объявлению  F12',fix:'Быстрое исправление  ⌥Enter',back:'Назад  ⌘[',forward:'Вперёд  ⌘]',prefs:'Настройки',split:'Разделить редактор',zen:'Режим Zen',home:'Список проектов  ⇧⌘P',run:'Запустить файл',outline:'Структура',side:'Панель проекта',open:'Открыть файл',new:'Новый файл',save:'Сохранить'}
+const actions={format:'Форматировать код',symbolRename:'Переименовать совпадения',usages:'Найти использования',history:'История сеанса',bench:'Запустить бенчмарк',tests:'Запустить тесты файла  ⇧⌘T',docs:'Документация',contextHelp:'Контекстная справка',quick:'Найти файл  ⌘P',global:'Поиск по проекту  ⇧⌘F',recent:'Недавние файлы  ⌘E',replace:'Найти и заменить  ⌘R',definition:'К объявлению  F12',fix:'Быстрое исправление  ⌥Enter',back:'Назад  ⌘[',forward:'Вперёд  ⌘]',prefs:'Настройки',split:'Разделить редактор',zen:'Режим Zen',home:'Список проектов  ⇧⌘P',run:'Запустить файл',outline:'Структура',side:'Панель проекта',open:'Открыть файл',new:'Новый файл',save:'Сохранить'}
 function notice(text){
  $('toast').textContent=text;$('toast').hidden=false
  clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,3000)

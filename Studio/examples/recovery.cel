@@ -1,0 +1,28 @@
+// The caller chooses which failures to handle.
+import std.fs as fs
+import std.path as path
+
+func load(filename: str) -> Result[str, str]:
+    let text = fs.read(filename)?
+    return Ok(text)
+
+func first(filename: str) -> str:
+    let reader = fs.open(filename)
+    defer reader.close()
+    return reader.read_line()
+
+let folder = fs.temp_dir()
+let filename = path.join(folder, "notes.txt")
+try:
+    print(load(filename).is_err())
+    with fs.open(filename, "w") as output:
+        output.write_line("First note")
+    print(first(filename))
+    fs.remove(filename)
+    print(fs.read(filename))
+except FileNotFoundError:
+    print("No more notes")
+except Error as e:
+    print(e.message)
+finally:
+    fs.rmdir(folder)

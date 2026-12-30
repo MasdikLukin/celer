@@ -4,8 +4,8 @@ const paths={tests:'M8 3h8 M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3 M8 14h8',book
 function icon(e){e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[e.dataset.i]+'"/></svg>'}
 document.querySelectorAll('i').forEach(icon)
 function el(p,t,cls,text=''){let e=document.createElement(t);e.className=cls;e.textContent=text;p.append(e);return e}
-const keys='func operator var let const if else elif for in repeat loop test while do match case break continue pass return yield from import as is not and or div true false null class struct enum interface extend type distinct property get set mut static public private protected internal override abstract final self weak ref unsafe async await spawn parallel serial react watch state on unit comptime macro emit require ensure using with defer try except finally raise assert immutable lazy operator'.split(' ')
-const types='int float uint byte str char any bool void list dict array set tuple Result Channel Atomic Mutex i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64'.split(' ')
+const keys='func operator var let const if else elif for in repeat loop test while do match case break continue pass return yield from import as is not and or div true false null Some None Ok Err class struct enum interface extend type distinct property get set mut static public private protected internal override abstract final self weak ref unsafe async await spawn parallel serial react watch state on unit comptime macro emit require ensure using with defer try except finally raise assert immutable lazy operator'.split(' ')
+const types='int float uint byte str char any bool void list dict array set tuple Option Error ValueError FileNotFoundError IOError IndexError KeyError ZeroDivisionError OverflowError RuntimeError Result Channel Atomic Mutex i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64'.split(' ')
 CodeMirror.defineMode('celer',()=>({
  startState:()=>({block:'',def:false}),
  token(s,a){
@@ -17,6 +17,7 @@ CodeMirror.defineMode('celer',()=>({
  if(s.match(/^r?"""/)){a.block='"""';return 'string'}
  if(s.match(/^(?:r"[^"]*"?|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/))return 'string'
  if(s.match(/^@[\w]+/))return 'meta'
+ if(s.match(/^0x[\da-f]+/i))return 'number'
  if(s.match(/^\d[\w]*(?:\.\d\w*)?/))return 'number'
  if(s.match(/^[\p{L}_][\p{L}\p{N}_]*/u)){
  let word=s.current(),def=a.def;a.def=['func','struct','class','enum','interface','type'].includes(word)
@@ -33,7 +34,10 @@ function collectionMethods(type){
  const fields=type?.slice(name.length+1,-1)||''
  const first=fields.split(',')[0].trim()||'T'
  const methods={
-  list:[['append',tr('значение: ')+fields],['remove',tr('значение: ')+fields],['reserve',tr('ёмкость: int')],['clear','']],
+  list:[['append',tr('значение: ')+fields],['remove',tr('значение: ')+fields],['reserve',tr('ёмкость: int')],['clear',''],
+    ...['sort','shuffle','reverse','sum','min','max','average','first','last','unique','flatten'].map(x=>[x,'']),
+    ...['filter','map','find','any','all','count','sort_by'].map(x=>[x,'x => …']),
+    ['insert','index: int, value: '+fields],['chunk','size: int'],['zip','other: list']],
   set:[['add',tr('значение: ')+fields],['remove',tr('значение: ')+fields],['clear','']],
   dict:[['remove',tr('ключ: ')+first],['clear','']]
  }
@@ -75,10 +79,24 @@ function completions(c){
  const vars=visibleDeclarations(c,p.line)
  const from={line:p.line,ch:p.ch-prefix.length}
  const imports=c.imports||new Map()
- const receiver=c.getLine(p.line).slice(0,from.ch).match(/([\p{L}_][\p{L}\p{N}_.]*)\s*\.$/u)
+ const receiver=c.getLine(p.line).slice(0,from.ch).match(/([\p{L}_][\p{L}\p{N}_.]*)\s*(\?)?\.$/u)
  if(receiver){
   const d=vars.find(v=>v.name===receiver[1])
-  const list=collectionMethods(d?.type).concat(recordMembers(c,receiver[1],d,p.line)).filter(m=>m.text.startsWith(prefix))
+  const raw=d?.type||''
+  const inner=raw.endsWith('?')?raw.slice(0,-1):raw.match(/^Option\[(.+)\]$/)?.[1]
+  const type=receiver[2]&&inner?inner:raw
+  const list=collectionMethods(type).concat(recordMembers(c,receiver[1],d&&{...d,type},p.line)).filter(m=>m.text.startsWith(prefix))
+  const methods=inner&&!receiver[2]?['is_some','is_none','unwrap']:
+   type.startsWith('Result[')?['is_ok','is_err','unwrap','unwrap_err']:
+   type==='str'?['upper','lower','len','trim','replace','repeat','starts_with','ends_with','contains','capitalize','split']:['int','float'].includes(receiver[1])?['parse']:[]
+  for(const text of methods.filter(x=>x.startsWith(prefix))){
+   list.push({text,displayText:text+(text==='parse'?'(text: str) → '+receiver[1]+'?':'()'),
+    hint(view,data){
+     const call=!view.getLine(data.to.line).slice(data.to.ch).startsWith('(')
+     view.replaceRange(text+(call?'()':''),data.from,data.to,'complete')
+     if(call&&text==='parse')view.setCursor(data.from.line,data.from.ch+text.length+1)
+    }})
+  }
   for(const [key,origin] of imports){
    if(!key.startsWith(receiver[1]+'.'))continue
    const text=key.slice(receiver[1].length+1)
@@ -181,10 +199,11 @@ function select(f){
  $('find').hidden=true;draw();symbols();cm.focus();$('tabs').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function add(f){
+ rememberSource(f,f.text)
  f.crlf=f.text.includes('\r\n');f.doc=new CodeMirror.Doc(f.text,'celer',0);f.gen=f.doc.changeGeneration()
  f.doc.on('change',()=>{if(f.testErrors?.length)clearTestErrors(f)})
  f.pinned=!!restoring.get(f.id)?.pinned
- docs.push(f);select(f);afterRead(f)
+ docs.push(f);select(f);afterRead(f);renameFile(f)
 }
 function activate(id){let f=docs.find(f=>f.id===id);if(f)select(f);else post('read',id)}
 function project(data){
@@ -216,6 +235,7 @@ function find(back=false,first=false){
  $('searchResult').textContent='';cm.setSelection(c.from(),c.to());cm.scrollIntoView(c.from(),60)
 }
 function receive(cmd,data){
+ if(toolsCommand(cmd,data))return
  if(cmd==='language')return setLanguage(data)
  if(navigateCommand(cmd,data))return
  switch(cmd){
@@ -239,7 +259,7 @@ function receive(cmd,data){
   $('runlabel').textContent=tr('Остановить')
   $('runfile').textContent=tr('Экспорт проекта')+' · '+({macos:'macOS',windows:'Windows',linux:'Linux'})[data]
   $('exit').className=''
-  $('exit').textContent=tr('Celer 0.1.0 · Компиляция…')
+  $('exit').textContent=tr('Celer 0.1.2 · Компиляция…')
   $('output').textContent=tr('Первая сборка для новой платформы может занять несколько минут.')
   break
  case 'docs':post('documentation');break
@@ -265,6 +285,7 @@ function receive(cmd,data){
   const f=docs.find(f=>f.id===data.old)
   if(!f)break
   const renamed=f.id!==data.id||f.name!==data.name||f.path!==data.path
+  rememberSource(f,data.text)
   Object.assign(f,data)
   if(f.doc.getValue(f.crlf?'\r\n':'\n')===data.text)f.gen=f.doc.changeGeneration()
   updateModified(f)
@@ -300,6 +321,7 @@ initFeatures()
 initAssist()
 initNavigation()
 setupWorkspace()
+setupTools(cm)
 bindLabels(document.body)
 document.addEventListener('studio-language',()=>{
  if(active){updateModified(active);symbols();showIssue()}
@@ -367,7 +389,7 @@ function startRun(testLine=null){
  $('runlabel').textContent=tr('Остановить')
  $('runfile').textContent=target.name+(dirty(target)?tr(' · из редактора'):'')
  $('exit').className=''
- $('exit').textContent=tr('Celer 0.1.0 · Компиляция…')
+ $('exit').textContent=tr('Celer 0.1.2 · Компиляция…')
  $('output').textContent=''
  post(testLine===null?'run':'tests',target.id,{line:String(testLine??0),name:target.name,text:target.doc.getValue(),edits:moduleEdits(target)})
  cm.focus()
@@ -412,7 +434,7 @@ function finishRun({status,output,buildFailed}){
  $('play').title=tr('Запустить ⌘Enter')
  $('runlabel').textContent=tr('Запустить')
  $('exit').className=status?'failed':'success'
- $('exit').textContent='Celer 0.1.0 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
+ $('exit').textContent='Celer 0.1.2 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
  if(buildFailed||/^.+\.cel:\d+:1: E0501/m.test(output))showBuildError(output,runTarget)
  else $('output').textContent=output
  $('output').scrollTop=0

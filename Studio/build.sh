@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 out="Celer Studio.app/Contents"
 mkdir -p "$out/MacOS" "$out/Resources"
 mkdir -p "$out/Resources/licenses"
+cp ../canvas/vendor/raylib/LICENSE "$out/Resources/licenses/LICENSE.raylib"
 cp ../compiler/io/vendor/LICENSE.* "$out/Resources/licenses/"
 cp -R ui "$out/Resources/"
 mkdir -p "$out/Resources/docs/site"
@@ -43,7 +44,7 @@ fi
 cargo build --release --offline --manifest-path ../Cargo.toml
 cp ../target/release/celer "$out/MacOS/celer"
 codesign --force -s - "$out/MacOS/celer"
-swiftc -target arm64-apple-macosx14.0 -module-cache-path /tmp/celer-swift-cache main.swift Localization.swift LaunchView.swift StudioWindow.swift Documentation.swift Runner.swift Export.swift Projects.swift -o "$out/MacOS/CelerStudio"
+swiftc -O -target arm64-apple-macosx14.0 -module-cache-path /tmp/celer-swift-cache main.swift Localization.swift LaunchView.swift StudioWindow.swift Documentation.swift Runner.swift Export.swift Projects.swift -o "$out/MacOS/CelerStudio"
 icons=$(mktemp -d)/Studio.iconset
 mkdir "$icons"
 swift -module-cache-path /tmp/celer-swift-cache icon.swift "$icons"

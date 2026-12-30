@@ -1,6 +1,6 @@
 # Celer Canvas
 
-Canvas is the graphics module bundled with Celer 0.1.0 for macOS. It opens a native window and draws via Metal. No package install, project manifest or explicit main function is required. The examples in this guide target Apple Silicon with the Xcode command-line tools installed.
+Canvas ships with Celer 0.1.2. The macOS adapter uses Metal. Windows x86-64 and Linux x86-64 use raylib 5.5 and desktop OpenGL 3.3. No package install, project manifest or explicit main function is required. The portable adapter shares the retained scene and animation logic. It uses raylib loaders for images, OBJ/MTL and streamed audio. Font selection, lighting, audio formats and frame pacing can differ. Linux needs glibc 2.31 or newer and X11 or XWayland. Cross-built previews still need testing on native desktops.
 
 ![Canvas renderer test with two buttons and a shaded cube](canvas-preview.png)
 

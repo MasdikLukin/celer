@@ -44,7 +44,7 @@
 GUI Application · скоро|GUI Application · coming soon|Графічна програма · незабаром
 Game · скоро|Game · coming soon|Гра · незабаром
 Компилятор|Compiler|Компілятор
-Celer 0.1.0 · встроенный|Celer 0.1.0 · bundled|Celer 0.1.0 · вбудований
+Celer 0.1.2 · встроенный|Celer 0.1.2 · bundled|Celer 0.1.2 · вбудований
 Добавить Hello World|Include Hello World|Додати Hello World
 Создать проект|Create Project|Створити проєкт
 Закреплённые|Pinned|Закріплені
@@ -218,7 +218,7 @@ Unicode, индексы, срезы и многострочный текст|Uni
 Нет точки входа. Проверьте [build] entry в celer.toml|No entry point. Check [build] entry in celer.toml|Немає точки входу. Перевірте [build] entry у celer.toml
 Остановить|Stop|Зупинити
 · из редактора|· from editor|· з редактора
-Celer 0.1.0 · Компиляция…|Celer 0.1.0 · Compiling…|Celer 0.1.0 · Компіляція…
+Celer 0.1.2 · Компиляция…|Celer 0.1.2 · Compiling…|Celer 0.1.2 · Компіляція…
 Остановлено|Stopped|Зупинено
 Ошибка|Error|Помилка
 · Код|· Exit code|· Код
@@ -470,3 +470,30 @@ return вне функции|return outside a function|return поза функ�
 Тесты функций|Function tests|Тести функцій
 Запуск отдельных тестов и проверка assert|Run individual tests and check assertions|Запуск окремих тестів і перевірка assert
 Проверка не пройдена|Assertion failed|Перевірка не пройшла
+
+Значение или null|Value or null|Значення або null
+Безопасный доступ, разбор чисел и сужение типа|Safe access, parsing numbers and type narrowing|Безпечний доступ, розбір чисел і звуження типу
+Результат или ошибка|Result or error|Результат або помилка
+Возврат Ok и Err, передача ошибки через ?|Return Ok and Err and propagate errors with ?|Повернення Ok та Err і передавання помилок через ?
+Исключения и файлы|Exceptions and files|Винятки й файли
+Закрытие файлов через with и defer, обработка исключений|File cleanup with defer and with blocks, exception handling|Закриття файлів через with і defer, обробка винятків
+Проверьте значение на null или используйте ?.|Check for null or use ?.|Перевірте значення на null або використайте ?.
+Canvas использует Metal на macOS и OpenGL на Windows и Linux.|Canvas uses Metal on macOS and OpenGL on Windows and Linux.|Canvas використовує Metal на macOS і OpenGL на Windows та Linux.
+Цепочки операций|Function chains|Ланцюжки операцій
+Лямбды и распаковка|Lambdas and unpacking|Лямбди та розпакування
+Текст Unicode|Unicode text|Текст Unicode
+Строки и конвейеры|Strings and pipelines|Рядки та конвеєри
+Библиотеки|Libraries|Бібліотеки
+Векторы, матрицы и цвета|Vectors, matrices and colors|Вектори, матриці та кольори
+Измерения|Measurements|Вимірювання
+Таймер и журнал|Timer and logging|Таймер і журнал
+Форматировать код|Format code|Форматувати код
+Найти использования|Find usages|Знайти використання
+Переименовать совпадения|Rename matching identifiers|Перейменувати збіги
+История сеанса|Session history|Історія сеансу
+Запустить бенчмарк|Run benchmark|Запустити бенчмарк
+Измерение…|Measuring…|Вимірювання…
+1 прогрев и 9 запусков|1 warmup and 9 timed runs|1 прогрів і 9 запусків
+Проверьте совпадения, включая одноимённые переменные.|Review matches, including unrelated variables with the same name.|Перевірте збіги, зокрема однойменні змінні.
+Применить|Apply|Застосувати
+Файл изменился|File changed|Файл змінився

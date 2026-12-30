@@ -107,7 +107,7 @@ function configure(c){
  c.setOption('configureMouse',(_,repeat,e)=>({unit:e.altKey?'char':undefined,addNew:e.altKey||e.metaKey}))
  c.addKeyMap({'Cmd-D':v=>lineAction(v,'duplicate'),'Cmd-Backspace':v=>lineAction(v,'delete'),
  'Alt-Up':v=>lineAction(v,'up'),'Alt-Down':v=>lineAction(v,'down'),Enter:multiEnter})
- c.setOption('foldOptions',{rangeFinder:CodeMirror.fold.indent,widget:' … '})
+ c.setOption('foldOptions',{rangeFinder:foldRange,widget:' … '})
  c.on('renderLine',(v,l,node)=>{
   const columns=CodeMirror.countColumn(l.text,null,4)
   if(columns>=4&&$('guides')?.checked){

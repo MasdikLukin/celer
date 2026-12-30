@@ -1,0 +1,10 @@
+// Normalize a display name and validate optional input.
+let value = "  ПРИВІТ  "
+    |> trim
+    |> lower
+    |> capitalize
+print(value)
+print("one,two,three".replace("two", "2").split(","))
+let name: str? = "Celer"
+if name != null and name.len() > 3:
+    print(name.upper().repeat(2))

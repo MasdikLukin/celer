@@ -11,6 +11,11 @@ function referenceFor({name,module,owner,signature,comment,source}){
   ]}
   return ['local']
  }
+ if(!module&&['null','Option','Some','None','parse','upper','lower','is_some','is_none'].includes(name))return ['nullable']
+ if(['Result','Ok','Err','is_ok','is_err','unwrap','unwrap_err'].includes(name))return ['results']
+ if(['try','except','raise','finally','defer','with','Error','ValueError','IOError','FileNotFoundError','IndexError','KeyError','OverflowError','ZeroDivisionError','RuntimeError'].includes(name))return ['recovery']
+ if(['random','datetime','os','time','uuid','color','log','matrix','vector','regex'].includes(module?.replace(/^std\./,''))||owner==='Timer')return ['toolkit']
+ if(['trim','replace','repeat','split','starts_with','ends_with','capitalize','filter','map','sum','average','sort_by','zip','chunk','any','all','flatten','unique','find'].includes(name)&&owner)return ['express']
  const family=({'File':'fs','Json':'json','Toml':'toml'})[owner]
  const area=family||module?.replace(/^std\./,'')
  const collection=['list','dict','set'].includes(owner)

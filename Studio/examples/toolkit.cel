@@ -1,0 +1,13 @@
+// A reproducible roll, a 2D transform and a colour palette.
+import std.random as rng
+import std.color as color
+import std.vector as v
+import std.matrix as m
+import std.regex as re
+import std.datetime as dt
+rng.seed(42)
+print(rng.int(1, 6))
+print(color.hex(color.mix(0x000000, 0xFFFFFF, 0.5)))
+print(m.transform(m.translate(3.0, 4.0), v.vec3(1.0, 2.0, 1.0)))
+print(re.matches("[a-z]+", "celer"))
+print(dt.format(1700000000.0, "%Y"))

@@ -13,7 +13,7 @@ namespace IO {
 namespace fs=std::filesystem;
 [[noreturn]] static void error(const str& message){fail(("IO: "+message).c_str());}
 [[noreturn]] static void systemError(const str& path){
-    int e=errno;error(path+": "+std::strerror(e));
+    int e=errno;if(e==ENOENT)throw cel_failure("FileNotFoundError","IO: "+path+": "+std::strerror(e));error(path+": "+std::strerror(e));
 }
 static const str& rootPath(){
     static const str root=[]{

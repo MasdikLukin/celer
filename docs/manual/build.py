@@ -32,7 +32,7 @@ def rows(path):
     return (root/path).read_text().strip().splitlines()
 api={'canvas':rows('canvas/api.txt')}
 api["math"]=[n+"(x:float) float" for n in "sqrt sin cos tan floor ceil round exp log".split()]
-for line in rows('compiler/io/api.txt'):
+for line in rows('compiler/io/api.txt')+rows('compiler/src/standard.txt'):
     m,s=line.split(' ',1)
     api.setdefault(m,[]).append(s.replace('=comma','=","').replace('=r,','="r",'))
 api['methods']=[]

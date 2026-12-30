@@ -57,10 +57,8 @@ import Foundation
                 let plan=ProjectExport(root:project,entry:main,destination:destination,platform:os)
                 let job=Runner(compiler:cli)
                 let result=job.run(try String(contentsOf:main,encoding:.utf8),name:"main.cel",origin:main,export:try plan.request())
-                if os=="macos" {
-                    guard result.0==0 else {throw ExportFailure(result.1)}
-                    print(name,"OK")
-                } else {precondition(result.0 != 0 && result.1.contains("Canvas requires macOS") && job.exported==nil)}
+                guard result.0==0, job.exported != nil else {throw ExportFailure(result.1)}
+                print(name,os,"OK")
             }
         }
     }

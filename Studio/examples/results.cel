@@ -1,0 +1,17 @@
+// Keep invalid input separate from a successful zero.
+func ratio(a: float, b: float) -> Result[float, str]:
+    if b == 0.0:
+        return Err("Zero denominator")
+    return Ok(a / b)
+
+func percent(a: float, b: float) -> Result[float, str]:
+    let r = ratio(a, b)?
+    return Ok(r * 100.0)
+
+func next_id(raw: str) -> Option[int]:
+    return Some(int.parse(raw)? + 1)
+
+print(percent(1.0, 4.0))
+print(percent(1.0, 0.0))
+print(next_id("41") ?? 0)
+print(next_id("bad") ?? 0)

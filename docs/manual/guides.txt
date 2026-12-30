@@ -2,6 +2,8 @@
 # home Overview|Обзор|Огляд
 # start Quick start|Быстрый старт|Швидкий старт
 Write your first program in Studio, then turn it into a tiny ticket calculator.|Напишем первую программу в Studio и превратим её в калькулятор стоимости билетов.|Напишемо першу програму у Studio і перетворимо її на калькулятор вартості квитків.
+## Windows and Linux|Windows и Linux|Windows і Linux
+Extract the entire archive. Launch Celer Studio.exe on Windows or celer-studio on Linux. Use Ctrl+Enter to run. Keep the compiler and ziglang folders together.|Распакуйте весь архив. Запустите Celer Studio.exe в Windows или celer-studio в Linux. Запуск кода — Ctrl+Enter. Храните компилятор рядом с папкой ziglang.|Розпакуйте весь архів. Запустіть Celer Studio.exe у Windows або celer-studio у Linux. Запуск коду — Ctrl+Enter. Зберігайте компілятор поряд із текою ziglang.
 ## Set up your Mac|Подготовка Mac|Підготовка Mac
 Use an Apple Silicon Mac with Xcode Command Line Tools. Studio includes the Celer compiler. If you have the repository instead of the app, install Rust with Cargo and run these commands from the project root.|Понадобится Mac с Apple Silicon и Xcode Command Line Tools. В Studio уже есть компилятор Celer. Если у вас исходники, установите Rust с Cargo и выполните команды из корня репозитория.|Потрібен Mac з Apple Silicon та Xcode Command Line Tools. Компілятор Celer входить до Studio. Якщо у вас вихідний код, установіть Rust із Cargo й виконайте команди з кореня репозиторію.
 ~~~ Terminal raw
@@ -61,6 +63,62 @@ let title: str = "Ready"
 print(mark, title, channel)
 ~~~
 ! A new value cannot change the type of a `var`. Implicit numeric conversions must preserve precision.|Повторное присваивание не меняет тип `var`. Неявные числовые преобразования должны сохранять точность.|Повторне присвоєння не змінює тип `var`. Неявні числові перетворення мають зберігати точність.
+# express Pipelines and lambdas|Конвейеры и лямбды|Конвеєри й лямбди
+A one-argument lambda takes its parameter type from the call. In `x => x * factor`, factor is read from the surrounding scope. Bind a lambda with let or write it inside a method call. The current version specializes named lambdas at use sites. They cannot be stored in a collection or returned from a function.|Тип аргумента лямбды определяется при вызове. В `x => x * factor` значение factor берётся из внешней области. Запишите лямбду через let или внутри вызова метода. Именованные лямбды компилируются для типов в местах вызова. Их пока нельзя хранить в коллекциях или возвращать из функции.|Тип аргументу лямбди визначається під час виклику. У `x => x * factor` значення factor береться із зовнішньої області. Запишіть лямбду через let або всередині виклику методу. Іменовані лямбди компілюються для типів у місцях виклику. Їх поки не можна зберігати в колекціях чи повертати з функції.
+= pipeline
+Consecutive filter and map steps run per element in one loop. A final sum avoids allocating a list. Avoid changing the input while iterating. Use `*middle` for a rest binding and `...items` to copy elements into a new list.|Последовательные filter и map обрабатывают каждый элемент за один проход. Завершающий sum позволяет обойтись без промежуточного списка. Не меняйте исходный список при обходе. Запись `*middle` собирает остаток, а `...items` копирует элементы в новый список.|Послідовні filter і map обробляють кожен елемент за один прохід. Завершальний sum дозволяє обійтися без проміжного списку. Не змінюйте вхідний список під час обходу. Запис `*middle` збирає решту, а `...items` копіює елементи до нового списку.
+## List methods|Методы списков|Методи списків
+`sort()`, `sort_by(f)`, `reverse()`, `shuffle()` and `insert(i, x)` change the list. `unique()`, `chunk(n)`, `flatten()` and `zip(other)` create lists. `first()`, `last()`, `min()`, `max()` and `find(f)` return optional values. Use `any(f)`, `all(f)` and `count(f)` with boolean predicates. An empty average returns 0.0.|Методы `sort()`, `sort_by(f)`, `reverse()`, `shuffle()` и `insert(i, x)` меняют список. `unique()`, `chunk(n)`, `flatten()` и `zip(other)` создают списки. `first()`, `last()`, `min()`, `max()` и `find(f)` возвращают необязательные значения. В `any(f)`, `all(f)` и `count(f)` передавайте условие. Среднее пустого списка равно 0.0.|Методи `sort()`, `sort_by(f)`, `reverse()`, `shuffle()` та `insert(i, x)` змінюють список. `unique()`, `chunk(n)`, `flatten()` і `zip(other)` створюють списки. `first()`, `last()`, `min()`, `max()` та `find(f)` повертають необов’язкові значення. У `any(f)`, `all(f)` і `count(f)` передавайте умову. Середнє порожнього списку дорівнює 0.0.
+## String pipelines|Строковые конвейеры|Рядкові конвеєри
+Each pipeline step takes the previous value as its only argument. Case conversion uses Unicode scalar mappings without locale rules. The trim method strips ASCII whitespace. A non-null test can guard the right side of and.|Каждая ступень принимает предыдущее значение как единственный аргумент. Регистр меняется по таблицам Unicode без правил конкретного языка. Метод trim удаляет пробельные символы ASCII. Проверка на null позволяет безопасно вычислить правую часть and.|Кожен крок приймає попереднє значення як єдиний аргумент. Регістр змінюється за таблицями Unicode без правил конкретної мови. Метод trim видаляє пробільні символи ASCII. Перевірка на null дозволяє безпечно обчислити праву частину and.
+= words
+# toolkit Standard modules|Стандартные модули|Стандартні модулі
+These modules are bundled with the compiler. Use radians for rotations, degrees for HSV hue and values between zero and one for saturation and brightness. Matrices store rows. Regular expressions operate on UTF-8 bytes.|Эти модули входят в компилятор. Для вращений используйте радианы, для тона HSV — градусы, для насыщенности и яркости — значения от нуля до единицы. Матрицы хранят строки. Регулярные выражения работают с байтами UTF-8.|Ці модулі входять до компілятора. Для обертання використовуйте радіани, для тону HSV — градуси, для насиченості та яскравості — значення від нуля до одиниці. Матриці зберігають рядки. Регулярні вирази працюють із байтами UTF-8.
+= toolkit
+## Benchmarking|Измерение скорости|Вимірювання швидкості
+Run `celer bench measure.cel` or select Run → Run benchmark. The program runs ten times with empty input. One warmup is excluded. Timings include process startup and exclude compilation. Use a side-effect-free program. For a smaller section, use a monotonic timer.|Запустите `celer bench measure.cel` или выберите «Запуск → Запустить бенчмарк». Программа выполняется десять раз с пустым вводом. Первый прогрев исключается. Время включает запуск процесса и исключает компиляцию. Выбирайте программу без побочных эффектов. Для отдельного участка используйте монотонный таймер.|Виконайте `celer bench measure.cel` або виберіть «Запуск → Запустити бенчмарк». Програма виконується десять разів із порожнім вводом. Перший прогрів відкидається. Час включає запуск процесу й виключає компіляцію. Вибирайте програму без побічних ефектів. Для окремої ділянки використовуйте монотонний таймер.
+= measure
+## std.random
+> random
+## std.time
+> time
+## std.datetime
+> datetime
+## std.os
+> os
+## std.regex
+> regex
+## std.color
+> color
+## std.vector
+> vector
+## std.matrix
+> matrix
+## std.log
+> log
+## std.uuid
+> uuid
+# nullable Optional values|Необязательные значения|Необов’язкові значення
+Use `T?` or `Option[T]` for a value that can be missing. Write `null` or `None` for absence and `Some(x)` or simply `x` for a value. Zero, false and empty strings are present values.|Типы `T?` и `Option[T]` допускают отсутствие значения. Для отсутствия пишите `null` или `None`, для значения — `Some(x)` или просто `x`. Ноль, false и пустая строка считаются значениями.|Типи `T?` і `Option[T]` допускають відсутність значення. Пишіть `null` або `None` для відсутності та `Some(x)` або просто `x` для значення. Нуль, false й порожній рядок вважаються значеннями.
+= nullable
+## Narrowing|Сужение типа|Звуження типу
+A comparison with null narrows the type in the guarded branch. Use a new check after reassignment.|Сравнение с null сужает тип внутри защищённой ветви. После присваивания повторите проверку.|Порівняння з null звужує тип усередині захищеної гілки. Після присвоєння повторіть перевірку.
+Use `?.` to skip a member access on null. Use `?[i]` for lists, arrays, strings or dictionaries. Missing keys and out-of-range indices yield null. Negative indices count from the end. The right side of `??` and `??=` runs only on null. The latter also updates the variable.|Оператор `?.` пропускает обращение к полю или методу при null. Для списков, массивов, строк и словарей есть `?[i]`. Отсутствующий ключ и выход за границы дают null. Отрицательные индексы считаются с конца. Правая часть `??` и `??=` вычисляется только при null. Второй оператор также обновляет переменную.|Оператор `?.` пропускає звернення до поля або методу за null. Для списків, масивів, рядків і словників є `?[i]`. Відсутній ключ і вихід за межі дають null. Від’ємні індекси рахуються з кінця. Права частина `??` і `??=` обчислюється лише за null. Другий оператор також оновлює змінну.
+`int.parse(s)` and `float.parse(s)` return null for invalid numbers. Test with `is_some()` or `is_none()`. Calling `unwrap()` on null raises ValueError.|При неверном числе `int.parse(s)` и `float.parse(s)` возвращают null. Проверяйте наличие через `is_some()` и `is_none()`. Вызов `unwrap()` на null вызывает ValueError.|За хибного числа `int.parse(s)` і `float.parse(s)` повертають null. Перевіряйте наявність через `is_some()` і `is_none()`. Виклик `unwrap()` для null спричиняє ValueError.
+# results Returning errors|Возврат ошибок|Повернення помилок
+Declare `Result[T, E]` on the function or variable so the compiler knows both types. Construct `Ok(value)` or `Err(reason)`. Check `is_ok()` or `is_err()` before reading `unwrap()` or `unwrap_err()`.|Укажите `Result[T, E]` у функции или переменной, чтобы компилятор знал оба типа. Верните `Ok(value)` или `Err(reason)`. Проверьте `is_ok()` или `is_err()` перед чтением `unwrap()` или `unwrap_err()`.|Укажіть `Result[T, E]` у функції або змінної, щоб компілятор знав обидва типи. Поверніть `Ok(value)` або `Err(reason)`. Перевірте `is_ok()` або `is_err()` перед читанням `unwrap()` або `unwrap_err()`.
+= results
+Postfix `?` extracts the value or returns early with null or Err. Both results must use the same error type. For a direct file call like `fs.read(path)?`, return `Result[T, str]` to forward the error message.|Постфиксный `?` извлекает значение или досрочно возвращает null либо Err. Типы ошибок должны совпадать. Для прямого вызова `fs.read(path)?` укажите результат функции `Result[T, str]`, чтобы передать текст ошибки.|Постфіксний `?` дістає значення або достроково повертає null чи Err. Типи помилок мають збігатися. Для прямого виклику `fs.read(path)?` укажіть результат функції `Result[T, str]`, щоб передати текст помилки.
+# recovery Exceptions and cleanup|Исключения и ресурсы|Винятки та ресурси
+Use `with` to close a file when leaving its block. `defer` schedules a call at block exit, in reverse order. Arguments are read at exit. `finally` runs after the handler, even on return. If cleanup also fails while an error escapes, the original error wins.|Блок `with` закрывает файл на выходе. Вызовы `defer` выполняются при выходе из блока в обратном порядке. Аргументы читаются в момент выхода. `finally` выполняется после обработчика, даже при return. При повторной ошибке во время очистки сохраняется исходная.|Блок `with` закриває файл на виході. Виклики `defer` виконуються на виході з блоку у зворотному порядку. Аргументи читаються в момент виходу. `finally` виконується після обробника, навіть за return. За повторної помилки під час очищення зберігається початкова.
+= recovery
+Handle specific errors first. `IOError` includes `FileNotFoundError`. `Error` catches all ordinary exceptions. An unhandled Celer exception reports function names and declaration lines.|Сначала обрабатывайте конкретные ошибки. `IOError` включает `FileNotFoundError`. `Error` ловит все обычные исключения. При необработанном исключении Celer выводит имена функций и строки объявлений.|Спершу обробляйте конкретні помилки. `IOError` охоплює `FileNotFoundError`. `Error` ловить усі звичайні винятки. За необробленого винятку Celer виводить назви функцій і рядки оголошень.
+~~~
+try:
+    raise ValueError("Invalid score")
+except Error as e:
+    print(e.kind, e.message)
+~~~
 # shortcuts Short syntax & loops|Короткая запись и циклы|Короткий запис і цикли
 Declare a mutable variable with `health := 160`. It has the same static type as `var health = 160`. Update it with `=`. Use `let` for a binding that cannot be reassigned.|Запись `health := 160` объявляет изменяемую переменную того же статического типа, что и `var health = 160`. Для изменения используйте `=`. Если новое значение присваивать не нужно, выбирайте `let`.|Запис `health := 160` оголошує змінну того самого статичного типу, що й `var health = 160`. Для зміни використовуйте `=`. Якщо переприсвоєння не потрібне, обирайте `let`.
 ## Return and swap values|Возврат и обмен значениями|Повернення й обмін значеннями
@@ -444,7 +502,7 @@ Use a single ASCII separator. Quoted fields can contain line breaks. Inside a qu
 > csv
 @ Celer Canvas
 # canvas Drawing in 2D|Рисование в 2D|Малювання у 2D
-Canvas ships with Celer on macOS. Open a native window and draw with Metal in a few lines.|Canvas входит в Celer для macOS. Нескольких строк достаточно, чтобы открыть нативное окно и начать рисовать через Metal.|Canvas входить до Celer для macOS. Кількох рядків достатньо, щоб відкрити нативне вікно й почати малювати через Metal.
+Canvas uses Metal on macOS and OpenGL through raylib on Windows and Linux.|Canvas использует Metal на macOS и OpenGL через raylib на Windows и Linux.|Canvas використовує Metal на macOS і OpenGL через raylib на Windows і Linux.
 ## Your first window|Первое окно|Перше вікно
 ~~~
 from canvas import *
@@ -587,7 +645,7 @@ Open File → Export Project, choose a target and pick a destination. The first 
 + platforms
 ## Resources|Ресурсы|Ресурси
 Save `celer.toml` first. Export includes unsaved .cel edits. With `src/main.cel`, use `../assets/` for the project assets or `assets/` for resources inside src. Distribute the entire output folder.|Сначала сохраните `celer.toml`. Экспорт учитывает несохранённые правки .cel. Для `src/main.cel` путь `../assets/` ведёт к ресурсам проекта, `assets/` — к ресурсам внутри src. Передавайте всю выходную папку.|Спершу збережіть `celer.toml`. Експорт враховує незбережені зміни .cel. Для `src/main.cel` шлях `../assets/` веде до ресурсів проєкту, `assets/` — до ресурсів усередині src. Передавайте всю вихідну папку.
-! Canvas needs Metal on macOS. Studio signs the .app locally. Public distribution requires separate signing and notarization steps. Existing export folders are never overwritten.|Canvas требует Metal на macOS. Studio подписывает .app локально. Подпись для распространения и нотариальное заверение выполняются отдельно. Существующие папки экспорта не перезаписываются.|Canvas потребує Metal на macOS. Studio підписує .app локально. Підпис для розповсюдження й нотаріальне засвідчення виконуються окремо. Наявні папки експорту не перезаписуються.
+! Build macOS apps on a Mac. Windows and Linux builds need an OpenGL 3.3 driver. Linux requires glibc 2.31 or newer and X11 or XWayland.|Собирайте приложения macOS на Mac. На Windows и Linux нужен драйвер OpenGL 3.3. Для Linux требуются glibc 2.31 или новее и X11 либо XWayland.|Збирайте застосунки macOS на Mac. На Windows і Linux потрібен драйвер OpenGL 3.3. Для Linux потрібні glibc 2.31 або новіша та X11 чи XWayland.
 ## Export SDK|Модуль экспорта|Модуль експорту
 When building Studio from source, install the cross-compiler once before the build. The bundled version already includes it.|При сборке Studio из исходников установите кросс-компилятор перед сборкой. В готовой версии он уже включён.|Під час збірки Studio з вихідного коду встановіть кроскомпілятор перед збіркою. У готовій версії він уже є.
 ~~~ Terminal raw

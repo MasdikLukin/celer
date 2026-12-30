@@ -57,9 +57,9 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
     }
     menu("Celer Studio",[("Скрыть","h","hide:"),("Завершить","q","terminate:")])
     menu("Файл",[("Проекты…","P","home"),("Новый проект…","N","wizard"),("Новый файл","n","new"),("Открыть файл…","o","open"),("Открыть папку…","O","folder"),("Сохранить","s","save"),("Сохранить как…","S","as"),("Экспорт проекта…","","export"),("Закрыть вкладку","w","close")])
-    menu("Правка",[("Отменить","z","undo"),("Повторить","Z","redo"),("Вырезать","x","cut:"),("Скопировать","c","copy:"),("Вставить","v","paste:"),("Выделить всё","a","selectAll:"),("Найти","f","find"),("Комментарий","/","comment")])
+    menu("Правка",[("Форматировать код","","format"),("Переименовать совпадения","","symbolRename"),("Найти использования","","usages"),("История сеанса","","history"),("Отменить","z","undo"),("Повторить","Z","redo"),("Вырезать","x","cut:"),("Скопировать","c","copy:"),("Вставить","v","paste:"),("Выделить всё","a","selectAll:"),("Найти","f","find"),("Комментарий","/","comment")])
     menu("Навигация",[("Поиск везде","","everywhere"),("Найти файл…","p","quick"),("Недавние файлы","e","recent"),("Поиск по проекту","F","global"),("Найти и заменить","r","replace"),("К объявлению","","definition"),("Назад","[","back"),("Вперёд","]","forward"),("Быстрое исправление","","fix")])
-    menu("Запуск",[("Запустить файл","\r","run"),("Запустить тесты файла","T","tests")])
+    menu("Запуск",[("Запустить файл","\r","run"),("Запустить тесты файла","T","tests"),("Запустить бенчмарк","","bench")])
     menu("Вид",[("Настройки…",",","prefs"),("Разделить редактор","E","split"),("Режим Zen","J","zen"),("Проект","b","side"),("Структура","j","outline"),("Увеличить","=","plus"),("Уменьшить","-","minus"),("Исходный размер","0","reset")])
     menu("Справка",[("Celer Docs","","docs"),("Контекстная справка","\u{F704}","contextHelp")])
     app.mainMenu=bar
@@ -174,6 +174,15 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
                 let (_,output)=Runner().run(source,name:"check.cel",analyze:true,origin:origin,edits:edits)
                 DispatchQueue.main.async { self.send("analysis",["id":id,"output":output]) }
             }
+        case "sources":
+            let prefix=root.resolvingSymlinksInPath().path+"/"
+            let rows=searchFiles.compactMap { key,url -> [String:String]? in
+                guard url.pathExtension=="cel",url.resolvingSymlinksInPath().path.hasPrefix(prefix),
+                      let size=try? url.resourceValues(forKeys:[.fileSizeKey]).fileSize,size<4000000,
+                      let text=try? String(contentsOf:url,encoding:.utf8) else{return nil}
+                return ["id":key,"name":url.lastPathComponent,"path":url.path,"text":text]
+            }
+            send("sources",rows)
         case "search":
             searches.cancelAllOperations()
             guard let query=args["query"], !query.isEmpty else{return}
@@ -233,7 +242,7 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
                     if let url=job.exported {NSWorkspace.shared.activateFileViewerSelecting([url])}
                 }
             }
-        case "run","tests":
+        case "run","tests","bench":
             guard runner==nil, let source=args["text"], let name=args["name"] else{return}
             let origin=files[id], edits=moduleEdits(args)
             let job=Runner()
@@ -242,7 +251,7 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
                 DispatchQueue.main.async { self?.send("prompt",text) }
             }
             DispatchQueue.global(qos:.userInitiated).async {
-                let (status,output)=job.run(source,name:name,origin:origin,edits:edits,testLine:cmd=="tests" ? Int(args["line"] ?? "") ?? 0 : nil)
+                let (status,output)=job.run(source,name:name,origin:origin,edits:edits,testLine:cmd=="tests" ? Int(args["line"] ?? "") ?? 0 : nil,benchmark:cmd=="bench")
                 DispatchQueue.main.async {
                     self.runner=nil
                     if !job.buildFailed {self.scan(onlyChanges:true)}

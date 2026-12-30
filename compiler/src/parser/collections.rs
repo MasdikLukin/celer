@@ -38,6 +38,15 @@ impl<'a> Parser<'a> {
         k.intern().map_err(|e| self.error(&e))
     }
     pub(super) fn type_name(&mut self, depth: u32) -> Result<Type, String> {
+        let t = self.type_base(depth)?;
+        self.space();
+        if self.eat('?') {
+            self.space();
+            return self.compound(Maybe(t));
+        }
+        Ok(t)
+    }
+    fn type_base(&mut self, depth: u32) -> Result<Type, String> {
         if depth > 24 {
             return Err(self.error("Слишком глубокий тип"));
         }
@@ -46,18 +55,31 @@ impl<'a> Parser<'a> {
         if let Some(t) = Type::named(&id) {
             return Ok(t);
         }
-        if let Some(d) = self.records.get(&id) {
+        if let Some(d) = self.records.get(&id).filter(|_| {
+            !matches!(id.as_str(), "Option" | "Result") || self.chars.clone().next() != Some('[')
+        }) {
             return Ok(d.ty);
         }
         if id == "any" && depth > 0 {
             return Ok(Any);
         }
-        if !matches!(id.as_str(), "list" | "set" | "array" | "dict" | "tuple") {
+        if id == "Error" {
+            return Error.intern();
+        }
+        if !matches!(
+            id.as_str(),
+            "Option" | "Result" | "list" | "set" | "array" | "dict" | "tuple"
+        ) {
             return Err(self.error(&format!("Неизвестный тип {id}")));
         }
         self.expect('[')?;
         let t = self.type_name(depth + 1)?;
         let k = match id.as_str() {
+            "Option" => Maybe(t),
+            "Result" => {
+                self.expect(',')?;
+                ResultOf(t, self.type_name(depth + 1)?)
+            }
             "list" => List(t),
             "set" => Set(t),
             "array" => {
@@ -116,7 +138,7 @@ impl<'a> Parser<'a> {
         self.inner_space();
         Ok(!self.eat(close))
     }
-    fn inner_space(&mut self) {
+    pub(super) fn inner_space(&mut self) {
         loop {
             self.space();
             if self.token("//") {
@@ -188,8 +210,25 @@ impl<'a> Parser<'a> {
         };
         let mut pairs = value.is_some();
         let mut parts = vec![];
+        let mut spreads = vec![];
         if !self.eat(close) {
             loop {
+                if list && self.token("...") {
+                    let seq = self.expr(0, depth + 1)?;
+                    let Some(List(t)) = seq.ty.group() else {
+                        return Err(self.error("Expected list after ..."));
+                    };
+                    if key.is_some_and(|k| k != t) {
+                        return Err(self.error("Spread type mismatch"));
+                    }
+                    key = Some(t);
+                    spreads.push(parts.len());
+                    parts.push(seq.emit());
+                    if !self.separator(close)? {
+                        break;
+                    }
+                    continue;
+                }
                 let x = self.typed_expr(key, depth + 1)?;
                 key = Some(x.ty);
                 if !list && self.eat(':') {
@@ -231,6 +270,20 @@ impl<'a> Parser<'a> {
         };
         let array = matches!(k, Array(..));
         let ty = self.compound(k)?;
+        if !spreads.is_empty() {
+            if array {
+                return Err(self.error("Spread requires a list"));
+            }
+            let mut code = format!("([&](){{{} out;", ty.native());
+            for (i, p) in parts.iter().enumerate() {
+                if spreads.contains(&i) {
+                    write!(code,"{{auto xs={p};out.data().insert(out.data().end(),xs.data().begin(),xs.data().end());}}").unwrap()
+                } else {
+                    write!(code, "out.append({p});").unwrap()
+                }
+            }
+            return Ok(Value::runtime(ty, code + "return out;}())"));
+        }
         let mut items = parts.join(",");
         if array {
             items = format!("{{}},{{{items}}}")
@@ -505,6 +558,38 @@ impl<'a> Parser<'a> {
         }
         if self.eat('.') {
             let method = self.name()?;
+            if let List(t) = k {
+                if matches!(
+                    method.as_str(),
+                    "insert" | "shuffle" | "reverse" | "sort" | "sort_by"
+                ) {
+                    self.expect('(')?;
+                    let seq = format!("{target}.data()");
+                    let op = match method.as_str() {
+                        "insert" => {
+                            let i = self.typed_expr(Some(I(64)), 0)?;
+                            self.expect(',')?;
+                            let x = self.typed_expr(Some(t), 0)?;
+                            format!("cel_ex_insert({target},{},{})", i.emit(), x.emit())
+                        }
+                        "shuffle" => format!("cel_ex_shuffle({target})"),
+                        "sort_by" => {
+                            let f = self.callback(t, 0)?;
+                            if !matches!(f.ty, I(_) | U(_) | F(_) | Char | Str) {
+                                return Err(self.error("Expected ordered key"));
+                            }
+                            format!("auto key={};std::stable_sort({seq}.begin(),{seq}.end(),[&](const auto& a,const auto& b){{return key(a)<key(b);}})",f.emit())
+                        }
+                        "sort" if !matches!(t, I(_) | U(_) | F(_) | Char | Str | Bool) => {
+                            return Err(self.error("Use sort_by for records"))
+                        }
+                        _ => format!("std::{method}({seq}.begin(),{seq}.end())"),
+                    };
+                    self.expect(')')?;
+                    writeln!(self.cpp, "{op};}}").unwrap();
+                    return Ok(());
+                }
+            }
             let arg = match (&k, method.as_str()) {
                 (List(t), "append" | "remove")
                 | (Set(t), "add" | "remove")
@@ -583,7 +668,12 @@ impl<'a> Parser<'a> {
         let assign = op == "=";
         let mutable = op != "let";
         let mut names = vec![first];
+        let mut rest = None;
         while self.eat(',') {
+            self.space();
+            if self.eat('*') && rest.replace(names.len()).is_some() {
+                return Err(self.error("Only one rest binding is allowed"));
+            }
             names.push(if assign {
                 self.reference()?
             } else if depth == 0 {
@@ -597,10 +687,31 @@ impl<'a> Parser<'a> {
             self.expect(':')?;
         }
         self.expect('=')?;
+        if assign {
+            for name in &names {
+                if let Some(b) = self.env.get(name) {
+                    self.narrow.remove(&b.slot);
+                }
+            }
+        }
         let n = names.len();
         let value = self.expr(0, 0)?;
         self.dynamic = true;
-        let values = if self.peek() == ',' {
+        let values = if let Some(index) = rest {
+            let Some(List(t)) = value.ty.group() else {
+                return Err(self.error("Rest binding requires list"));
+            };
+            let tail = n - index - 1;
+            writeln!(
+                self.cpp,
+                "auto unpack{line}={};if(unpack{line}.size()<{})fail(\"Too few items\");",
+                value.emit(),
+                n - 1
+            )
+            .unwrap();
+            (0..n).map(|i|if i==index{Value::runtime(value.ty,format!("unpack{line}.slice(Index{{true,{index}}},Index{{true,unpack{line}.size()-{tail}}})"))}
+                else{let j=if i<index{i as i64}else{i as i64-n as i64};Value::runtime(t,format!("unpack{line}.at({j})"))}).collect()
+        } else if self.peek() == ',' {
             // Snapshot every RHS in source order before touching any target.
             // Scalar swaps need neither a tuple object nor the collection runtime.
             let mut items = vec![value];

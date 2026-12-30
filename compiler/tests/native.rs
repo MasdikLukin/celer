@@ -1461,3 +1461,145 @@ fn discover_and_filter_tests_with_imports() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn optional_access_and_lazy_defaults() {
+    expect(
+        include_str!("../../Studio/examples/nullable.cel"),
+        "Guest\nCELER\n24\n3.14\nMissing\n",
+    );
+    expect(
+        r#"
+func fallback() -> int:
+    print("called")
+    return 12
+var n: int? = 0
+n ??= fallback()
+print(n ?? fallback())
+n = null
+n ??= fallback()
+print(n)
+let table = {"a": 4}
+print(table?["a"],table?["b"])
+let s = "🦀a"
+print(s?[-2],s?[2])
+let xs: list[int]? = null
+print(xs?[fallback()])
+print(int.parse("9223372036854775808"), float.parse("nan"))
+"#,
+        "0\ncalled\n12\n4 null\n🦀 null\nnull\nnull null\n",
+    );
+}
+#[test]
+fn narrowing_expires() {
+    for src in [
+        "var x: str? = null\nprint(x.upper())",
+        "var x: str? = \"a\"\nif x != null:\n    x = null\n    print(x.upper())",
+        "var x: str? = \"a\"\nfunc clear():\n    x = null\nif x != null:\n    clear()\n    print(x.upper())",
+    ]{
+        let o=flow(src,"analyze");
+        let err=String::from_utf8_lossy(&o.stderr);
+        assert!(!o.status.success()&&err.contains("E0205")&&err.contains("\t?.\t"),"{err}");
+    }
+    expect(
+        "let x: str? = \"yes\"\nif x == null:\n    pass\nelse:\n    print(x.upper())",
+        "YES\n",
+    );
+}
+#[test]
+fn fallible_results_and_files() {
+    expect(
+        include_str!("../../Studio/examples/results.cel"),
+        "Ok(25.0)\nErr(Zero denominator)\n42\n0\n",
+    );
+    expect(
+        include_str!("../../Studio/examples/recovery.cel"),
+        "true\nFirst note\nNo more notes\n",
+    );
+}
+#[test]
+fn cleanup_order_and_trace() {
+    expect(
+        r#"
+func work() -> int:
+    defer print("outer")
+    try:
+        defer print("inner")
+        raise ValueError("invalid")
+    except ValueError as e:
+        print(e.kind, e.message)
+        return 7
+    finally:
+        print("end")
+print(work())
+"#,
+        "inner\nValueError invalid\nend\nouter\n7\n",
+    );
+    let o = flow(
+        "func inner():\n    raise ValueError(\"bad\")\nfunc outer():\n    inner()\nouter()",
+        "run",
+    );
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        !o.status.success() && e.contains("at inner") && e.contains("at outer"),
+        "{e}"
+    );
+}
+#[test]
+fn optional_guards_and_inline_parse() {
+    expect("print(int.parse(\"3\") ?? 0)", "3\n");
+    expect(
+        r#"
+func length(x: str?) -> int:
+    if x == null:
+        return 0
+    return len(x)
+var x: str? = "string"
+print(length(x))
+while x != null:
+    print(x.lower())
+    x = null
+print(length(x))
+"#,
+        "6\nstring\n0\n",
+    );
+}
+
+#[test]
+fn expressive_examples() {
+    expect(
+        include_str!("../../Studio/examples/pipeline.cel"),
+        "120\n[6, 5, 4, 3, 2, 1] 3.5 3\n[6, 5, 4, 3, 2, 1]\n",
+    );
+    expect(
+        include_str!("../../Studio/examples/words.cel"),
+        "Привіт\n[one, 2, three]\nCELERCELER\n",
+    );
+    expect(
+        r#"
+let square = x => x * x
+print(square(5), square(2.5))
+let xs = [3,1,2]
+xs.insert(0,2)
+xs.sort()
+print(xs, xs.unique(), xs.zip([5,6]))
+print(xs.any(x => x == 1), xs.all(x => x > 0), xs.count(x => x == 2))
+print(xs.first(), xs.last(), xs.min(), xs.max())
+func valid(x: str?) -> bool:
+    if x == null or x.len() < 2:
+        return false
+    return x.starts_with("a")
+print(valid(null), valid("ab"))
+"#,
+        "25 6.25\n[1, 2, 2, 3] [1, 2, 3] [(1, 5), (2, 6)]\ntrue true 2\n1 3 1 3\nfalse true\n",
+    );
+}
+#[test]
+fn studio_multiple_errors() {
+    let out = flow("print(missing)\nprint(unknown)", "analyze");
+    let e = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        e.contains("@issue\t2:") && e.contains("missing") && e.contains("unknown"),
+        "{e}"
+    );
+}

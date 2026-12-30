@@ -8,20 +8,41 @@ use std::path::{Path, PathBuf};
 pub(super) const CANVAS: &str = include_str!(concat!(env!("OUT_DIR"), "/api.txt"));
 pub(super) const OBJECTS: &str = include_str!("../../../canvas/objects.txt");
 const IO_API: &str = include_str!("../../io/api.txt");
-fn io_name(name: &str) -> bool {
+const STANDARD: &str = include_str!("../standard.txt");
+pub(crate) fn standard(name: &str) -> bool {
     matches!(
         name,
-        "std.fs" | "std.path" | "std.csv" | "std.json" | "std.toml"
+        "std.time"
+            | "std.os"
+            | "std.datetime"
+            | "std.color"
+            | "std.vector"
+            | "std.matrix"
+            | "std.uuid"
+            | "std.random"
+            | "std.log"
+            | "std.regex"
     )
 }
+fn io_name(name: &str) -> bool {
+    standard(name)
+        || matches!(
+            name,
+            "std.fs" | "std.path" | "std.csv" | "std.json" | "std.toml"
+        )
+}
 pub(super) fn io_rows(module: &str) -> impl Iterator<Item = &'static str> + '_ {
-    IO_API.lines().filter_map(move |row| {
-        let (prefix, sig) = row.split_once(' ')?;
-        (module.strip_prefix("std.") == Some(prefix)).then_some(sig)
-    })
+    IO_API
+        .lines()
+        .chain(STANDARD.lines())
+        .filter_map(move |row| {
+            let (prefix, sig) = row.split_once(' ')?;
+            (module.strip_prefix("std.") == Some(prefix)).then_some(sig)
+        })
 }
 pub(super) fn io_type(name: &str) -> Option<&'static str> {
     match name {
+        "std.time" => Some("Timer"),
         "std.fs" => Some("File"),
         "std.json" => Some("Json"),
         "std.toml" => Some("Toml"),
@@ -613,7 +634,7 @@ impl Parser<'_> {
                 return Ok(sym.clone());
             }
         }
-        if !s.prefix.is_empty() {
+        if !s.prefix.is_empty() && !matches!(n.as_str(), "Option" | "Result" | "Error") {
             return Ok(format!("{}{n}", s.prefix));
         }
         Ok(n)

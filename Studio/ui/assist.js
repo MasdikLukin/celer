@@ -1,6 +1,6 @@
 'use strict'
 let analysisID=0
-const declaration=/^(\s*)(var|let|const|for)\s+([\p{L}_][\p{L}\p{N}_]*)(?:\s*:\s*(\w+(?:\[[\w, \t\[\]]+\])?))?/u
+const declaration=/^(\s*)(var|let|const|for)\s+([\p{L}_][\p{L}\p{N}_]*)(?:\s*:\s*(\w+(?:\[[\w?, \t\[\]]+\])?\??))?/u
 const unpackDeclaration=/^\s*(var|let)\s+([\p{L}_][\p{L}\p{N}_]*(?:\s*,\s*[\p{L}_][\p{L}\p{N}_]*)+)\s*=/u
 const shortDecl=/^(\s*)([\p{L}_][\p{L}\p{N}_]*(?:\s*,\s*[\p{L}_][\p{L}\p{N}_]*)*)\s*:=/u
 function inferredAt(c,l){
@@ -15,7 +15,7 @@ function declarations(c){
    rows.push({name:record[2],type:record[2],kind:record[1],line:c.getLineNumber(l),ch:l.text.indexOf(record[2],record[1].length)})
    return
   }
-  const fn=/^\s*(?:mut\s+)?func\s+([\p{L}_][\p{L}\p{N}_]*)\s*\((.*)\)\s*(?:->\s*(\w+(?:\[[\w, \t\[\]]+\])?))?\s*[:=]/u.exec(l.text)
+  const fn=/^\s*(?:mut\s+)?func\s+([\p{L}_][\p{L}\p{N}_]*)\s*\((.*)\)\s*(?:->\s*(\w+(?:\[[\w?, \t\[\]]+\])?\??))?\s*[:=]/u.exec(l.text)
   if(fn){
    const line=c.getLineNumber(l),ch=l.text.indexOf(fn[1],l.text.indexOf('func')+4)
    if(c.getTokenTypeAt({line,ch:ch+1})==='comment')return
@@ -23,7 +23,7 @@ function declarations(c){
    const inferred=inferredAt(c,l)
    rows.push({name:fn[1],line,ch,kind:'func',type:fn[3]||inferred,signature:signature+(inferred?' -> '+inferred:'')})
    const start=l.text.indexOf('(')+1
-   for(const p of fn[2].matchAll(/(?:^|,)\s*([\p{L}_][\p{L}\p{N}_]*)\s*:\s*(\w+(?:\[[\w, \t\[\]]+\])?)/gu)){
+   for(const p of fn[2].matchAll(/(?:^|,)\s*([\p{L}_][\p{L}\p{N}_]*)\s*:\s*(\w+(?:\[[\w?, \t\[\]]+\])?\??)/gu)){
     rows.push({line,ch:start+p.index+p[0].indexOf(p[1]),name:p[1],kind:'param',type:p[2]})
    }
    return
@@ -83,6 +83,8 @@ function moduleEdits(file){
  return JSON.stringify(Object.fromEntries(docs.filter(f=>f!==file&&f.path&&f.name.endsWith('.cel')&&dirty(f)).map(f=>[f.id,f.doc.getValue()])))
 }
 function checkLater(c){
+ for(const mark of c.additionalIssues||[])mark.clear()
+ c.additionalIssues=[]
  clearTimeout(c.checkTimer)
  c.ticket=String(++analysisID)
  if(c.importFile!==c.file){c.importFile=c.file;c.imports=new Map();c.signatures=new Map()}
@@ -113,6 +115,15 @@ function applyAnalysis({id,output}){
  const rows=output.split('\n')
  const detail=rows.find(row=>row.startsWith('@detail\t'))?.split('\t')
  for(const row of rows){
+  if(row.startsWith('@issue\t')){
+   const m=/^@issue\t(\d+):(\d+): (E\d+).*? · (.*)/.exec(row)
+   if(m){
+    const line=+m[1]-1,ch=[...c.getLine(line)].slice(0,+m[2]-1).join('').length
+    const tok=c.getTokenAt({line,ch})
+    ;(c.additionalIssues??=[]).push(c.markText({line,ch:tok.start},{line,ch:tok.end},{className:'problem',title:m[3]+' · '+diagnostic(m[4])}))
+   }
+   continue
+  }
   if(row.startsWith('@detail\t'))continue
   if(!row)continue
   if(row.startsWith('@test\t')){
@@ -239,6 +250,8 @@ function quickFix(){
   edit(label+' '+issue.replacement,line,issue.start,issue.end,issue.replacement)
  }
  if(unknown){
+  for(const mod of Object.keys(standardImports))if(standardImports[mod].includes(unknown))
+   edit('from '+mod+' import '+unknown,0,0,0,'from '+mod+' import '+unknown+'\n')
   const end=s.slice(0,ch).trimEnd().length
   if(s.slice(ch).trimStart().startsWith('='))edit(tr('Объявить var ')+unknown,line,end-unknown.length,end-unknown.length,'var ')
  }

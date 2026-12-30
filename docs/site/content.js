@@ -60,6 +60,22 @@ const DOCS={
     [
      "h",
      [
+      "Windows and Linux",
+      "Windows и Linux",
+      "Windows і Linux"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Extract the entire archive. Launch Celer Studio.exe on Windows or celer-studio on Linux. Use Ctrl+Enter to run. Keep the compiler and ziglang folders together.",
+      "Распакуйте весь архив. Запустите Celer Studio.exe в Windows или celer-studio в Linux. Запуск кода — Ctrl+Enter. Храните компилятор рядом с папкой ziglang.",
+      "Розпакуйте весь архів. Запустіть Celer Studio.exe у Windows або celer-studio у Linux. Запуск коду — Ctrl+Enter. Зберігайте компілятор поряд із текою ziglang."
+     ]
+    ],
+    [
+     "h",
+     [
       "Set up your Mac",
       "Подготовка Mac",
       "Підготовка Mac"
@@ -270,6 +286,368 @@ const DOCS={
       "Повторное присваивание не меняет тип `var`. Неявные числовые преобразования должны сохранять точность.",
       "Повторне присвоєння не змінює тип `var`. Неявні числові перетворення мають зберігати точність."
      ]
+    ]
+   ]
+  },
+  "express": {
+   "title": [
+    "Pipelines and lambdas",
+    "Конвейеры и лямбды",
+    "Конвеєри й лямбди"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "A one-argument lambda takes its parameter type from the call. In `x => x * factor`, factor is read from the surrounding scope. Bind a lambda with let or write it inside a method call. The current version specializes named lambdas at use sites. They cannot be stored in a collection or returned from a function.",
+      "Тип аргумента лямбды определяется при вызове. В `x => x * factor` значение factor берётся из внешней области. Запишите лямбду через let или внутри вызова метода. Именованные лямбды компилируются для типов в местах вызова. Их пока нельзя хранить в коллекциях или возвращать из функции.",
+      "Тип аргументу лямбди визначається під час виклику. У `x => x * factor` значення factor береться із зовнішньої області. Запишіть лямбду через let або всередині виклику методу. Іменовані лямбди компілюються для типів у місцях виклику. Їх поки не можна зберігати в колекціях чи повертати з функції."
+     ]
+    ],
+    [
+     "code",
+     "pipeline.cel",
+     "// Filter and map are fused into the loop that computes the sum.\nlet factor = 10\nlet scale = x => x * factor\nlet numbers = [1, 2, 3, 4, 5, 6]\nlet result = numbers\n    .filter(x => x % 2 == 0)\n    .map(scale)\n    .sum()\nprint(result)\nlet first, *middle, last = numbers\nvar data = [...middle, first, last]\ndata.sort_by(x => -x)\nprint(data, data.average(), data.find(x => x < 4))\nprint(data.chunk(2).flatten())",
+     "120\n[6, 5, 4, 3, 2, 1] 3.5 3\n[6, 5, 4, 3, 2, 1]"
+    ],
+    [
+     "p",
+     [
+      "Consecutive filter and map steps run per element in one loop. A final sum avoids allocating a list. Avoid changing the input while iterating. Use `*middle` for a rest binding and `...items` to copy elements into a new list.",
+      "Последовательные filter и map обрабатывают каждый элемент за один проход. Завершающий sum позволяет обойтись без промежуточного списка. Не меняйте исходный список при обходе. Запись `*middle` собирает остаток, а `...items` копирует элементы в новый список.",
+      "Послідовні filter і map обробляють кожен елемент за один прохід. Завершальний sum дозволяє обійтися без проміжного списку. Не змінюйте вхідний список під час обходу. Запис `*middle` збирає решту, а `...items` копіює елементи до нового списку."
+     ]
+    ],
+    [
+     "h",
+     [
+      "List methods",
+      "Методы списков",
+      "Методи списків"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`sort()`, `sort_by(f)`, `reverse()`, `shuffle()` and `insert(i, x)` change the list. `unique()`, `chunk(n)`, `flatten()` and `zip(other)` create lists. `first()`, `last()`, `min()`, `max()` and `find(f)` return optional values. Use `any(f)`, `all(f)` and `count(f)` with boolean predicates. An empty average returns 0.0.",
+      "Методы `sort()`, `sort_by(f)`, `reverse()`, `shuffle()` и `insert(i, x)` меняют список. `unique()`, `chunk(n)`, `flatten()` и `zip(other)` создают списки. `first()`, `last()`, `min()`, `max()` и `find(f)` возвращают необязательные значения. В `any(f)`, `all(f)` и `count(f)` передавайте условие. Среднее пустого списка равно 0.0.",
+      "Методи `sort()`, `sort_by(f)`, `reverse()`, `shuffle()` та `insert(i, x)` змінюють список. `unique()`, `chunk(n)`, `flatten()` і `zip(other)` створюють списки. `first()`, `last()`, `min()`, `max()` та `find(f)` повертають необов’язкові значення. У `any(f)`, `all(f)` і `count(f)` передавайте умову. Середнє порожнього списку дорівнює 0.0."
+     ]
+    ],
+    [
+     "h",
+     [
+      "String pipelines",
+      "Строковые конвейеры",
+      "Рядкові конвеєри"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Each pipeline step takes the previous value as its only argument. Case conversion uses Unicode scalar mappings without locale rules. The trim method strips ASCII whitespace. A non-null test can guard the right side of and.",
+      "Каждая ступень принимает предыдущее значение как единственный аргумент. Регистр меняется по таблицам Unicode без правил конкретного языка. Метод trim удаляет пробельные символы ASCII. Проверка на null позволяет безопасно вычислить правую часть and.",
+      "Кожен крок приймає попереднє значення як єдиний аргумент. Регістр змінюється за таблицями Unicode без правил конкретної мови. Метод trim видаляє пробільні символи ASCII. Перевірка на null дозволяє безпечно обчислити праву частину and."
+     ]
+    ],
+    [
+     "code",
+     "words.cel",
+     "// Normalize a display name and validate optional input.\nlet value = \"  ПРИВІТ  \"\n    |> trim\n    |> lower\n    |> capitalize\nprint(value)\nprint(\"one,two,three\".replace(\"two\", \"2\").split(\",\"))\nlet name: str? = \"Celer\"\nif name != null and name.len() > 3:\n    print(name.upper().repeat(2))",
+     "Привіт\n[one, 2, three]\nCELERCELER"
+    ]
+   ]
+  },
+  "toolkit": {
+   "title": [
+    "Standard modules",
+    "Стандартные модули",
+    "Стандартні модулі"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "These modules are bundled with the compiler. Use radians for rotations, degrees for HSV hue and values between zero and one for saturation and brightness. Matrices store rows. Regular expressions operate on UTF-8 bytes.",
+      "Эти модули входят в компилятор. Для вращений используйте радианы, для тона HSV — градусы, для насыщенности и яркости — значения от нуля до единицы. Матрицы хранят строки. Регулярные выражения работают с байтами UTF-8.",
+      "Ці модулі входять до компілятора. Для обертання використовуйте радіани, для тону HSV — градуси, для насиченості та яскравості — значення від нуля до одиниці. Матриці зберігають рядки. Регулярні вирази працюють із байтами UTF-8."
+     ]
+    ],
+    [
+     "code",
+     "toolkit.cel",
+     "// A reproducible roll, a 2D transform and a colour palette.\nimport std.random as rng\nimport std.color as color\nimport std.vector as v\nimport std.matrix as m\nimport std.regex as re\nimport std.datetime as dt\nrng.seed(42)\nprint(rng.int(1, 6))\nprint(color.hex(color.mix(0x000000, 0xFFFFFF, 0.5)))\nprint(m.transform(m.translate(3.0, 4.0), v.vec3(1.0, 2.0, 1.0)))\nprint(re.matches(\"[a-z]+\", \"celer\"))\nprint(dt.format(1700000000.0, \"%Y\"))",
+     "1\n#808080\n[4.0, 6.0, 1.0]\ntrue\n2023"
+    ],
+    [
+     "h",
+     [
+      "Benchmarking",
+      "Измерение скорости",
+      "Вимірювання швидкості"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Run `celer bench measure.cel` or select Run → Run benchmark. The program runs ten times with empty input. One warmup is excluded. Timings include process startup and exclude compilation. Use a side-effect-free program. For a smaller section, use a monotonic timer.",
+      "Запустите `celer bench measure.cel` или выберите «Запуск → Запустить бенчмарк». Программа выполняется десять раз с пустым вводом. Первый прогрев исключается. Время включает запуск процесса и исключает компиляцию. Выбирайте программу без побочных эффектов. Для отдельного участка используйте монотонный таймер.",
+      "Виконайте `celer bench measure.cel` або виберіть «Запуск → Запустити бенчмарк». Програма виконується десять разів із порожнім вводом. Перший прогрів відкидається. Час включає запуск процесу й виключає компіляцію. Вибирайте програму без побічних ефектів. Для окремої ділянки використовуйте монотонний таймер."
+     ]
+    ],
+    [
+     "code",
+     "measure.cel",
+     "// Use celer bench measure.cel to measure the entire process.\nimport std.time as time\nimport std.os as os\nimport std.log as log\nimport std.uuid as uuid\nlet timer = time.start()\nvar total = 0\nfor i in range(1000000):\n    total += i % 13\nprint(total, timer.ms(), \"ms\")\nlog.info(os.name())\nprint(uuid.v4())",
+     "5999994 1.452292 ms\n508971d3-30cd-4c7f-9381-53e096c66b12"
+    ],
+    [
+     "h",
+     [
+      "std.random",
+      "std.random",
+      "std.random"
+     ]
+    ],
+    [
+     "api",
+     "random"
+    ],
+    [
+     "h",
+     [
+      "std.time",
+      "std.time",
+      "std.time"
+     ]
+    ],
+    [
+     "api",
+     "time"
+    ],
+    [
+     "h",
+     [
+      "std.datetime",
+      "std.datetime",
+      "std.datetime"
+     ]
+    ],
+    [
+     "api",
+     "datetime"
+    ],
+    [
+     "h",
+     [
+      "std.os",
+      "std.os",
+      "std.os"
+     ]
+    ],
+    [
+     "api",
+     "os"
+    ],
+    [
+     "h",
+     [
+      "std.regex",
+      "std.regex",
+      "std.regex"
+     ]
+    ],
+    [
+     "api",
+     "regex"
+    ],
+    [
+     "h",
+     [
+      "std.color",
+      "std.color",
+      "std.color"
+     ]
+    ],
+    [
+     "api",
+     "color"
+    ],
+    [
+     "h",
+     [
+      "std.vector",
+      "std.vector",
+      "std.vector"
+     ]
+    ],
+    [
+     "api",
+     "vector"
+    ],
+    [
+     "h",
+     [
+      "std.matrix",
+      "std.matrix",
+      "std.matrix"
+     ]
+    ],
+    [
+     "api",
+     "matrix"
+    ],
+    [
+     "h",
+     [
+      "std.log",
+      "std.log",
+      "std.log"
+     ]
+    ],
+    [
+     "api",
+     "log"
+    ],
+    [
+     "h",
+     [
+      "std.uuid",
+      "std.uuid",
+      "std.uuid"
+     ]
+    ],
+    [
+     "api",
+     "uuid"
+    ]
+   ]
+  },
+  "nullable": {
+   "title": [
+    "Optional values",
+    "Необязательные значения",
+    "Необов’язкові значення"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use `T?` or `Option[T]` for a value that can be missing. Write `null` or `None` for absence and `Some(x)` or simply `x` for a value. Zero, false and empty strings are present values.",
+      "Типы `T?` и `Option[T]` допускают отсутствие значения. Для отсутствия пишите `null` или `None`, для значения — `Some(x)` или просто `x`. Ноль, false и пустая строка считаются значениями.",
+      "Типи `T?` і `Option[T]` допускають відсутність значення. Пишіть `null` або `None` для відсутності та `Some(x)` або просто `x` для значення. Нуль, false й порожній рядок вважаються значеннями."
+     ]
+    ],
+    [
+     "code",
+     "nullable.cel",
+     "// Parse once and supply a default only when needed.\nvar name: str? = null\nprint(name?.upper() ?? \"Guest\")\nname ??= \"Celer\"\nif name != null:\n    print(name.upper())\n\nlet ages = [\"24\", \"unknown\"]\nprint(int.parse(ages?[0] ?? \"\") ?? 18)\nprint(float.parse(\"3.14\") ?? 0.0)\nprint(ages?[9] ?? \"Missing\")",
+     "Guest\nCELER\n24\n3.14\nMissing"
+    ],
+    [
+     "h",
+     [
+      "Narrowing",
+      "Сужение типа",
+      "Звуження типу"
+     ]
+    ],
+    [
+     "p",
+     [
+      "A comparison with null narrows the type in the guarded branch. Use a new check after reassignment.",
+      "Сравнение с null сужает тип внутри защищённой ветви. После присваивания повторите проверку.",
+      "Порівняння з null звужує тип усередині захищеної гілки. Після присвоєння повторіть перевірку."
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use `?.` to skip a member access on null. Use `?[i]` for lists, arrays, strings or dictionaries. Missing keys and out-of-range indices yield null. Negative indices count from the end. The right side of `??` and `??=` runs only on null. The latter also updates the variable.",
+      "Оператор `?.` пропускает обращение к полю или методу при null. Для списков, массивов, строк и словарей есть `?[i]`. Отсутствующий ключ и выход за границы дают null. Отрицательные индексы считаются с конца. Правая часть `??` и `??=` вычисляется только при null. Второй оператор также обновляет переменную.",
+      "Оператор `?.` пропускає звернення до поля або методу за null. Для списків, масивів, рядків і словників є `?[i]`. Відсутній ключ і вихід за межі дають null. Від’ємні індекси рахуються з кінця. Права частина `??` і `??=` обчислюється лише за null. Другий оператор також оновлює змінну."
+     ]
+    ],
+    [
+     "p",
+     [
+      "`int.parse(s)` and `float.parse(s)` return null for invalid numbers. Test with `is_some()` or `is_none()`. Calling `unwrap()` on null raises ValueError.",
+      "При неверном числе `int.parse(s)` и `float.parse(s)` возвращают null. Проверяйте наличие через `is_some()` и `is_none()`. Вызов `unwrap()` на null вызывает ValueError.",
+      "За хибного числа `int.parse(s)` і `float.parse(s)` повертають null. Перевіряйте наявність через `is_some()` і `is_none()`. Виклик `unwrap()` для null спричиняє ValueError."
+     ]
+    ]
+   ]
+  },
+  "results": {
+   "title": [
+    "Returning errors",
+    "Возврат ошибок",
+    "Повернення помилок"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Declare `Result[T, E]` on the function or variable so the compiler knows both types. Construct `Ok(value)` or `Err(reason)`. Check `is_ok()` or `is_err()` before reading `unwrap()` or `unwrap_err()`.",
+      "Укажите `Result[T, E]` у функции или переменной, чтобы компилятор знал оба типа. Верните `Ok(value)` или `Err(reason)`. Проверьте `is_ok()` или `is_err()` перед чтением `unwrap()` или `unwrap_err()`.",
+      "Укажіть `Result[T, E]` у функції або змінної, щоб компілятор знав обидва типи. Поверніть `Ok(value)` або `Err(reason)`. Перевірте `is_ok()` або `is_err()` перед читанням `unwrap()` або `unwrap_err()`."
+     ]
+    ],
+    [
+     "code",
+     "results.cel",
+     "// Keep invalid input separate from a successful zero.\nfunc ratio(a: float, b: float) -> Result[float, str]:\n    if b == 0.0:\n        return Err(\"Zero denominator\")\n    return Ok(a / b)\n\nfunc percent(a: float, b: float) -> Result[float, str]:\n    let r = ratio(a, b)?\n    return Ok(r * 100.0)\n\nfunc next_id(raw: str) -> Option[int]:\n    return Some(int.parse(raw)? + 1)\n\nprint(percent(1.0, 4.0))\nprint(percent(1.0, 0.0))\nprint(next_id(\"41\") ?? 0)\nprint(next_id(\"bad\") ?? 0)",
+     "Ok(25.0)\nErr(Zero denominator)\n42\n0"
+    ],
+    [
+     "p",
+     [
+      "Postfix `?` extracts the value or returns early with null or Err. Both results must use the same error type. For a direct file call like `fs.read(path)?`, return `Result[T, str]` to forward the error message.",
+      "Постфиксный `?` извлекает значение или досрочно возвращает null либо Err. Типы ошибок должны совпадать. Для прямого вызова `fs.read(path)?` укажите результат функции `Result[T, str]`, чтобы передать текст ошибки.",
+      "Постфіксний `?` дістає значення або достроково повертає null чи Err. Типи помилок мають збігатися. Для прямого виклику `fs.read(path)?` укажіть результат функції `Result[T, str]`, щоб передати текст помилки."
+     ]
+    ]
+   ]
+  },
+  "recovery": {
+   "title": [
+    "Exceptions and cleanup",
+    "Исключения и ресурсы",
+    "Винятки та ресурси"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use `with` to close a file when leaving its block. `defer` schedules a call at block exit, in reverse order. Arguments are read at exit. `finally` runs after the handler, even on return. If cleanup also fails while an error escapes, the original error wins.",
+      "Блок `with` закрывает файл на выходе. Вызовы `defer` выполняются при выходе из блока в обратном порядке. Аргументы читаются в момент выхода. `finally` выполняется после обработчика, даже при return. При повторной ошибке во время очистки сохраняется исходная.",
+      "Блок `with` закриває файл на виході. Виклики `defer` виконуються на виході з блоку у зворотному порядку. Аргументи читаються в момент виходу. `finally` виконується після обробника, навіть за return. За повторної помилки під час очищення зберігається початкова."
+     ]
+    ],
+    [
+     "code",
+     "recovery.cel",
+     "// The caller chooses which failures to handle.\nimport std.fs as fs\nimport std.path as path\n\nfunc load(filename: str) -> Result[str, str]:\n    let text = fs.read(filename)?\n    return Ok(text)\n\nfunc first(filename: str) -> str:\n    let reader = fs.open(filename)\n    defer reader.close()\n    return reader.read_line()\n\nlet folder = fs.temp_dir()\nlet filename = path.join(folder, \"notes.txt\")\ntry:\n    print(load(filename).is_err())\n    with fs.open(filename, \"w\") as output:\n        output.write_line(\"First note\")\n    print(first(filename))\n    fs.remove(filename)\n    print(fs.read(filename))\nexcept FileNotFoundError:\n    print(\"No more notes\")\nexcept Error as e:\n    print(e.message)\nfinally:\n    fs.rmdir(folder)",
+     "true\nFirst note\nNo more notes"
+    ],
+    [
+     "p",
+     [
+      "Handle specific errors first. `IOError` includes `FileNotFoundError`. `Error` catches all ordinary exceptions. An unhandled Celer exception reports function names and declaration lines.",
+      "Сначала обрабатывайте конкретные ошибки. `IOError` включает `FileNotFoundError`. `Error` ловит все обычные исключения. При необработанном исключении Celer выводит имена функций и строки объявлений.",
+      "Спершу обробляйте конкретні помилки. `IOError` охоплює `FileNotFoundError`. `Error` ловить усі звичайні винятки. За необробленого винятку Celer виводить назви функцій і рядки оголошень."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "try:\n    raise ValueError(\"Invalid score\")\nexcept Error as e:\n    print(e.kind, e.message)",
+     "ValueError Invalid score"
     ]
    ]
   },
@@ -1646,9 +2024,9 @@ const DOCS={
     [
      "p",
      [
-      "Canvas ships with Celer on macOS. Open a native window and draw with Metal in a few lines.",
-      "Canvas входит в Celer для macOS. Нескольких строк достаточно, чтобы открыть нативное окно и начать рисовать через Metal.",
-      "Canvas входить до Celer для macOS. Кількох рядків достатньо, щоб відкрити нативне вікно й почати малювати через Metal."
+      "Canvas uses Metal on macOS and OpenGL through raylib on Windows and Linux.",
+      "Canvas использует Metal на macOS и OpenGL через raylib на Windows и Linux.",
+      "Canvas використовує Metal на macOS і OpenGL через raylib на Windows і Linux."
      ]
     ],
     [
@@ -2222,9 +2600,9 @@ const DOCS={
     [
      "note",
      [
-      "Canvas needs Metal on macOS. Studio signs the .app locally. Public distribution requires separate signing and notarization steps. Existing export folders are never overwritten.",
-      "Canvas требует Metal на macOS. Studio подписывает .app локально. Подпись для распространения и нотариальное заверение выполняются отдельно. Существующие папки экспорта не перезаписываются.",
-      "Canvas потребує Metal на macOS. Studio підписує .app локально. Підпис для розповсюдження й нотаріальне засвідчення виконуються окремо. Наявні папки експорту не перезаписуються."
+      "Build macOS apps on a Mac. Windows and Linux builds need an OpenGL 3.3 driver. Linux requires glibc 2.31 or newer and X11 or XWayland.",
+      "Собирайте приложения macOS на Mac. На Windows и Linux нужен драйвер OpenGL 3.3. Для Linux требуются glibc 2.31 или новее и X11 либо XWayland.",
+      "Збирайте застосунки macOS на Mac. На Windows і Linux потрібен драйвер OpenGL 3.3. Для Linux потрібні glibc 2.31 або новіша та X11 чи XWayland."
      ]
     ],
     [
@@ -2663,6 +3041,68 @@ const DOCS={
    "Toml.set(key:str,value:Toml) void",
    "Toml.push(value:Toml) void"
   ],
+  "time": [
+   "start() Timer",
+   "Timer.ms() float",
+   "Timer.seconds() float",
+   "sleep(seconds:float) void",
+   "now() float"
+  ],
+  "random": [
+   "seed(value:int) void",
+   "int(min:int,max:int) int",
+   "float() float",
+   "choice(items:list[str]) str",
+   "choice(items:list[int]) int"
+  ],
+  "datetime": [
+   "now() str",
+   "format(timestamp:float,pattern:str) str"
+  ],
+  "os": [
+   "name() str",
+   "env(name:str) str",
+   "cwd() str",
+   "pid() int"
+  ],
+  "regex": [
+   "matches(pattern:str,text:str) bool",
+   "search(pattern:str,text:str) bool",
+   "replace(pattern:str,text:str,replacement:str) str"
+  ],
+  "color": [
+   "rgb(r:int,g:int,b:int) int",
+   "hex(value:int) str",
+   "from_hex(text:str) int",
+   "hsv(h:float,s:float,v:float) int",
+   "mix(a:int,b:int,t:float) int"
+  ],
+  "vector": [
+   "vec2(x:float,y:float) list[float]",
+   "vec3(x:float,y:float,z:float) list[float]",
+   "vec4(x:float,y:float,z:float,w:float) list[float]",
+   "dot(a:list[float],b:list[float]) float",
+   "length(a:list[float]) float",
+   "normalize(a:list[float]) list[float]",
+   "add(a:list[float],b:list[float]) list[float]",
+   "cross(a:list[float],b:list[float]) list[float]"
+  ],
+  "matrix": [
+   "identity(n:int) list[list[float]]",
+   "scale(x:float,y:float) list[list[float]]",
+   "rotation(angle:float) list[list[float]]",
+   "translate(x:float,y:float) list[list[float]]",
+   "transform(m:list[list[float]],v:list[float]) list[float]",
+   "multiply(a:list[list[float]],b:list[list[float]]) list[list[float]]"
+  ],
+  "log": [
+   "info(message:str) void",
+   "warn(message:str) void",
+   "error(message:str) void"
+  ],
+  "uuid": [
+   "v4() str"
+  ],
   "methods": [
    "Window  ·  running(fps:int=60) bool",
    "Window  ·  quit() void",
@@ -2697,5 +3137,5 @@ const DOCS={
    "Model  ·  x:float, y:float, z:float, scale:float, rx:float, ry:float, rz:float, visible:bool, opacity:float"
   ]
  },
- "version": "0.1.0"
+ "version": "0.1.2"
 };

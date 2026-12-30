@@ -1,11 +1,30 @@
 <p align="center"><img src="docs/site/mark.svg" width="82" alt="Celer logo"></p>
 <h1 align="center">Celer</h1>
 <p align="center"><strong>Simple by design. Fast by nature.</strong></p>
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="docs/Celer-Docs.zip">Offline manual</a> · <a href="#games">Games</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="#performance">Performance</a> · <a href="#quick-start">Quick start</a> · <a href="docs/Celer-Docs.zip">Offline manual</a> · <a href="#games">Games</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-Celer is a statically typed language with indentation-based blocks, type inference and native compilation. Start with a single line of code, split your program into modules as it grows, or use the bundled Canvas library to build a game.
+**One million integers in 5.09 ms.** Build a list, keep the even numbers, multiply each by ten and sum them. Celer compiles the entire chain into one native loop over the list.
 
-**Developer preview · 0.1.0** — The language and APIs are evolving. The current development environment targets Apple Silicon Macs.
+```python
+var data: list[int] = []
+for i in range(1000000):
+    data.append(i)
+
+print(data.filter(x => x % 2 == 0).map(x => x * 10).sum())
+```
+
+## Performance
+
+| Celer 0.1.2 · same input, same result | Median time |
+| --- | ---: |
+| Handwritten loop | 5.054 ms |
+| `filter` → `map` → `sum` | **5.087 ms** |
+
+Just **33 microseconds** separated the two medians. Both include process startup, building the list and printing the result. Measured on Apple Silicon running macOS, 12 timed runs per program after warmup. [Reproduce the benchmark and see other workloads](benchmarks/0.1.2/README.md).
+
+Celer combines static typing, type inference and indentation-based syntax with native compilation. Start with one file, grow into modules, and build 2D or 3D games with the bundled Canvas library.
+
+**Developer preview · 0.1.2** — The language and APIs are evolving. The reference build environment is Apple Silicon macOS. Windows and Linux x86-64 previews include an Electron desktop host and Zig.
 
 ![Celer Studio editing the Sky Relay game loop](docs/screenshots/studio.png)
 
@@ -37,6 +56,33 @@ target/release/celer build hello.cel
 ```
 
 Top-level statements run directly. You can also define `func main()`. The [compiler](docs/compiler.md) is written in Rust and uses Clang to turn generated C++17 or LLVM IR into native executables.
+
+## New in 0.1.2
+
+```celer
+let numbers = [1, 2, 3, 4, 5, 6]
+let total = numbers
+    .filter(x => x % 2 == 0)
+    .map(x => x * 10)
+    .sum()
+print(total) // 120
+```
+
+Try [lambdas and spread](Studio/examples/pipeline.cel), [Unicode and pipelines](Studio/examples/words.cel), [standard modules](Studio/examples/toolkit.cel) and [timers](Studio/examples/measure.cel). Read the [desktop release notes](docs/0.1.2.md) before installing or distributing preview builds.
+
+## New in 0.1.1
+
+Use an optional type when a value can be missing. A null check makes the inner type available inside the branch.
+
+```python
+let name: str? = "Celer"
+if name != null:
+    print(name.upper())
+let age = int.parse("unknown") ?? 18
+print(age)
+```
+
+Try [safe indexing and defaults](Studio/examples/nullable.cel), [returning errors with Result](Studio/examples/results.cel) and [closing files on early return](Studio/examples/recovery.cel). Open the bundled manual with F1. See [performance measurements](benchmarks/0.1.1/README.md).
 
 ## New in 0.1.0
 
@@ -72,7 +118,7 @@ Use **⇧⌘T** to test the active file or click **▶** next to an individual t
 
 For offline reading, download and extract [Celer-Docs.zip](docs/Celer-Docs.zip) and open `index.html`. In a checkout, open `docs/index.html` directly.
 
-For optional Windows and Linux x86-64 **console** export, run `bash Studio/install-export-sdk.sh` before building Studio. This downloads Zig 0.14.1. [Canvas](docs/canvas.md) uses Metal and currently requires macOS. See [export options](docs/export.md).
+For optional Windows and Linux x86-64 export, run `bash Studio/install-export-sdk.sh` before building Studio. This downloads Zig 0.14.1. [Canvas](docs/canvas.md) uses Metal on macOS and OpenGL on Windows and Linux. See [export options](docs/export.md).
 
 ## Games
 

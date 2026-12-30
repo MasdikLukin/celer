@@ -1,0 +1,12 @@
+// Use celer bench measure.cel to measure the entire process.
+import std.time as time
+import std.os as os
+import std.log as log
+import std.uuid as uuid
+let timer = time.start()
+var total = 0
+for i in range(1000000):
+    total += i % 13
+print(total, timer.ms(), "ms")
+log.info(os.name())
+print(uuid.v4())

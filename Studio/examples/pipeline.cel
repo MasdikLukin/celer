@@ -1,0 +1,14 @@
+// Filter and map are fused into the loop that computes the sum.
+let factor = 10
+let scale = x => x * factor
+let numbers = [1, 2, 3, 4, 5, 6]
+let result = numbers
+    .filter(x => x % 2 == 0)
+    .map(scale)
+    .sum()
+print(result)
+let first, *middle, last = numbers
+var data = [...middle, first, last]
+data.sort_by(x => -x)
+print(data, data.average(), data.find(x => x < 4))
+print(data.chunk(2).flatten())

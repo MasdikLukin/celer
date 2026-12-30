@@ -121,7 +121,7 @@ final class Runner {
         return (Int(process.terminationStatus), output)
     }
 
-    func run(_ source: String, name: String, analyze: Bool = false, origin: URL? = nil, edits: [URL:String] = [:], export: Export? = nil, testLine:Int? = nil) -> (Int, String) {
+    func run(_ source: String, name: String, analyze: Bool = false, origin: URL? = nil, edits: [URL:String] = [:], export: Export? = nil, testLine:Int? = nil, benchmark:Bool=false) -> (Int, String) {
         let manager = FileManager.default
         let folder = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         do {
@@ -131,7 +131,7 @@ final class Runner {
             guard name.hasSuffix(".cel") else { return (1, tr("Откройте файл .cel")) }
             let file = folder.appendingPathComponent("snapshot.cel")
             try source.write(to: file, atomically: true, encoding: .utf8)
-            var arguments = [analyze ? "analyze" : "build", file.path]
+            var arguments = [analyze ? "analyze" : benchmark ? "bench" : "build", file.path]
             if let testLine {
                 arguments[0]="build-tests"
                 if testLine>0 {arguments += ["--line",String(testLine)]}
@@ -156,7 +156,7 @@ final class Runner {
             }
             let build = try execute(compiler, arguments, in: folder)
             buildFailed = build.0 != 0
-            if analyze || buildFailed {
+            if analyze || benchmark || buildFailed {
                 return (build.0, build.1.replacingOccurrences(of: "snapshot.cel:", with: name + ":"))
             }
             if testLine != nil {
@@ -186,7 +186,7 @@ final class Runner {
                 if stopped {return (130,tr("Выполнение остановлено"))}
                 let suffix=export.platform=="windows" ? ".exe" : ""
                 let binary=folder.appendingPathComponent("build/\(export.platform)/snapshot"+suffix)
-                let app=build.1.split(separator:"\n").contains("@canvas")
+                let app=export.platform=="macos" && build.1.split(separator:"\n").contains("@canvas")
                 let result=try export.package(binary,app)
                 exported=result
                 return (0,result.path)

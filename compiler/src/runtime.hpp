@@ -14,10 +14,7 @@ using str=std::string;
 using i8=int8_t; using i16=int16_t; using i32=int32_t; using i64=int64_t; using i128=__int128;
 using u8=uint8_t; using u16=uint16_t; using u32=uint32_t; using u64=uint64_t; using u128=unsigned __int128;
 using f32=float; using f64=double;
-[[noreturn]] static void fail(const char* message){
-    std::fprintf(stderr,"Celer: %s\n",message);
-    std::exit(1);
-}
+#include "errors.hpp"
 inline i64 square(i64 x){
     // floor(sqrt(INT64_MAX))
     constexpr i64 limit=3037000499;

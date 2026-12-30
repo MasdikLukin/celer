@@ -1,3 +1,4 @@
+mod build_cache;
 mod diagnostics;
 mod export;
 mod testing;
@@ -40,21 +41,36 @@ impl Drop for Temp {
     }
 }
 fn temp(parent: &Path) -> Result<Temp, String> {
+    #[cfg(unix)]
     use std::os::unix::fs::DirBuilderExt;
     let t = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
     let dir = parent.join(format!(".celer-{}-{t}", std::process::id()));
-    fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&dir)
-        .map_err(|e| e.to_string())?;
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    builder.mode(0o700);
+    builder.create(&dir).map_err(|e| e.to_string())?;
     Ok(Temp(dir))
 }
 fn run() -> Result<(), String> {
     let mut args: Vec<_> = env::args().skip(1).collect();
-    let usage = "celer test [file.cel] [--line N]   ·   celer run|build|check|analyze <файл.cel>   ·   celer export <file.cel> macos|windows|linux   ·   celer version";
+    let bench = args.first().is_some_and(|s| s == "bench");
+    if bench {
+        args[0] = "run".into();
+        if args.len() == 1 {
+            args.push(
+                if Path::new("src/main.cel").exists() {
+                    "src/main.cel"
+                } else {
+                    "main.cel"
+                }
+                .into(),
+            )
+        }
+    }
+    let usage = "celer bench [file.cel] · celer test [file.cel] [--line N]   ·   celer run|build|check|analyze <файл.cel>   ·   celer export <file.cel> macos|windows|linux   ·   celer version";
     let test_build = args.first().is_some_and(|a| a == "build-tests");
     let testing = test_build || args.first().is_some_and(|a| a == "test");
     if !test_build && testing && args.len() == 1 {
@@ -155,7 +171,39 @@ fn run() -> Result<(), String> {
             format!("{}:", src.file_name().unwrap().to_string_lossy())
         };
         let source = project.original_line(line, row);
-        diagnostics::render(&format!("{entry}{msg}"), &source, analyze)
+        let mut rendered = diagnostics::render(&format!("{entry}{msg}"), &source, analyze);
+        if analyze && project.source.len() < 256000 && line > offset {
+            // Limit recovery to independent statement errors. Keep the first fix intact.
+            let mut lines: Vec<String> = project.source.lines().map(str::to_string).collect();
+            let mut previous = line;
+            for _ in 0..7 {
+                let Some(row) = lines.get_mut(previous - 1) else {
+                    break;
+                };
+                if row.trim_end().ends_with(':') || row.trim_start().starts_with("func ") {
+                    break;
+                }
+                *row = format!("{}pass", &row[..row.len() - row.trim_start().len()]);
+                let patched = lines.join("\n");
+                let Err(next) = parser::analyze(&patched, Some(&project), testing, &|_, _, _| {})
+                else {
+                    break;
+                };
+                let Some(n) = next.split(':').next().and_then(|s| s.parse::<usize>().ok()) else {
+                    break;
+                };
+                if n <= previous || n > lines.len() {
+                    break;
+                }
+                let details =
+                    diagnostics::render(&project.location(&next, true), &lines[n - 1], true);
+                if let Some(header) = details.lines().next() {
+                    write!(rendered, "\n@issue\t{header}").unwrap();
+                }
+                previous = n;
+            }
+        }
+        rendered
     })?;
     if analyze || test_build {
         for (n, name) in &body.tests {
@@ -207,19 +255,21 @@ fn run() -> Result<(), String> {
     }
     let stage = temp(&root)?;
     let graphics = project.canvas.is_some();
-    let cross = export.is_some_and(|t| t != Target::Mac);
-    if graphics && cross {
-        return Err("Canvas requires macOS".into());
-    }
-    let input = stage.0.join(if export.is_some() {
+    let target = export.unwrap_or_else(Target::host);
+    let cross = target != Target::Mac;
+    let input = stage.0.join(if export.is_some() || cross {
         "main.cpp"
     } else {
         "main.ll"
     });
-    let exe = stage.0.join("program");
+    let exe = stage.0.join(if target == Target::Windows {
+        "program.exe"
+    } else {
+        "program"
+    });
     // Even constant-only programs need a native main for foreign targets.
     let native = body.native.or_else(|| {
-        export.map(|_| {
+        (export.is_some() || cross).then(|| {
             let mut program = String::new();
             for parser::Print(line) in &body.prints {
                 program.push_str("std::puts(\"");
@@ -231,12 +281,25 @@ fn run() -> Result<(), String> {
             program
         })
     });
-    let mut command = if let Some(code) = native {
+    let command = if let Some(code) = native {
         // Native types have canonical spellings in the emitted translation unit.
         // Avoid pulling in string and floating point support for integer programs.
 
-        let io = !project.io.is_empty();
-        let collections = io || code.contains("cel_") || body.globals.contains("cel_");
+        let stdlib = project.io.keys().any(|k| parser::modules::standard(k));
+        let io = project.io.keys().any(|k| !parser::modules::standard(k));
+        let regex = u8::from(project.io.contains_key("std.regex"));
+        let extra = if stdlib {
+            include_str!("standard.hpp")
+        } else {
+            ""
+        };
+        let collections = stdlib
+            || io
+            || code.contains("cel_")
+            || body
+                .globals
+                .match_indices("cel_")
+                .any(|(i, _)| !body.globals[i..].starts_with("cel_failure"));
         let tables = u8::from(
             [&code, &body.globals]
                 .iter()
@@ -246,34 +309,49 @@ fn run() -> Result<(), String> {
             graphics || collections || code.contains("str") || body.globals.contains("str"),
         );
         let real = u8::from(
-            [&code, &body.globals]
-                .iter()
-                .any(|s| s.contains("f32") || s.contains("f64")),
+            stdlib
+                || graphics
+                || io
+                || [&code, &body.globals]
+                    .iter()
+                    .any(|s| s.contains("f32") || s.contains("f64")),
         );
-        let mut cmd = export.unwrap_or(Target::Mac).compiler()?;
+        let mut cmd = target.compiler()?;
         cmd.args(["-std=c++17", "-O2"]);
         let (header, finish) = if graphics {
-            if !cfg!(target_os = "macos") {
-                return Err("Canvas currently requires macOS".into());
-            }
             let adapter = stage.0.join("canvas.o");
-            fs::write(
-                &adapter,
-                include_bytes!(concat!(env!("OUT_DIR"), "/canvas.o")),
-            )
-            .map_err(|e| e.to_string())?;
-            cmd.arg(adapter).args([
-                "-framework",
-                "Cocoa",
-                "-framework",
-                "Metal",
-                "-framework",
-                "QuartzCore",
-                "-framework",
-                "MetalKit",
-                "-framework",
-                "AVFoundation",
-            ]);
+            if cross {
+                fs::write(&adapter, target.adapter("canvas.o")?).map_err(|e| e.to_string())?;
+                let lib = stage.0.join("libraylib.a");
+                let bytes: &[u8] = if target == Target::Windows {
+                    include_bytes!("../../canvas/vendor/raylib/windows.a")
+                } else {
+                    include_bytes!("../../canvas/vendor/raylib/linux.a")
+                };
+                fs::write(&lib, bytes).map_err(|e| e.to_string())?;
+                cmd.arg(&adapter).arg(lib);
+                if target == Target::Windows {
+                    cmd.args(["-lwinmm", "-lgdi32", "-lopengl32", "-luser32", "-lshell32"]);
+                }
+            } else {
+                fs::write(
+                    &adapter,
+                    include_bytes!(concat!(env!("OUT_DIR"), "/canvas.o")),
+                )
+                .map_err(|e| e.to_string())?;
+                cmd.arg(adapter).args([
+                    "-framework",
+                    "Cocoa",
+                    "-framework",
+                    "Metal",
+                    "-framework",
+                    "QuartzCore",
+                    "-framework",
+                    "MetalKit",
+                    "-framework",
+                    "AVFoundation",
+                ]);
+            }
             (
                 include_str!(concat!(env!("OUT_DIR"), "/canvas.hpp")),
                 "Canvas::finish();",
@@ -282,15 +360,38 @@ fn run() -> Result<(), String> {
             ("", "")
         };
         let mut io_header = "";
-        let (mut begin, mut end) = ("", "");
+        let begin = "try {";
+        let end = r#"} catch(const cel_failure& e){std::fprintf(stderr,"Celer: %s%s\n",e.what(),e.trace.c_str());return 1;}catch(const std::exception& e){std::fprintf(stderr,"Celer: %s\n",e.what());return 1;}"#;
+        let runtime = include_str!("runtime.hpp")
+            .replace("#include \"errors.hpp\"", include_str!("errors.hpp"));
+        let express = if [&code, &body.globals].iter().any(|s| s.contains("cel_ex_")) {
+            include_str!("express.hpp")
+                .replace("#include \"unicode.inc\"", include_str!("unicode.inc"))
+        } else {
+            String::new()
+        };
+        let safety = if [&code, &body.globals].iter().any(|s| {
+            [
+                "cel_maybe",
+                "cel_parse",
+                "cel_result",
+                "cel_error",
+                "cel_null",
+                "cel_guard",
+                "cel_catch",
+                "cel_attempt",
+            ]
+            .iter()
+            .any(|k| s.contains(k))
+        }) {
+            include_str!("safety.hpp")
+        } else {
+            ""
+        };
         if io {
             let mut link = |name: &str, bytes: &[u8]| -> Result<(), String> {
                 let object = stage.0.join(name);
-                let bytes = if let Some(t) = export.filter(|_| cross) {
-                    t.adapter(name)?
-                } else {
-                    bytes
-                };
+                let bytes = if cross { target.adapter(name)? } else { bytes };
                 fs::write(&object, bytes).map_err(|e| e.to_string())?;
                 cmd.arg(object);
                 Ok(())
@@ -315,8 +416,6 @@ fn run() -> Result<(), String> {
                 cmd.arg("-Wl,-dead_strip");
             }
             io_header = include_str!(concat!(env!("OUT_DIR"), "/io.hpp"));
-            begin = "try {";
-            end = "} catch(const std::exception& e){fail(e.what());}";
         }
         let (startup, init) = if export.is_some() {
             if graphics {
@@ -331,8 +430,8 @@ fn run() -> Result<(), String> {
         }
         let params = if testing { "int argc,char** argv" } else { "" };
         let file = format!(
-            "#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{header}\n{io_header}\n{}\n{startup}\nint main({params}){{{begin}{init}\n{}\n{finish}\n{end}}}",
-            include_str!("runtime.hpp"),include_str!("text.hpp"),
+            "#include <string>\n#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{safety}\n{express}\n#include <optional>\n#define CELER_REGEX {regex}\n{extra}\n{header}\n{io_header}\n{}\n{startup}\nint main({params}){{{begin}{init}\n{}\n{finish}\n{end}}}",
+            runtime,include_str!("text.hpp"),
             if collections {include_str!("collections.hpp")} else {""},
             body.globals,
             code
@@ -345,18 +444,21 @@ fn run() -> Result<(), String> {
         cmd.args(["-x", "ir", "-Wno-override-module", "-O2"]);
         cmd
     };
-    let result = command
-        .arg(input)
-        .arg("-o")
-        .arg(&exe)
-        .output()
-        .map_err(|e| format!("clang: {e}"))?;
-    if !result.status.success() {
-        return Err(String::from_utf8_lossy(&result.stderr).into_owned());
+    if env::var_os("CELER_INCREMENTAL").is_some()
+        && !graphics
+        && project.io.is_empty()
+        && !testing
+        && export.is_none()
+        && project.offset() > 0
+        && !body.globals.contains("static bool ready")
+    {
+        build_cache::modules(command, &input, &exe, target)?;
+    } else {
+        build_cache::compile(command, &input, &exe, target)?;
     }
     if build {
         let mut filename = src.file_stem().unwrap().to_owned();
-        if export == Some(Target::Windows) {
+        if target == Target::Windows {
             filename.push(".exe");
         }
         let out = if let Some(target) = export {
@@ -389,6 +491,9 @@ fn run() -> Result<(), String> {
         }
         if testing {
             return testing::run(&mut run, &body.tests, selected, src);
+        }
+        if bench {
+            return build_cache::bench(&mut run);
         }
         let status = run.status().map_err(|e| e.to_string())?;
         if !status.success() {

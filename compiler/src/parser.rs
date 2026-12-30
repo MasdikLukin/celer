@@ -1,7 +1,9 @@
 mod collections;
 pub(crate) mod modules;
 use collections::Source;
+mod express;
 mod records;
+mod safety;
 use records::Record;
 mod functions;
 mod strings;
@@ -22,6 +24,16 @@ fn reserved(name: &str) -> bool {
     matches!(
         name,
         "true"
+            | "try"
+            | "except"
+            | "finally"
+            | "raise"
+            | "with"
+            | "defer"
+            | "None"
+            | "Some"
+            | "Ok"
+            | "Err"
             | "false"
             | "from"
             | "import"
@@ -129,6 +141,9 @@ struct Parser<'a> {
     indent: Option<usize>,
     loops: Vec<Option<PostTest>>,
     lazy: usize,
+    lambdas: HashMap<String, express::Lambda<'a>>,
+    narrow: HashSet<String>,
+    cleanup: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -273,7 +288,8 @@ impl Parser<'_> {
     }
     fn atom(&mut self, depth: u32) -> Result<Value, String> {
         self.space();
-        let expected = self.expected.take().and_then(Type::group);
+        let want = self.expected.take();
+        let expected = want.and_then(|t| t.optional().unwrap_or(t).group());
         match self.peek() {
             '[' | '{' => self.literal(depth, expected),
             '(' => self.parens(depth, expected),
@@ -323,10 +339,29 @@ impl Parser<'_> {
                 let name = self.reference()?;
                 let saved = (self.chars.clone(), self.column);
                 self.space();
+                if matches!(name.as_str(), "null" | "None" | "Some" | "Ok" | "Err") {
+                    return self.constructor(&name, want, depth);
+                }
+                if matches!(name.as_str(), "int" | "float") && self.token(".parse") {
+                    self.expect('(')?;
+                    let v = self.typed_expr(Some(Type::Str), depth + 1)?;
+                    self.expect(')')?;
+                    let t = Type::named(&name).unwrap();
+                    return Ok(Value::runtime(
+                        crate::value::Kind::Maybe(t).intern()?,
+                        format!("cel_parse<{}>({})", t.native(), v.emit()),
+                    ));
+                }
                 if self.records.get(&name).is_some_and(|d| d.enumeration) && self.eat('.') {
                     return self.enum_value(&name, depth);
                 }
                 if self.peek() == '(' {
+                    if self.lambda_id(&name).is_some() {
+                        self.next();
+                        let x = self.expr(0, depth + 1)?;
+                        self.expect(')')?;
+                        return self.apply_lambda(&name, x, depth);
+                    }
                     if matches!(name.as_str(), "len" | "input" | "int" | "float" | "str") {
                         return self.builtin(&name, depth);
                     }
@@ -348,7 +383,7 @@ impl Parser<'_> {
                             .value
                             .clone()
                             .ok_or_else(|| self.error(&format!("{name} не инициализирована")))?;
-                        Ok(if self.dynamic && !v.constant {
+                        let value = if self.dynamic && !v.constant {
                             Value::runtime(
                                 b.ty,
                                 if b.depth == 0 && self.current.is_some() {
@@ -359,7 +394,11 @@ impl Parser<'_> {
                             )
                         } else {
                             v
-                        })
+                        };
+                        if let Some(t) = b.ty.optional().filter(|_| self.narrow.contains(&b.slot)) {
+                            return Ok(Value::runtime(t, format!("{}.get()", value.emit())));
+                        }
+                        Ok(value)
                     }
                 }
             }
@@ -511,6 +550,24 @@ impl Parser<'_> {
                     self.lazy += 1
                 }
                 let mut right = self.expr(1, depth)?;
+                // An absence check only reads the tag. Do not copy a string or aggregate.
+                if comparisons == 0
+                    && matches!(op, "==" | "!=")
+                    && !matches!(self.peek(), '=' | '!' | '<' | '>' | 'i' | 'n')
+                {
+                    use crate::value::Kind;
+                    let operand = match (left.ty.kind(), right.ty.kind()) {
+                        (Some(Kind::Maybe(_)), Some(Kind::Null)) => Some(&left),
+                        (Some(Kind::Null), Some(Kind::Maybe(_))) => Some(&right),
+                        _ => None,
+                    };
+                    if let Some(v) = operand {
+                        return Ok(Value::runtime(
+                            Type::Bool,
+                            format!("({}{}.has())", if op == "==" { "!" } else { "" }, v.emit()),
+                        ));
+                    }
+                }
                 if comparisons == 0 {
                     cache(&mut left, 0, &mut chain)
                 }
@@ -549,6 +606,7 @@ impl Parser<'_> {
                 format!("([&](){{{chain}return true;}}())"),
             ));
         }
+        let fact = if level < 2 { self.null_test() } else { None };
         let mut v = self.logic(level + 1, depth)?;
         if level == 2 {
             return Ok(v);
@@ -561,7 +619,13 @@ impl Parser<'_> {
         while self.token(word) {
             let a = self.boolean(&v)?;
             self.lazy += 1;
+            let added = fact
+                .as_ref()
+                .filter(|(s, yes)| *yes == (word == "and") && self.narrow.insert(s.clone()));
             let right = self.logic(level + 1, depth)?;
+            if let Some((s, _)) = added {
+                self.narrow.remove(s);
+            }
             self.lazy -= 1;
             let b = self.boolean(&right)?;
             v = match (v.truth(), right.truth()) {
@@ -579,6 +643,11 @@ impl Parser<'_> {
         }
         if min == 0 {
             let yes = self.logic(0, depth)?;
+            self.continuation();
+            let yes = self.pipeline(yes)?;
+            if self.token("??") {
+                return self.fallback(yes, depth);
+            }
             if !self.token("if") {
                 return Ok(yes);
             }
@@ -605,7 +674,15 @@ impl Parser<'_> {
         let mut lhs = self.atom(depth)?;
         self.space();
         loop {
-            if self.eat('[') {
+            self.continuation();
+            if self.token("?.") {
+                lhs = self.safe_access(lhs, depth, false)?
+            } else if self.token("?[") {
+                lhs = self.safe_access(lhs, depth, true)?
+            } else if self.peek() == '?' && self.chars.clone().nth(1) != Some('?') {
+                self.next();
+                lhs = self.propagate(lhs)?
+            } else if self.eat('[') {
                 lhs = self.indexed(lhs, depth)?
             } else if self.peek() == '.' && self.chars.clone().nth(1) != Some('.') {
                 self.next();
@@ -792,6 +869,9 @@ impl Parser<'_> {
                 let mut value = None;
                 let ty = if self.eat('=') {
                     self.space();
+                    if head == "let" && explicit.is_none() && self.declare_lambda(&name, depth)? {
+                        return self.advance(true);
+                    }
                     multiline = self.token("match");
                     let v = if multiline {
                         self.match_block(self.indent.unwrap(), depth, true)?
@@ -881,6 +961,24 @@ impl Parser<'_> {
                         v.clone()
                     }
                 });
+                if self.token("??=") {
+                    let old = old.ok_or_else(|| self.error("Uninitialized optional"))?;
+                    if ty.optional().is_none() {
+                        return Err(self.error("Expected optional variable for ??="));
+                    }
+                    self.dynamic = true;
+                    self.lazy += 1;
+                    let v = self.typed_expr(Some(ty), 0)?;
+                    self.lazy -= 1;
+                    writeln!(
+                        self.cpp,
+                        "if(!{}.has()){{{slot}={};}}",
+                        old.emit(),
+                        v.emit()
+                    )
+                    .unwrap();
+                    return self.advance(true);
+                }
                 let op = ["**=", "div=", "+=", "-=", "*=", "/=", "%=", "++", "--", "="]
                     .into_iter()
                     .find(|op| self.token(op))
@@ -920,6 +1018,7 @@ impl Parser<'_> {
                 if global {
                     writeln!(self.cpp, "ready{slot}=true;").unwrap()
                 }
+                self.narrow.remove(&slot);
                 self.env.get_mut(&head).unwrap().value = Some(v);
             }
         }
@@ -1011,12 +1110,32 @@ impl Parser<'_> {
         let mut initialized = outer.keys().cloned().collect::<Vec<_>>();
         let mut otherwise = false;
         let mut all_exit = true;
+        let mut fact = None;
         loop {
             if !otherwise {
+                fact = self.null_test();
+                let before = self.calls.len();
                 let test = self.condition()?;
+                if self.calls[before..]
+                    .iter()
+                    .any(|(_, _, line)| self.definitions.contains_key(line))
+                    && fact.as_ref().is_some_and(|(slot, _)| {
+                        self.env
+                            .values()
+                            .any(|b| b.depth == 0 && b.mutable && b.slot == *slot)
+                    })
+                {
+                    fact = None
+                }
                 writeln!(self.cpp, "if ({test})").unwrap();
             }
+            let added = fact
+                .as_ref()
+                .filter(|(slot, yes)| *yes != otherwise && self.narrow.insert(slot.clone()));
             self.suite(indent, depth)?;
+            if let Some((slot, _)) = added {
+                self.narrow.remove(slot);
+            }
             if !self.exits {
                 all_exit = false;
                 initialized.retain(|k| self.env[k].value.is_some());
@@ -1032,6 +1151,11 @@ impl Parser<'_> {
                 otherwise = true
             } else {
                 break;
+            }
+        }
+        if !otherwise && all_exit {
+            if let Some((slot, false)) = fact {
+                self.narrow.insert(slot);
             }
         }
         self.exits = otherwise && all_exit;
@@ -1191,6 +1315,7 @@ impl Parser<'_> {
         let outer = self.env.clone();
         let n = self.line;
         let mut iteration = None;
+        let mut loop_fact = None;
         match kind {
             "repeat" => {
                 let count = self.typed_expr(Some(Type::I(64)), 0)?;
@@ -1247,7 +1372,25 @@ impl Parser<'_> {
                 );
             }
             "while" => {
+                let mut fact = self.null_test();
+                let before = self.calls.len();
                 let test = self.condition()?;
+                if self.calls[before..]
+                    .iter()
+                    .any(|(_, _, line)| self.definitions.contains_key(line))
+                    && fact.as_ref().is_some_and(|(slot, _)| {
+                        self.env
+                            .values()
+                            .any(|b| b.depth == 0 && b.mutable && b.slot == *slot)
+                    })
+                {
+                    fact = None
+                }
+                if let Some((slot, true)) = fact {
+                    if self.narrow.insert(slot.clone()) {
+                        loop_fact = Some(slot)
+                    }
+                }
                 writeln!(self.cpp, "while({test})").unwrap();
             }
             "loop" => self.cpp.push_str("while(true)"),
@@ -1262,6 +1405,9 @@ impl Parser<'_> {
         }));
         self.last_growth = None;
         self.suite(indent, depth)?;
+        if let Some(slot) = loop_fact {
+            self.narrow.remove(&slot);
+        }
         let post = self.loops.pop().unwrap();
         if let Some(src) = iteration {
             // Only preallocate a sole append, or a table insertion keyed
@@ -1398,6 +1544,20 @@ impl Parser<'_> {
                     self.test_block()?;
                     continue;
                 }
+                "try" => {
+                    self.try_block(indent, depth)?;
+                    continue;
+                }
+                "with" => {
+                    self.with_file(indent, depth)?;
+                    continue;
+                }
+                "defer" => {
+                    self.deferred(depth)?;
+                    continue;
+                }
+                "raise" => self.raise_error()?,
+                "return" if self.cleanup => return Err(self.error("Cannot return from cleanup")),
                 "assert" => {
                     let position = format!("{}:1", self.line);
                     let location = self
@@ -1552,6 +1712,9 @@ impl<'a> Parser<'a> {
             indent: None,
             loops: vec![],
             lazy: 0,
+            lambdas: HashMap::new(),
+            narrow: HashSet::new(),
+            cleanup: false,
             report,
             chars: source.trim_start_matches('\u{feff}').chars().peekable(),
             env: HashMap::new(),

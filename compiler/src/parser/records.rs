@@ -350,8 +350,41 @@ impl<'a> Parser<'a> {
             })
     }
     pub(super) fn read_member(&mut self, v: Value, depth: u32) -> Result<Value, String> {
+        let at = self.column;
         let name = self.name()?;
         self.space();
+        use crate::value::Kind::*;
+        if v.ty == Type::Str {
+            return self.string_method(v, &name, depth, true);
+        }
+        if let Some(List(t)) = v.ty.group() {
+            return self.list_method(v, t, &name, depth);
+        }
+        let builtin = match (v.ty.kind(), name.as_str()) {
+            (Some(Maybe(t) | ResultOf(t, _)), "unwrap") => Some((t, "get()")),
+            (Some(Maybe(_)), "is_some") | (Some(ResultOf(..)), "is_ok") => {
+                Some((Type::Bool, "has()"))
+            }
+            (Some(Maybe(_)), "is_none") | (Some(ResultOf(..)), "is_err") => {
+                Some((Type::Bool, "has()==false"))
+            }
+            (Some(ResultOf(_, e)), "error" | "unwrap_err") => Some((e, "error()")),
+            (Some(Error), "message" | "kind") => {
+                return Ok(Value::runtime(Type::Str, format!("{}.{name}", v.emit())))
+            }
+            (Some(Maybe(_)), _) => {
+                return Err(format!(
+                    "{}:{at}: E0001 · Check for null or use ?.\n@width\t1\n@replace\t?.",
+                    self.line
+                ))
+            }
+            _ => None,
+        };
+        if let Some((t, m)) = builtin {
+            self.expect('(')?;
+            self.expect(')')?;
+            return Ok(Value::runtime(t, format!("({}.{m})", v.emit())));
+        }
         if self.peek() == '(' {
             let id = format!("{}.{name}", v.ty.label());
             if self.candidates(&id).any(|f| f.mutating) {

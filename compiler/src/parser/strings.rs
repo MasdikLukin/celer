@@ -173,7 +173,9 @@ impl Parser<'_> {
         self.expect(')')?;
         match (name, v.ty) {
             ("input", Str) => Ok(Value::runtime(Str, format!("str_input({})", v.emit()))),
-            ("len", Group(_)) => Ok(Value::runtime(I(64), format!("{}.size()", v.emit()))),
+            ("len", Group(_)) if v.ty.group().is_some() => {
+                Ok(Value::runtime(I(64), format!("{}.size()", v.emit())))
+            }
             ("str", Group(_) | Named(_) | Any) => {
                 Ok(Value::runtime(Str, format!("cel_show({})", v.emit())))
             }

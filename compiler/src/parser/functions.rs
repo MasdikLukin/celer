@@ -20,7 +20,7 @@ pub(super) struct Function {
     pub(super) name: String,
     line: usize,
     args: Vec<Param>,
-    result: Output,
+    pub(super) result: Output,
     factory: Option<String>,
     indent: usize,
     pub(super) mutating: bool,
@@ -545,6 +545,7 @@ impl<'a> Parser<'a> {
     }
     fn body(&mut self, id: usize) -> Result<(), String> {
         let outer = self.env.clone();
+        let outer_narrow = std::mem::take(&mut self.narrow);
         let main = std::mem::take(&mut self.cpp);
         self.current = Some(id);
         let f = self.functions[id].clone();
@@ -601,8 +602,33 @@ impl<'a> Parser<'a> {
             self.cpp.insert_str(1, "CallDepth guard;");
         }
         let proto = self.functions[id].prototype();
-        writeln!(self.defs, "{proto} {} }}", self.cpp).unwrap();
+        let mut handler = String::new();
+        if self.cpp.contains("cel_take(") || self.cpp.contains("cel_attempt(") {
+            if let Output::Typed(t) = self.functions[id].result {
+                handler = match t.kind() {
+                    Some(crate::value::Kind::Maybe(_)) => "catch(cel_none&){return {};}".into(),
+                    Some(crate::value::Kind::ResultOf(_, e)) => format!(
+                        "catch(cel_propagate<{}>& p){{return {}::err(std::move(p.error));}}",
+                        e.native(),
+                        t.native()
+                    ),
+                    _ => String::new(),
+                }
+            }
+        }
+        self.cpp.insert_str(1, "try{");
+        write!(
+            self.cpp,
+            "}}{handler}catch(cel_failure& e){{e.trace+=\"\\n  at {} (line {})\";throw;}}",
+            f.name, f.line
+        )
+        .unwrap();
+        let group = self
+            .modules
+            .map_or(0, |m| m.scopes.partition_point(|s| s.start < f.line));
+        writeln!(self.defs, "// CELER_UNIT {group}\n{proto} {} }}", self.cpp).unwrap();
         self.cpp = main;
+        self.narrow = outer_narrow;
         self.env = outer;
         self.current = None;
         self.exits = false;
@@ -654,6 +680,7 @@ impl<'a> Parser<'a> {
         let column = self.column;
         self.expect('(')?;
         self.space();
+        self.inner_space();
         let mut args = vec![];
         if let Some(v) = receiver {
             args.push((None, v))
@@ -691,11 +718,12 @@ impl<'a> Parser<'a> {
             };
             self.expected = expected;
             args.push((label, self.expr(0, depth + 1)?));
+            self.inner_space();
             if !self.eat(',') {
                 self.expect(')')?;
                 break;
             }
-            self.space();
+            self.inner_space();
         }
         self.resolve(name, &args, column)
     }
@@ -756,6 +784,11 @@ impl<'a> Parser<'a> {
             return Err(self.error("Неоднозначный вызов"));
         }
         let (_, result, code, line) = options.remove(0);
+        if self.definitions.contains_key(&line) && !self.narrow.is_empty() {
+            for b in self.env.values().filter(|b| b.depth == 0 && b.mutable) {
+                self.narrow.remove(&b.slot);
+            }
+        }
         self.calls.push((self.line, column, line));
         if result == Output::Infer {
             return Err(self.error(&format!("Укажите тип результата {name} через ->")));
@@ -770,6 +803,7 @@ impl<'a> Parser<'a> {
             writeln!(self.globals, "{};", f.prototype()).unwrap();
         }
         self.globals.push_str(&self.defs);
+        self.globals.push_str("// CELER_ENTRY\n");
         if let Some(line) = self.entry {
             writeln!(self.cpp, "fn{line}();").unwrap()
         }

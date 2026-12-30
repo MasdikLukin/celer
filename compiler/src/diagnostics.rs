@@ -41,6 +41,9 @@ pub fn suggestion<'a>(word: &str, names: impl Iterator<Item = &'a str>) -> Optio
 }
 
 fn category(m: &str) -> &'static str {
+    if m.starts_with("Check for null") {
+        return "E0205";
+    }
     if m.starts_with("Неизвестное имя ") {
         return "E0101";
     }

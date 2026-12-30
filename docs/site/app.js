@@ -49,7 +49,7 @@ function nav(){
 function highlight(src){
  return src.split(/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'[^'\n]*'|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|\b[A-Za-z_]\w*\b)/g).map((s,i)=>{
  if(i%2===0)return esc(s)
- const kind=s.startsWith('//')?'comment':/^['"]/.test(s)?'string':/^\d/.test(s)?'num':/^(let|var|const|func|test|assert|repeat|loop|return|if|else|elif|while|for|in|not|and|or|match|case|enum|struct|mut|from|import|as|break|continue|operator|true|false|is)$/.test(s)?'kw':/^(str|char|int|float|bool|list|dict|array|tuple|u8)$|^[A-Z]/.test(s)?'type':/^(print|len|range|input|window|clear|circle|text|frame)$/.test(s)?'fn':''
+ const kind=s.startsWith('//')?'comment':/^['"]/.test(s)?'string':/^\d/.test(s)?'num':/^(let|var|const|func|try|except|raise|with|finally|defer|Result|Option|Some|None|Ok|Err|null|test|assert|repeat|loop|return|if|else|elif|while|for|in|not|and|or|match|case|enum|struct|mut|from|import|as|break|continue|operator|true|false|is)$/.test(s)?'kw':/^(str|char|int|float|bool|list|dict|array|tuple|u8)$|^[A-Z]/.test(s)?'type':/^(print|len|range|input|window|clear|circle|text|frame)$/.test(s)?'fn':''
  return kind?`<span class="${kind}">${esc(s)}</span>`:esc(s)
  }).join('')
 }
@@ -79,10 +79,12 @@ function home(){
 }
 const tables={
 keys:[['⌘ Enter','Run or stop|Запуск или остановка|Запуск або зупинка'],['⌥ Enter','Quick fix|Быстрое исправление|Швидке виправлення'],['⌘ P','Find file|Найти файл|Знайти файл'],['⇧ ⌘ F','Search project|Поиск по проекту|Пошук у проєкті'],['⇧ ⌘ E','Split editor|Разделить редактор|Розділити редактор'],['⌘ /','Toggle comment|Переключить комментарий|Перемкнути коментар']],
-platforms:[['macOS · arm64','Mach-O · Canvas .app'],['Windows · x86-64','Console .exe|Консольный .exe|Консольний .exe'],['Linux · x86-64','Console ELF · musl|Консольный ELF · musl|Консольний ELF · musl']],
+platforms:[['macOS · arm64','Mach-O · Metal'],['Windows · x86-64','EXE · OpenGL'],['Linux · x86-64','ELF · glibc · OpenGL']],
 input:[['Press|Нажатие|Натискання','pressed("space")','mouse_pressed(0)'],['Hold|Удержание|Утримання','key("space")','mouse_down(0)'],['Release|Отпускание|Відпускання','released("space")','mouse_released(0)']],
 roadmap:[
  [version,'Current experimental build|Текущая экспериментальная сборка|Поточна експериментальна збірка'],
+ ['0.1.2','Pipelines, libraries and OpenGL|Конвейеры, библиотеки и OpenGL|Конвеєри, бібліотеки та OpenGL'],
+ ['0.1.1','Optional values and error handling|Необязательные значения и обработка ошибок|Необов’язкові значення й обробка помилок'],
  ['0.1.0','Public preview on GitHub|Публичная версия на GitHub|Публічна версія на GitHub'],
  ['0.2.0','Classes and interfaces|Классы и интерфейсы|Класи та інтерфейси'],
  ['0.3.0','Memory management and ARC|Управление памятью и ARC|Керування пам’яттю й ARC'],

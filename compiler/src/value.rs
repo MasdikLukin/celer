@@ -274,6 +274,14 @@ impl Value {
         if self.ty == to {
             return Ok(self.clone());
         }
+        if let Some(t) = to.optional() {
+            let x = if self.ty.kind() == Some(Kind::Null) {
+                String::new()
+            } else {
+                self.cast(t)?.emit()
+            };
+            return Ok(Self::runtime(to, format!("{}{{{x}}}", to.native())));
+        }
         if to == Any && !matches!(self.ty, Group(_) | Named(_)) {
             return Ok(Self::runtime(Any, format!("cel_any({})", self.emit())));
         }

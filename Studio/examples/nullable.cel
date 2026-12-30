@@ -1,0 +1,11 @@
+// Parse once and supply a default only when needed.
+var name: str? = null
+print(name?.upper() ?? "Guest")
+name ??= "Celer"
+if name != null:
+    print(name.upper())
+
+let ages = ["24", "unknown"]
+print(int.parse(ages?[0] ?? "") ?? 18)
+print(float.parse("3.14") ?? 0.0)
+print(ages?[9] ?? "Missing")

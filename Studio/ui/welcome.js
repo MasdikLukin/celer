@@ -14,9 +14,16 @@ function node(parent,tag,text,cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
 }
 for(const [group,id,title,detail] of [
- ['newLessons','pairs','Пары значений','Возврат нескольких значений и обмен через запятую'],
- ['newLessons','rounds','Игровые раунды','Циклы repeat и loop, проценты и условия'],
- ['newLessons','testing','Тесты функций','Запуск отдельных тестов и проверка assert'],
+ ['expressLessons','pipeline','Цепочки операций','Лямбды и распаковка'],
+ ['expressLessons','words','Текст Unicode','Строки и конвейеры'],
+ ['expressLessons','toolkit','Библиотеки','Векторы, матрицы и цвета'],
+ ['expressLessons','measure','Измерения','Таймер и журнал'],
+ ['newLessons','nullable','Значение или null','Безопасный доступ, разбор чисел и сужение типа'],
+ ['newLessons','results','Результат или ошибка','Возврат Ok и Err, передача ошибки через ?'],
+ ['newLessons','recovery','Исключения и файлы','Закрытие файлов через with и defer, обработка исключений'],
+ ['previousLessons','pairs','Пары значений','Возврат нескольких значений и обмен через запятую'],
+ ['previousLessons','rounds','Игровые раунды','Циклы repeat и loop, проценты и условия'],
+ ['previousLessons','testing','Тесты функций','Запуск отдельных тестов и проверка assert'],
  ['fileLessons','files','Файлы и пути','Текст, копирование и переименование'],
  ['fileLessons','streams','Файловые потоки','Построчное чтение и запись'],
  ['fileLessons','binary','Бинарные данные','Байты и чтение блоками'],
