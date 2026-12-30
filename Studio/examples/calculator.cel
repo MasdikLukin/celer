@@ -1,0 +1,7 @@
+// Use a decimal point for fractional numbers.
+let total = float(input("Сумма счёта? "))
+let people = int(input("Сколько человек? "))
+if people > 0:
+    print("С каждого по {total / people:.2f}")
+else:
+    print("Количество людей должно быть больше нуля.")

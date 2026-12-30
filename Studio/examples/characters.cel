@@ -1,0 +1,5 @@
+// Indexing counts Unicode scalar values, not bytes.
+let text = "Київ • Celer 🚀"
+print(text[0], text[1])
+print(text[-1])
+print(text[0:4])

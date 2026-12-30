@@ -1,0 +1,11 @@
+// Consecutive keys use compact storage.
+var scores: dict[int, int] = {}
+for player in range(5):
+    scores[player] = player * 10
+scores[2] += 5
+print(scores)
+
+// Gaps are allowed. Iteration still follows insertion order.
+scores.remove(1)
+scores[1000] = 99
+print(scores)

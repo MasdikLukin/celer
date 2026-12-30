@@ -1,0 +1,25 @@
+// Celer 0.0.3 · Conditions and loops
+var total = 0
+for i in 1..=10:
+    if i % 2 == 0:
+        continue
+    total += i
+
+print("Сумма нечётных чисел:", total)
+if 20 <= total < 30 and total not in 26..30:
+    print("Результат в диапазоне")
+elif total == 0:
+    print("Ноль")
+else:
+    print("Другой результат")
+
+var count = 3
+while count > 0:
+    print(count)
+    count--
+print("Старт!")
+
+let parity = match total % 2:
+    case 0 => "чётное"
+    case _ => "нечётное"
+print("Число", total, parity)

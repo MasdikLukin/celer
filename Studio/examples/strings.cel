@@ -1,0 +1,10 @@
+// Indices start at zero. Negative indices count from the end.
+let word = "Север🚀"
+print("Длина", len(word))
+print(word[0], word[-1])
+print(word[1:4], word[::-1])
+
+print(r"C:\Users\{name}")
+print("""Маршрут
+    Старт → {word}
+    Финиш → дом""")

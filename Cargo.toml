@@ -1,0 +1,14 @@
+[package]
+name = "celer"
+version = "0.0.9+4"
+edition = "2021"
+license = "MIT"
+default-run = "celer"
+
+[[bin]]
+name = "celer"
+path = "compiler/src/main.rs"
+
+[[test]]
+name = "native"
+path = "compiler/tests/native.rs"

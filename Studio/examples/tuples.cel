@@ -1,0 +1,6 @@
+// Return two different types from one function.
+func player() -> tuple[str, int]:
+    return ("Ника", 120)
+
+let name, points = player()
+print("{name} набрала {points} очков")

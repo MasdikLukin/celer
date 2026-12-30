@@ -1,0 +1,23 @@
+enum Event:
+    Move(x: int, y: int)
+    Add(n: int)
+    Skip
+
+func event(i: int) -> Event:
+    if i % 5 == 0:
+        return Event.Skip
+    if i % 2 == 0:
+        return Event.Move(i, i % 37)
+    return Event.Add(i)
+
+let events = [event(i) for i in range(1000000)]
+var total = 0
+for e in events:
+    match e:
+        case Event.Move(x, y):
+            total += x + y
+        case Event.Add(n):
+            total += n
+        case Event.Skip:
+            pass
+print(total)

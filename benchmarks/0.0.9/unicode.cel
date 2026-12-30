@@ -1,0 +1,9 @@
+// Repeated indexing from both ends of a mixed UTF-8 string.
+let text = "Celer 🚀 • Київ • Привіт! abcdefghijklmnopqrstuvwxyz • 東京 • 0123456789 • Celer 🚀"
+var count = 0
+for i in range(300000):
+    if text[i % 5] == 'C':
+        count++
+    if text[-1] == '🚀':
+        count++
+print(count)

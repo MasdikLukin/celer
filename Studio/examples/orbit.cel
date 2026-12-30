@@ -1,0 +1,19 @@
+// Move the pointer. Hold the mouse button to gather the particles.
+import canvas as c
+from std.math import sin, cos, exp
+
+c.window("Orbit", 800, 520)
+var radius = 150.0
+while c.frame():
+    c.clear(0x0D1020)
+    var target = 150.0
+    if c.mouse_down():
+        target = 48.0
+    radius += (target - radius) * (1.0 - exp(-8.0 * c.delta()))
+    for i in range(120):
+        let t = float(i) * 0.05236
+        let r = radius + 18.0 * sin(t * 5.0 + c.time() * 2.0)
+        let x = c.mouse_x() + r * cos(t + c.time())
+        let y = c.mouse_y() + r * sin(t + c.time())
+        c.circle(x, y, 3.5, c.rgb(105 + i, 218 - i, 255, 210))
+    c.text("Hold to gather", 24, 24, 16, 0xC7BFFF)

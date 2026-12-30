@@ -1,0 +1,10 @@
+// Celer 0.0.4 · Overloading by parameter type
+func add(a: int, b: int) -> int = a + b
+func add(a: str, b: str) -> str = a + b
+
+func greet(name: str = "Гость"):
+    print(add("Привет, ", name))
+
+greet()
+greet(name="Мир")
+print("Сумма:", add(19, 23))

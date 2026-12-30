@@ -1,0 +1,2553 @@
+const DOCS={
+ "groups": [
+  [
+   "Start here",
+   "Начало работы",
+   "Початок роботи"
+  ],
+  [
+   "Language",
+   "Язык",
+   "Мова"
+  ],
+  [
+   "Standard library",
+   "Стандартная библиотека",
+   "Стандартна бібліотека"
+  ],
+  [
+   "Celer Canvas",
+   "Celer Canvas",
+   "Celer Canvas"
+  ],
+  [
+   "Celer Studio",
+   "Celer Studio",
+   "Celer Studio"
+  ],
+  [
+   "Resources",
+   "Материалы",
+   "Матеріали"
+  ]
+ ],
+ "pages": {
+  "home": {
+   "title": [
+    "Overview",
+    "Обзор",
+    "Огляд"
+   ],
+   "group": 0,
+   "blocks": []
+  },
+  "start": {
+   "title": [
+    "Quick start",
+    "Быстрый старт",
+    "Швидкий старт"
+   ],
+   "group": 0,
+   "blocks": [
+    [
+     "p",
+     [
+      "Write your first program in Studio, then turn it into a tiny ticket calculator.",
+      "Напишем первую программу в Studio и превратим её в калькулятор стоимости билетов.",
+      "Напишемо першу програму у Studio і перетворимо її на калькулятор вартості квитків."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Set up your Mac",
+      "Подготовка Mac",
+      "Підготовка Mac"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use an Apple Silicon Mac with Xcode Command Line Tools. Studio includes the Celer compiler. If you have the repository instead of the app, install Rust with Cargo and run these commands from the project root.",
+      "Понадобится Mac с Apple Silicon и Xcode Command Line Tools. В Studio уже есть компилятор Celer. Если у вас исходники, установите Rust с Cargo и выполните команды из корня репозитория.",
+      "Потрібен Mac з Apple Silicon та Xcode Command Line Tools. Компілятор Celer входить до Studio. Якщо у вас вихідний код, установіть Rust із Cargo й виконайте команди з кореня репозиторію."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "bash Studio/build.sh\nopen \"Studio/Celer Studio.app\"",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Hello, Celer!",
+      "Hello, Celer!",
+      "Hello, Celer!"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Create a console project named Tickets. Open `src/main.cel`, replace its contents and press ⌘ Enter. The console appears below the editor.",
+      "Создайте консольный проект Tickets. Откройте `src/main.cel`, замените содержимое и нажмите ⌘ Enter. Под редактором появится консоль.",
+      "Створіть консольний проєкт Tickets. Відкрийте `src/main.cel`, замініть вміст і натисніть ⌘ Enter. Під редактором з’явиться консоль."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "print(\"Hello, Celer!\")",
+     "Hello, Celer!"
+    ],
+    [
+     "h",
+     [
+      "Calculate the total",
+      "Считаем стоимость",
+      "Рахуємо вартість"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Replace the greeting with this program. Change `count` to 4 and run it again. The total should change to 48.",
+      "Замените приветствие этой программой. Измените `count` на 4 и запустите ещё раз. Должно получиться 48.",
+      "Замініть привітання цією програмою. Змініть `count` на 4 і запустіть знову. Має вийти 48."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "const PRICE = 12\nvar count: int = 3\nlet total = PRICE * count\nprint(\"Total = {total}\")",
+     "Total = 36"
+    ],
+    [
+     "note",
+     [
+      "You can start with a single statement. Add `func main()` when you want an explicit entry point.",
+      "Начать можно с одной инструкции. Добавьте `func main()`, когда понадобится явная точка входа.",
+      "Почати можна з однієї інструкції. Додайте `func main()`, коли знадобиться явна точка входу."
+     ]
+    ]
+   ]
+  },
+  "cli": {
+   "title": [
+    "Command line",
+    "Командная строка",
+    "Командний рядок"
+   ],
+   "group": 0,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use the same compiler as Studio for scripts and repeatable builds.",
+      "Для скриптов и повторяемых сборок подходит тот же компилятор, что и в Studio.",
+      "Для скриптів і повторюваних збірок підходить той самий компілятор, що й у Studio."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Build from source",
+      "Сборка из исходников",
+      "Збірка з вихідного коду"
+     ]
+    ],
+    [
+     "p",
+     [
+      "From the repository root, build the release binary and add it to this shell session.",
+      "Из корня репозитория соберите релизный бинарник и добавьте его каталог в PATH текущего терминала.",
+      "З кореня репозиторію зберіть релізний файл і додайте його каталог до PATH поточного термінала."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "cargo build --release --offline\nexport PATH=\"$PWD/target/release:$PATH\"\nceler version",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Check, run, build",
+      "Проверка, запуск, сборка",
+      "Перевірка, запуск, збірка"
+     ]
+    ],
+    [
+     "p",
+     [
+      "In your project directory, `check` validates source without launching the program. `run` builds a temporary executable. `build` keeps it in the working directory under `build/`.",
+      "В папке проекта `check` проверяет код без запуска. Команда `run` создаёт временную программу, а `build` сохраняет её в каталоге `build/` текущей папки.",
+      "У папці проєкту `check` перевіряє код без запуску. Команда `run` створює тимчасову програму, а `build` зберігає її в каталозі `build/` поточної папки."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "celer check src/main.cel\nceler run src/main.cel\nceler build src/main.cel\n./build/main",
+     ""
+    ],
+    [
+     "note",
+     [
+      "`celer analyze` prints machine-readable hints for Studio. To distribute assets with a program use [Project export](export).",
+      "Команда `celer analyze` выводит служебные подсказки для Studio. Для упаковки ресурсов используйте [экспорт проекта](export).",
+      "Команда `celer analyze` виводить службові підказки для Studio. Для пакування ресурсів використовуйте [експорт проєкту](export)."
+     ]
+    ]
+   ]
+  },
+  "bindings": {
+   "title": [
+    "Variables & types",
+    "Переменные и типы",
+    "Змінні й типи"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "A binding gets a static type when it is declared. Inference lets you omit that type when the initial value makes it clear.",
+      "Тип переменной определяется при объявлении. Его можно опустить, если компилятор выводит тип из начального значения.",
+      "Тип змінної визначається під час оголошення. Його можна пропустити, якщо компілятор виводить тип із початкового значення."
+     ]
+    ],
+    [
+     "h",
+     [
+      "var · let · const",
+      "var · let · const",
+      "var · let · const"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use `var` for reassignment, `let` for a single binding and `const` for a value known at compile time. An uninitialized variable needs a type and must be assigned before reading.",
+      "Используйте `var` для повторного присваивания, `let` для однократного и `const` для значения, известного при компиляции. Без начального значения укажите тип и присвойте значение до чтения.",
+      "Використовуйте `var` для повторного присвоєння, `let` для одноразового та `const` для значення, відомого під час компіляції. Без початкового значення вкажіть тип і присвойте значення до читання."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "const LIMIT = 100\nvar score: int\nscore = 76\nlet passed = score >= LIMIT div 2\nprint(score, passed)",
+     "76 true"
+    ],
+    [
+     "h",
+     [
+      "Scalar types",
+      "Скалярные типы",
+      "Скалярні типи"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`int` and `float` are 64-bit. Choose `i8` through `i128`, `u8` through `u128`, or `f32` and `f64` for explicit widths. Use `bool` for truth values, `char` for one Unicode scalar, and `str` for text.",
+      "У `int` и `float` 64 бита. Для явной разрядности есть `i8`–`i128`, `u8`–`u128`, `f32` и `f64`. Используйте `bool` для логики, `char` для одного символа Unicode и `str` для текста.",
+      "У `int` і `float` 64 біти. Для явної розрядності є `i8`–`i128`, `u8`–`u128`, `f32` та `f64`. Використовуйте `bool` для логіки, `char` для одного символу Unicode і `str` для тексту."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let channel: u8 = 255\nlet mark: char = '✓'\nlet title: str = \"Ready\"\nprint(mark, title, channel)",
+     "✓ Ready 255"
+    ],
+    [
+     "note",
+     [
+      "A new value cannot change the type of a `var`. Implicit numeric conversions must preserve precision.",
+      "Повторное присваивание не меняет тип `var`. Неявные числовые преобразования должны сохранять точность.",
+      "Повторне присвоєння не змінює тип `var`. Неявні числові перетворення мають зберігати точність."
+     ]
+    ]
+   ]
+  },
+  "numbers": {
+   "title": [
+    "Arithmetic & logic",
+    "Арифметика и логика",
+    "Арифметика й логіка"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use parentheses to make the order of operations explicit. Integer overflow is checked.",
+      "Для явного порядка операций используйте скобки. Переполнение целых чисел проверяется.",
+      "Для явного порядку операцій використовуйте дужки. Переповнення цілих чисел перевіряється."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Division and powers",
+      "Деление и степени",
+      "Ділення і степені"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`/` gives a floating result. `div` rounds down, so −7 divided by 2 gives −4 and the remainder is 1. Powers associate to the right.",
+      "Оператор `/` даёт дробный результат. Оператор `div` округляет вниз, поэтому −7 делится на 2 с результатом −4 и остатком 1. Возведение в степень выполняется справа налево.",
+      "Оператор `/` дає дробовий результат. Оператор `div` округлює вниз, тому −7 ділиться на 2 з результатом −4 і остачею 1. Піднесення до степеня виконується справа наліво."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "print(-7 / 2, -7 div 2, -7 % 2)\nprint(2 ** 3 ** 2)",
+     "-3.5 -4 1\n512"
+    ],
+    [
+     "h",
+     [
+      "Conditions",
+      "Условия",
+      "Умови"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Combine comparisons with `and`, `or` and `not`. Conditions require a Boolean. Write `count != 0` explicitly. A line comment starts with `//`.",
+      "Соединяйте сравнения через `and`, `or` и `not`. В условии нужен логический тип. Пишите `count != 0` явно. Однострочный комментарий начинается с `//`.",
+      "Поєднуйте порівняння через `and`, `or` і `not`. Умова потребує логічного типу. Пишіть `count != 0` явно. Однорядковий коментар починається з `//`."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let age = 24\nlet blocked = false\nprint(18 <= age < 65 and not blocked)",
+     "true"
+    ]
+   ]
+  },
+  "control": {
+   "title": [
+    "Conditions & loops",
+    "Условия и циклы",
+    "Умови й цикли"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Indent each block by four spaces. A colon opens a block and a smaller indent closes it.",
+      "Делайте отступ в четыре пробела. Двоеточие открывает блок, уменьшение отступа закрывает его.",
+      "Робіть відступ у чотири пробіли. Двокрапка відкриває блок, зменшення відступу закриває його."
+     ]
+    ],
+    [
+     "h",
+     [
+      "if · elif · else",
+      "if · elif · else",
+      "if · elif · else"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Only the first matching branch runs. Change the input to test each boundary.",
+      "Выполняется первая подходящая ветка. Меняйте значение для проверки границ.",
+      "Виконується перша відповідна гілка. Змінюйте значення для перевірки меж."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let speed = 64\nif speed > 80:\n    print(\"Fast\")\nelif speed > 0:\n    print(\"Moving\")\nelse:\n    print(\"Idle\")",
+     "Moving"
+    ],
+    [
+     "h",
+     [
+      "for · range",
+      "for · range",
+      "for · range"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`0..5` excludes 5. `0..=5` includes it. A third argument to `range` sets the step. Skip an iteration with `continue` or exit the loop with `break`.",
+      "Диапазон `0..5` исключает 5, `0..=5` включает. Третий аргумент `range` задаёт шаг. Оператор `continue` пропускает итерацию, `break` завершает цикл.",
+      "Діапазон `0..5` виключає 5, `0..=5` включає. Третій аргумент `range` задає крок. Оператор `continue` пропускає ітерацію, `break` завершує цикл."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var total = 0\nfor i in 1..=10:\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)",
+     "25"
+    ],
+    [
+     "h",
+     [
+      "while",
+      "while",
+      "while"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Change the loop condition inside the body so it can terminate.",
+      "Меняйте значение внутри цикла, чтобы условие могло стать ложным.",
+      "Змінюйте значення всередині циклу, щоб умова могла стати хибною."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var count = 3\nwhile count > 0:\n    print(count)\n    count--",
+     "3\n2\n1"
+    ]
+   ]
+  },
+  "functions": {
+   "title": [
+    "Functions & scope",
+    "Функции и область видимости",
+    "Функції та область видимості"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Give parameters types. A one-line function can infer its return type from the expression after `=`.",
+      "Укажите типы параметров. В однострочной функции компилятор может вывести тип результата из выражения после `=`.",
+      "Укажіть типи параметрів. В однорядковій функції компілятор може вивести тип результату з виразу після `=`."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Named arguments",
+      "Именованные аргументы",
+      "Іменовані аргументи"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Set defaults in the declaration. Supply arguments by name to make the call easier to read.",
+      "Задайте значения по умолчанию в объявлении. Имена аргументов делают смысл вызова понятнее.",
+      "Задайте типові значення в оголошенні. Імена аргументів допоможуть зрозуміти виклик."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "func square(x: int) = x * x\n\nfunc distance2(x: int, y: int = 0) -> int:\n    return square(x) + square(y)\n\nprint(distance2(6), distance2(y=4, x=3))",
+     "36 25"
+    ],
+    [
+     "h",
+     [
+      "Overloads and scope",
+      "Перегрузки и область видимости",
+      "Перевантаження й область видимості"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Functions with different parameter types may share a name. The compiler prefers fewer conversions. Parameters and local variables stay inside their block.",
+      "Функции с разными типами параметров могут иметь одно имя. Компилятор предпочитает меньше преобразований. Параметры и локальные переменные доступны в пределах своего блока.",
+      "Функції з різними типами параметрів можуть мати одне ім’я. Компілятор віддає перевагу меншій кількості перетворень. Параметри та локальні змінні доступні в межах свого блоку."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "func add(a: int, b: int) -> int = a + b\nfunc add(a: str, b: str) -> str = a + b\nprint(add(19, 23), add(\"Ce\", \"ler\"))",
+     "42 Celer"
+    ],
+    [
+     "h",
+     [
+      "Recursion and main",
+      "Рекурсия и main",
+      "Рекурсія та main"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Declare a recursive return type explicitly. The base case stops the calls. Here Celer calls `main` automatically.",
+      "Укажите возвращаемый тип рекурсивной функции явно. Базовый случай останавливает вызовы. Здесь Celer вызывает `main` автоматически.",
+      "Явно вкажіть тип результату рекурсивної функції. Базовий випадок зупиняє виклики. Тут Celer викликає `main` автоматично."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "func factorial(n: int) -> int:\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nfunc main():\n    print(factorial(6))",
+     "720"
+    ]
+   ]
+  },
+  "strings": {
+   "title": [
+    "Strings & input",
+    "Строки и ввод",
+    "Рядки та введення"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Strings use UTF-8. Indices and `len` count Unicode scalar values. A displayed character can contain several of them.",
+      "Строки хранятся в UTF-8. Индексы и `len` считают скалярные значения Unicode. В одном видимом символе их может быть несколько.",
+      "Рядки зберігаються в UTF-8. Індекси та `len` рахують скалярні значення Unicode. Один видимий символ може містити кілька таких значень."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Slices",
+      "Срезы",
+      "Зрізи"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Index zero is the first character. A negative index counts from the end. In `[start:stop:step]` the stop position is excluded.",
+      "Индекс ноль обозначает первый символ. Отрицательный индекс отсчитывается с конца. В `[start:stop:step]` конечная позиция исключается.",
+      "Індекс нуль означає перший символ. Від’ємний індекс рахується з кінця. У `[start:stop:step]` кінцева позиція виключається."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let word = \"Київ 🚀\"\nprint(word[0:4], word[-1], len(word))\nprint(word[::-1])",
+     "Київ 🚀 6\n🚀 вїиК"
+    ],
+    [
+     "h",
+     [
+      "Interpolation",
+      "Интерполяция",
+      "Інтерполяція"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Expressions go inside braces. Use `.2f` for two decimal places, `x` for hexadecimal and `b` for binary. Double a brace to print it.",
+      "Внутри фигурных скобок пишут выражения. Формат `.2f` оставляет два знака после запятой, `x` задаёт шестнадцатеричное представление, `b` — двоичное. Чтобы напечатать скобку, удвойте её.",
+      "У фігурних дужках пишуть вирази. Формат `.2f` залишає два знаки після коми, `x` задає шістнадцяткове подання, `b` — двійкове. Щоб надрукувати дужку, подвойте її."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let n = 42\nprint(\"{n:05}  {n:x}  {n:b}\")\nprint(\"{{total}} = {3 * 9.99:.2f}\")",
+     "00042  2a  101010\n{total} = 29.97"
+    ],
+    [
+     "h",
+     [
+      "input()",
+      "input()",
+      "input()"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Enter a line and press Return. Convert text with `int` or `float`. An invalid number stops the current program with ValueError.",
+      "Введите строку и нажмите Enter. Преобразуйте текст через `int` или `float`. Некорректное число останавливает программу с ошибкой ValueError.",
+      "Введіть рядок і натисніть Enter. Перетворіть текст за допомогою `int` або `float`. Некоректне число зупиняє програму з помилкою ValueError."
+     ]
+    ],
+    [
+     "code",
+     "input.cel",
+     "let name = input(\"Name? \")\nlet n = int(input(\"Number? \"))\nprint(\"{name} × {n}\")",
+     ""
+    ]
+   ]
+  },
+  "collections": {
+   "title": [
+    "Lists & arrays",
+    "Списки и массивы",
+    "Списки й масиви"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Choose `list[T]` when the length changes, or `array[T, N]` for a fixed number of items.",
+      "Выбирайте `list[T]` для переменной длины, `array[T, N]` для фиксированного числа элементов.",
+      "Вибирайте `list[T]` для змінної довжини, `array[T, N]` для фіксованої кількості елементів."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Copy or share",
+      "Копия или ссылка",
+      "Копія чи посилання"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Assignment shares a list. A slice creates a new outer list. Observe which values change after `append`.",
+      "Присваивание сохраняет ссылку на список. Срез создаёт новый внешний список. Посмотрите, что изменится после `append`.",
+      "Присвоєння зберігає посилання на список. Зріз створює новий зовнішній список. Зверніть увагу, що зміниться після `append`."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var scores = [12, 18, 21]\nvar alias = scores\nlet saved = scores[:]\nalias.append(30)\nprint(scores, saved)\nprint(alias is scores)",
+     "[12, 18, 21, 30] [12, 18, 21]\ntrue"
+    ],
+    [
+     "h",
+     [
+      "Comprehensions",
+      "Генераторы списков",
+      "Генератори списків"
+     ]
+    ],
+    [
+     "p",
+     [
+      "A comprehension builds the entire result immediately. Add an `if` filter after the source.",
+      "Генератор сразу создаёт весь список. Для фильтрации добавьте `if` после источника.",
+      "Генератор одразу створює весь список. Для фільтрації додайте `if` після джерела."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let squares = [i ** 2 for i in range(10) if i % 2 == 0]\nprint(squares)",
+     "[0, 4, 16, 36, 64]"
+    ],
+    [
+     "h",
+     [
+      "Mixed values",
+      "Смешанные значения",
+      "Змішані значення"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Declare `any` explicitly to store different scalar types. For a known group of fields, use a [tuple](tables) or [structure](structs).",
+      "Чтобы сохранить скалярные значения разных типов, явно укажите `any`. Для известного набора полей подойдёт [кортеж](tables) или [структура](structs).",
+      "Щоб зберегти скалярні значення різних типів, явно вкажіть `any`. Для відомого набору полів підійде [кортеж](tables) або [структура](structs)."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let row: list[any] = [\"Ada\", 42, true]\nprint(row)",
+     "[Ada, 42, true]"
+    ],
+    [
+     "h",
+     [
+      "Fixed size",
+      "Фиксированный размер",
+      "Фіксований розмір"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var rgb: array[int, 3] = [32, 128, 255]\nrgb[0] = 64\nprint(rgb, len(rgb))",
+     "[64, 128, 255] 3"
+    ]
+   ]
+  },
+  "tables": {
+   "title": [
+    "Dictionaries, sets & tuples",
+    "Словари, множества и кортежи",
+    "Словники, множини й кортежі"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Store a value by key, keep only distinct items, or return several values together.",
+      "Храните значения по ключу, выбирайте уникальные элементы или возвращайте несколько значений вместе.",
+      "Зберігайте значення за ключем, вибирайте унікальні елементи або повертайте кілька значень разом."
+     ]
+    ],
+    [
+     "h",
+     [
+      "dict",
+      "dict",
+      "dict"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Check membership before reading a missing key. Iteration follows insertion order.",
+      "Проверяйте наличие ключа до чтения. Обход идёт в порядке добавления.",
+      "Перевіряйте наявність ключа перед читанням. Обхід відбувається в порядку додавання."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var counts: dict[str, int] = {}\nfor word in [\"sky\", \"sun\", \"sky\"]:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\nfor key in counts:\n    print(\"{key} = {counts[key]}\")",
+     "sky = 2\nsun = 1"
+    ],
+    [
+     "h",
+     [
+      "set",
+      "set",
+      "set"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Duplicate items appear only once. Use `in` to test membership.",
+      "Повторяющиеся элементы хранятся один раз. Для проверки наличия используйте `in`.",
+      "Повторювані елементи зберігаються один раз. Для перевірки наявності використовуйте `in`."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var tags = {\"code\", \"art\", \"code\"}\ntags.add(\"music\")\nprint(len(tags), \"art\" in tags)",
+     "3 true"
+    ],
+    [
+     "h",
+     [
+      "tuple",
+      "tuple",
+      "tuple"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Unpack a fixed group of values into separate names.",
+      "Распакуйте фиксированную группу значений в отдельные переменные.",
+      "Розпакуйте фіксовану групу значень в окремі змінні."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "func player() -> tuple[str, int]:\n    return (\"Ada\", 120)\n\nlet name, points = player()\nprint(name, points)",
+     "Ada 120"
+    ]
+   ]
+  },
+  "structs": {
+   "title": [
+    "Structures & methods",
+    "Структуры и методы",
+    "Структури й методи"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "A structure groups typed fields. Its constructor accepts positional and named arguments.",
+      "Структура объединяет типизированные поля. Конструктор принимает позиционные и именованные аргументы.",
+      "Структура об’єднує типізовані поля. Конструктор приймає позиційні та іменовані аргументи."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Value semantics",
+      "Копирование значений",
+      "Копіювання значень"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Changing a field on a copy leaves the original field intact. A list field still shares its underlying storage.",
+      "Изменение поля копии сохраняет исходное поле. Если поле содержит список, хранилище списка остаётся общим.",
+      "Зміна поля копії зберігає початкове поле. Якщо поле містить список, сховище списку залишається спільним."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "struct Player:\n    let name: str\n    var score: int = 0\n\n    mut func add(points: int):\n        self.score += points\n\nlet original = Player(\"Ada\")\nvar copy = original\ncopy.add(25)\nprint(original.score, copy.score)",
+     "0 25"
+    ],
+    [
+     "h",
+     [
+      "Operators",
+      "Операторы",
+      "Оператори"
+     ]
+    ],
+    [
+     "p",
+     [
+      "A method that writes to `self` needs `mut`. An operator can instead construct a fresh result from both operands.",
+      "Для записи в `self` укажите `mut`. Оператор может создать новый результат из двух операндов.",
+      "Для запису в `self` вкажіть `mut`. Оператор може створити новий результат із двох операндів."
+     ]
+    ],
+    [
+     "code",
+     "vectors.cel",
+     "// Define what adding two vectors means.\nstruct Vector2:\n    var x: float\n    var y: float\n\n    operator +(other: Vector2) -> Vector2:\n        return Vector2(self.x + other.x, self.y + other.y)\n\nlet start = Vector2(2, 3)\nlet offset = Vector2(5, -1)\nprint(start + offset)",
+     "Vector2(x: 7.0, y: 2.0)"
+    ]
+   ]
+  },
+  "enums": {
+   "title": [
+    "Enums & match",
+    "Перечисления и match",
+    "Переліки й match"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "An enum describes a closed set of variants. A variant can carry its own data.",
+      "Перечисление задаёт конечный набор вариантов. У каждого варианта могут быть свои данные.",
+      "Перелік задає скінченний набір варіантів. Кожен варіант може мати власні дані."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Match a value",
+      "Разбор значения",
+      "Розбір значення"
+     ]
+    ],
+    [
+     "p",
+     [
+      "List every variant or use `case _` as a final catch-all. The name `n` exists only inside its branch.",
+      "Перечислите все варианты или завершите разбор веткой `case _`. Имя `n` существует только внутри своей ветки.",
+      "Перелічіть усі варіанти або завершіть розбір гілкою `case _`. Ім’я `n` існує лише у своїй гілці."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "enum Event:\n    Award(points: int)\n    Reset\n\nvar score = 0\nfor event in [Event.Award(10), Event.Reset, Event.Award(3)]:\n    match event:\n        case Event.Award(n):\n            score += n\n        case Event.Reset:\n            score = 0\nprint(score)",
+     "3"
+    ],
+    [
+     "h",
+     [
+      "Match an expression",
+      "Выражение match",
+      "Вираз match"
+     ]
+    ],
+    [
+     "code",
+     "colors.cel",
+     "// Every traffic light color has a matching branch.\nenum Color:\n    Red\n    Amber\n    Green\n\nfor color in [Color.Red, Color.Amber, Color.Green]:\n    let action = match color:\n        case Color.Red => \"Stop\"\n        case Color.Amber => \"Wait\"\n        case Color.Green => \"Go\"\n    print(\"{color} → {action}\")",
+     "Color.Red → Stop\nColor.Amber → Wait\nColor.Green → Go"
+    ]
+   ]
+  },
+  "modules": {
+   "title": [
+    "Modules & imports",
+    "Модули и импорты",
+    "Модулі й імпорт"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "A `.cel` file is a module. Split the program when two files have different reasons to change.",
+      "Файл `.cel` — это модуль. Вынесите вычисления из файла, который отвечает за вывод.",
+      "Файл `.cel` — це модуль. Винесіть обчислення з файлу, що відповідає за виведення."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Two files",
+      "Два файла",
+      "Два файли"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Save both files in `src/`. Run `main.cel`. The leading dot searches the current directory. The result is 5.",
+      "Сохраните оба файла в `src/`. Запустите `main.cel`. Точка в начале имени задаёт поиск в текущем каталоге. Результат равен 5.",
+      "Збережіть обидва файли у `src/`. Запустіть `main.cel`. Крапка на початку імені задає пошук у поточному каталозі. Результат дорівнює 5."
+     ]
+    ],
+    [
+     "code",
+     "geometry.cel",
+     "from std.math import sqrt\n\nstruct Point:\n    var x: float\n    var y: float\n\nfunc distance(p: Point) -> float:\n    return sqrt(p.x * p.x + p.y * p.y)",
+     ""
+    ],
+    [
+     "code",
+     "main.cel",
+     "from .geometry import Point, distance\nprint(distance(Point(3, 4)))",
+     "5.0"
+    ],
+    [
+     "h",
+     [
+      "Visibility",
+      "Видимость",
+      "Видимість"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Declarations are public by default. Use `private` or `internal` for file-local helpers. Explicit imports take priority over `*`. Resolve ambiguous names with `as`.",
+      "Объявления по умолчанию публичны. Для локальных функций файла есть `private` и `internal`. Явный импорт приоритетнее `*`. При совпадении имён используйте `as`.",
+      "Оголошення типово публічні. Для локальних функцій файлу є `private` та `internal`. Явний імпорт має пріоритет над `*`. У разі збігу імен використовуйте `as`."
+     ]
+    ],
+    [
+     "extra",
+     "Route"
+    ]
+   ]
+  },
+  "builtins": {
+   "title": [
+    "Built-in functions",
+    "Встроенные функции",
+    "Вбудовані функції"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "These functions are available without imports. In Studio, place the caret on a name and press F1 to jump to its reference.",
+      "Эти функции доступны без импорта. В Studio поставьте каретку на имя и нажмите F1 для перехода к справке.",
+      "Ці функції доступні без імпорту. У Studio поставте курсор на ім’я й натисніть F1 для переходу до довідки."
+     ]
+    ],
+    [
+     "h",
+     [
+      "print",
+      "print",
+      "print"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Print one or more values separated by spaces, followed by a newline. Use [interpolation](strings) to control formatting.",
+      "Выводит значения через пробел и переводит строку. Для настройки формата используйте [интерполяцию](strings).",
+      "Виводить значення через пробіл і переходить на новий рядок. Щоб змінити формат, використовуйте [інтерполяцію](strings)."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let points = 42\nprint(\"Score\", points)\nprint(\"Score = {points:05}\")",
+     "Score 42\nScore = 00042"
+    ],
+    [
+     "h",
+     [
+      "input",
+      "input",
+      "input"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Read one line from the console. The result is a string. Press Enter to submit it.",
+      "Читает одну строку из консоли и возвращает текст. Для отправки нажмите Enter.",
+      "Читає один рядок із консолі й повертає текст. Щоб надіслати рядок, натисніть Enter."
+     ]
+    ],
+    [
+     "code",
+     "input.cel",
+     "let name = input(\"Name? \")\nprint(\"Hello, {name}!\")",
+     ""
+    ],
+    [
+     "h",
+     [
+      "len",
+      "len",
+      "len"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Count elements in a collection or Unicode scalar values in a string. The result has type `int`.",
+      "Возвращает количество элементов коллекции или скалярных значений Unicode в строке. Тип результата — `int`.",
+      "Повертає кількість елементів колекції або скалярних значень Unicode в рядку. Тип результату — `int`."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let scores = [5, 8, 13]\nprint(len(scores), len(\"Київ\"))",
+     "3 4"
+    ],
+    [
+     "h",
+     [
+      "range",
+      "range",
+      "range"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Iterate from zero or specify the start, exclusive end and nonzero step. See [loops](control).",
+      "Начните с нуля или задайте начало, исключённую верхнюю границу и ненулевой шаг. См. [циклы](control).",
+      "Почніть з нуля або задайте початок, виключену верхню межу й ненульовий крок. Див. [цикли](control)."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "for i in range(2, 9, 3):\n    print(i)",
+     "2\n5\n8"
+    ],
+    [
+     "h",
+     [
+      "int · float · str",
+      "int · float · str",
+      "int · float · str"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Convert numbers or parse numeric text. Invalid numeric input stops the program. Use `str` to convert a value to text.",
+      "Преобразуют числа или разбирают числовой текст. Некорректная запись числа останавливает программу. Вызов `str` преобразует значение в текст.",
+      "Перетворюють числа або розбирають числовий текст. Некоректний запис числа зупиняє програму. Виклик `str` перетворює значення на текст."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let number = int(\"21\")\nprint(float(number) / 2, str(number))",
+     "10.5 21"
+    ],
+    [
+     "h",
+     [
+      "append · reserve",
+      "append · reserve",
+      "append · reserve"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Add one item to a list. Use `reserve` to request capacity in advance without changing its length.",
+      "Метод `append` добавляет элемент в конец списка. Метод `reserve` заранее резервирует память, сохраняя длину.",
+      "Метод `append` додає елемент у кінець списку. Метод `reserve` заздалегідь резервує пам’ять, зберігаючи довжину."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var scores: list[int] = []\nscores.reserve(100)\nscores.append(42)\nprint(scores)",
+     "[42]"
+    ],
+    [
+     "h",
+     [
+      "add · remove · clear",
+      "add · remove · clear",
+      "add · remove · clear"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use `add` on a set. The `remove` method deletes the first matching list entry, a set member or a dictionary key. Use `clear` to empty a collection.",
+      "Метод `add` добавляет элемент в множество. Метод `remove` удаляет первое совпадение в списке, элемент множества или ключ словаря. Метод `clear` очищает коллекцию.",
+      "Метод `add` додає елемент до множини. Метод `remove` видаляє перший збіг у списку, елемент множини або ключ словника. Метод `clear` очищує колекцію."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var tags = {\"sky\", \"sea\"}\ntags.add(\"sun\")\ntags.remove(\"sea\")\nprint(tags)\ntags.clear()\nprint(len(tags))",
+     "{sky, sun}\n0"
+    ]
+   ]
+  },
+  "math": {
+   "title": [
+    "std.math",
+    "std.math",
+    "std.math"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "Import a module under a short name or import one function directly. Angles use radians.",
+      "Импортируйте модуль под коротким именем или отдельную функцию. Углы задаются в радианах.",
+      "Імпортуйте модуль під коротким іменем або окрему функцію. Кути задаються в радіанах."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Circle area",
+      "Площадь круга",
+      "Площа круга"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import std.math as m\nfrom std.math import sqrt as root\n\nlet radius = root(25.0)\nlet area = m.PI * radius * radius\nprint(\"{area:.2f}\")",
+     "78.54"
+    ],
+    [
+     "h",
+     [
+      "Functions",
+      "Функции",
+      "Функції"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`PI` and `E` are constants. Each function takes one `float` and returns a `float`, including rounding functions.",
+      "Константы модуля — `PI` и `E`. Функции принимают один `float` и возвращают `float`, включая функции округления.",
+      "Константи модуля — `PI` та `E`. Функції приймають один `float` і повертають `float`, зокрема функції округлення."
+     ]
+    ],
+    [
+     "api",
+     "math"
+    ]
+   ]
+  },
+  "fs": {
+   "title": [
+    "std.fs",
+    "std.fs",
+    "std.fs"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "Read a whole file, process a stream or work with binary data. The example creates a private temporary directory and cleans up only its own files.",
+      "Читайте файлы целиком, по частям или как байты. Пример создаёт временный каталог и удаляет только свои файлы.",
+      "Читайте файли повністю, частинами або як байти. Приклад створює тимчасовий каталог і видаляє лише власні файли."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Write and read",
+      "Запись и чтение",
+      "Запис і читання"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import std.fs as fs\nimport std.path as path\n\nlet dir = fs.temp_dir()\nlet file = path.join(dir, \"notes.txt\")\nfs.write(file, \"one\\ntwo\\n\")\nlet stream = fs.open(file, \"r\")\nwhile stream.has_next():\n    print(stream.read_line())\nstream.close()\nfs.remove(file)\nfs.rmdir(dir)",
+     "one\ntwo"
+    ],
+    [
+     "note",
+     [
+      "`write` replaces existing content. `append` adds text without inserting a newline. Check paths carefully before writing.",
+      "Вызов `write` заменяет содержимое. Вызов `append` дописывает текст без переноса строки. Проверяйте пути до записи.",
+      "Виклик `write` замінює вміст. Виклик `append` дописує текст без перенесення рядка. Перевіряйте шляхи перед записом."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Streams",
+      "Потоки",
+      "Потоки"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Choose `r`, `w` or `a` for reading, replacing or appending. Use `rb`, `wb` or `ab` for bytes. Stream large files in chunks. Text values are limited to 4,000,000 bytes.",
+      "Режимы `r`, `w`, `a` открывают файл для чтения, перезаписи и дополнения. Для байтов есть `rb`, `wb`, `ab`. Большие файлы читайте частями. Лимит строки — 4 000 000 байт.",
+      "Режими `r`, `w`, `a` відкривають файл для читання, перезапису й доповнення. Для байтів є `rb`, `wb`, `ab`. Великі файли читайте частинами. Ліміт рядка — 4 000 000 байтів."
+     ]
+    ],
+    [
+     "p",
+     [
+      "A file cursor counts bytes. Call `flush()` to send pending writes to the OS. Use `close()` once you finish with the stream.",
+      "Позиция в файле измеряется в байтах. Вызовите `flush()`, чтобы передать буфер операционной системе. По окончании работы вызовите `close()`.",
+      "Позиція у файлі вимірюється в байтах. Викличте `flush()`, щоб передати буфер операційній системі. Після завершення роботи викличте `close()`."
+     ]
+    ],
+    [
+     "api",
+     "fs",
+     "File."
+    ],
+    [
+     "h",
+     [
+      "Binary data",
+      "Двоичные данные",
+      "Двійкові дані"
+     ]
+    ],
+    [
+     "code",
+     "binary.cel",
+     "// Unlike text, binary files can contain zero and invalid UTF-8 bytes.\nimport std.fs as fs\nimport std.path as path\n\nlet folder = fs.temp_dir()\nlet file = path.join(folder, \"pixels.bin\")\nlet pixels: list[u8] = [0, 64, 128, 255]\nfs.write_bytes(file, pixels)\nfs.append_bytes(file, [10, 20])\n\nlet reader = fs.open(file, \"rb\")\nwhile reader.has_next():\n    let chunk = reader.read_bytes(2)\n    print(chunk)\nreader.close()\nprint(\"All bytes:\", fs.read_bytes(file))\n\nfs.remove(file)\nfs.rmdir(folder)",
+     "[0, 64]\n[128, 255]\n[10, 20]\nAll bytes: [0, 64, 128, 255, 10, 20]"
+    ],
+    [
+     "h",
+     [
+      "File system",
+      "Файловая система",
+      "Файлова система"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`mkdir` creates missing parents. `list_dir` returns sorted names. `rmdir` removes an empty directory. `modified` returns Unix seconds.",
+      "Функция `mkdir` создаёт и родительские каталоги. `list_dir` сортирует имена. `rmdir` удаляет пустую папку. `modified` возвращает время Unix в секундах.",
+      "Функція `mkdir` створює і батьківські каталоги. `list_dir` сортує імена. `rmdir` видаляє порожню папку. `modified` повертає час Unix у секундах."
+     ]
+    ],
+    [
+     "api",
+     "fs",
+     "!File."
+    ]
+   ]
+  },
+  "path": {
+   "title": [
+    "std.path",
+    "std.path",
+    "std.path"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use `join` to build paths with the platform’s directory separator.",
+      "Собирайте пути через `join`, чтобы использовать разделитель текущей платформы.",
+      "Складайте шляхи через `join`, щоб використовувати роздільник поточної платформи."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Locate assets",
+      "Поиск ресурсов",
+      "Пошук ресурсів"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Studio and `celer run` resolve relative paths from the entry file’s folder. A direct local build starts from the working directory unless `CELER_ASSETS` overrides it.",
+      "Studio и `celer run` считают относительные пути от папки входного файла. При прямом запуске локальной сборки базой служит рабочий каталог, если не задана переменная `CELER_ASSETS`.",
+      "Studio й `celer run` рахують відносні шляхи від папки вхідного файлу. Під час прямого запуску локальної збірки базою є робочий каталог, якщо не задано `CELER_ASSETS`."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import std.path as path\nlet file = path.join(\"assets\", \"levels\", \"start.json\")\nprint(path.parent(file), path.name(file))\nprint(path.stem(file), path.extension(file))",
+     "assets/levels start.json\nstart .json"
+    ],
+    [
+     "h",
+     [
+      "API",
+      "API",
+      "API"
+     ]
+    ],
+    [
+     "api",
+     "path"
+    ]
+   ]
+  },
+  "json": {
+   "title": [
+    "std.json",
+    "std.json",
+    "std.json"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use typed accessors to read a JSON document. Check `has` before looking up an optional key and `kind` before converting an unfamiliar value.",
+      "Для чтения JSON выбирайте метод нужного типа. Перед чтением необязательного ключа вызовите `has`, для проверки типа — `kind`.",
+      "Для читання JSON вибирайте метод потрібного типу. Перед читанням необов’язкового ключа викличте `has`, для перевірки типу — `kind`."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Build a document",
+      "Создание документа",
+      "Створення документа"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import std.json as json\nlet profile = json.object()\nlet scores = json.array()\nscores.push(42)\nprofile.set(\"scores\", scores)\nprint(json.stringify(profile))\nprint(profile.get(\"scores\").at(0).as_int())",
+     "{\"scores\":[42]}\n42"
+    ],
+    [
+     "h",
+     [
+      "Snapshots",
+      "Снимки данных",
+      "Знімки даних"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`get` and `at` give independent snapshots. After editing a child, put it back with `set`. A missing key or incompatible type stops execution.",
+      "Методы `get` и `at` возвращают независимые снимки. Изменённый дочерний объект запишите обратно через `set`. Отсутствующий ключ или неверный тип останавливают выполнение.",
+      "Методи `get` та `at` повертають незалежні знімки. Змінений дочірній об’єкт запишіть назад через `set`. Відсутній ключ чи несумісний тип зупиняють виконання."
+     ]
+    ],
+    [
+     "api",
+     "json"
+    ]
+   ]
+  },
+  "toml": {
+   "title": [
+    "std.toml",
+    "std.toml",
+    "std.toml"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "TOML works well for human-edited settings. Read a section, change it and store it back in the root table.",
+      "TOML удобен для настроек, которые редактируют вручную. Прочитайте секцию, измените её и верните в корневую таблицу.",
+      "TOML зручний для налаштувань, які редагують вручну. Прочитайте секцію, змініть її й поверніть до кореневої таблиці."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Display settings",
+      "Настройки экрана",
+      "Налаштування екрана"
+     ]
+    ],
+    [
+     "code",
+     "config.cel",
+     "// Read a TOML section, edit its copy and store it back.\nimport std.toml as toml\n\nlet config = toml.parse(\"[display]\\nwidth = 1280\\nheight = 720\\n\")\nlet display = config.get(\"display\")\nprint(\"Width:\", display.get(\"width\").as_int())\ndisplay.set(\"fullscreen\", false)\nconfig.set(\"display\", display)\nprint(toml.stringify(config))",
+     "Width: 1280\n[display]\nfullscreen = false\nheight = 720\nwidth = 1280"
+    ],
+    [
+     "h",
+     [
+      "API",
+      "API",
+      "API"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`toml.write` expects a table at the root. Use `stringify` to inspect the result before writing.",
+      "Для `toml.write` нужна таблица в корне. Проверить результат до записи можно через `stringify`.",
+      "Для `toml.write` потрібна таблиця в корені. Перевірити результат перед записом можна через `stringify`."
+     ]
+    ],
+    [
+     "api",
+     "toml"
+    ]
+   ]
+  },
+  "csv": {
+   "title": [
+    "std.csv",
+    "std.csv",
+    "std.csv"
+   ],
+   "group": 2,
+   "blocks": [
+    [
+     "p",
+     [
+      "A CSV document is a list of rows. Each cell starts as a string, including cells containing digits.",
+      "CSV представляется списком строк таблицы. Все ячейки содержат текст, даже если в них записаны цифры.",
+      "CSV подається списком рядків таблиці. Усі клітинки містять текст, навіть якщо в них записані цифри."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Custom delimiter",
+      "Свой разделитель",
+      "Власний роздільник"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import std.csv as csv\nlet rows = csv.parse(\"name;score\\nAda;42\\n\", \";\")\nprint(rows[1][0], int(rows[1][1]) + 1)",
+     "Ada 43"
+    ],
+    [
+     "h",
+     [
+      "API",
+      "API",
+      "API"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use a single ASCII separator. Quoted fields can contain line breaks. Inside a quoted field, two quotes encode one.",
+      "Разделитель — один символ ASCII. В кавычках допустимы переносы строк. Две кавычки внутри поля обозначают одну.",
+      "Роздільник — один символ ASCII. У лапках допустимі перенесення рядків. Дві лапки всередині поля означають одну."
+     ]
+    ],
+    [
+     "api",
+     "csv"
+    ]
+   ]
+  },
+  "canvas": {
+   "title": [
+    "Drawing in 2D",
+    "Рисование в 2D",
+    "Малювання у 2D"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Canvas ships with Celer on macOS. Open a native window and draw with Metal in a few lines.",
+      "Canvas входит в Celer для macOS. Нескольких строк достаточно, чтобы открыть нативное окно и начать рисовать через Metal.",
+      "Canvas входить до Celer для macOS. Кількох рядків достатньо, щоб відкрити нативне вікно й почати малювати через Metal."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Your first window",
+      "Первое окно",
+      "Перше вікно"
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "from canvas import *\n\nwindow(\"Hello\", 480, 320)\nclear(0x141627)\ncircle(240, 130, 70, 0x966AFF)\ntext(\"Hello, Celer!\", 170, 230, 24)",
+     ""
+    ],
+    [
+     "p",
+     [
+      "The origin is the top left. X increases to the right and Y downwards. Position circles by their centers and rectangles by their top left corners. A static picture stays open until you close the window.",
+      "Начало координат в левом верхнем углу. X растёт вправо, Y вниз. Круг задаётся центром, прямоугольник — левым верхним углом. Окно со статичной картинкой остаётся открытым до закрытия.",
+      "Початок координат у лівому верхньому куті. X зростає праворуч, Y донизу. Коло задається центром, прямокутник — лівим верхнім кутом. Вікно зі статичним малюнком лишається відкритим до закриття."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Build a counter",
+      "Создаём счётчик",
+      "Створюємо лічильник"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Draw the interface every frame. A button returns true once when the press and release both fall inside its bounds.",
+      "Рисуйте интерфейс каждый кадр. Кнопка возвращает true один раз, когда нажатие и отпускание произошли внутри её границ.",
+      "Малюйте інтерфейс кожного кадру. Кнопка повертає true один раз, коли натискання й відпускання відбулися в її межах."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import canvas as c\n\nc.window(\"Counter\", 400, 240)\nvar count = 0\nwhile c.frame():\n    c.clear()\n    c.text(\"Clicks: {count}\", 130, 58, 26)\n    if c.button(\"Add 1\", 130, 128):\n        count++",
+     ""
+    ],
+    [
+     "h",
+     [
+      "More examples",
+      "Другие примеры",
+      "Інші приклади"
+     ]
+    ],
+    [
+     "extra",
+     "preview"
+    ],
+    [
+     "extra",
+     "Canvas"
+    ]
+   ]
+  },
+  "motion": {
+   "title": [
+    "Objects & animation",
+    "Объекты и анимация",
+    "Об’єкти й анімація"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Lowercase `text()` draws for one frame. Uppercase `Text()` creates an editable object. Combine both approaches in one window.",
+      "Вызов `text()` рисует текст на один кадр. Конструктор `Text()` создаёт редактируемый объект. Оба подхода работают в одном окне.",
+      "Виклик `text()` малює текст на один кадр. Конструктор `Text()` створює редагований об’єкт. Обидва підходи працюють в одному вікні."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Edit a label",
+      "Изменение надписи",
+      "Зміна напису"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Create the objects before the loop. Press Space to change the label and move the ball.",
+      "Создайте объекты до цикла. Нажмите пробел, чтобы изменить текст и переместить шар.",
+      "Створіть об’єкти до циклу. Натисніть пробіл, щоб змінити текст і перемістити кульку."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "from canvas import *\n\nlet app = Window(\"Motion\", 560, 320)\nvar label = Text(\"Ready\", 40, 34, 30)\nvar ball = Circle(64, 140, 20, 0x73EAD1)\nwhile app.running():\n    clear(0x121321)\n    line(64, 140, 480, 140, 0x383852, 6)\n    if pressed(\"space\"):\n        label.text = \"Moving\"\n        label.fadeIn(0.25)\n        ball.animate(x=480, duration=0.6, easing=\"easeOut\")",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Transitions",
+      "Переходы",
+      "Переходи"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Durations use seconds. Choose `linear`, `smooth`, `easeIn` or `easeOut`. A new animation replaces an existing one on the same property. Call `stopAnimation()` before dragging an object manually.",
+      "Длительность указывается в секундах. Доступны `linear`, `smooth`, `easeIn` и `easeOut`. Новая анимация заменяет предыдущую для того же свойства. Перед перетаскиванием вызовите `stopAnimation()`.",
+      "Тривалість задається в секундах. Доступні `linear`, `smooth`, `easeIn` та `easeOut`. Нова анімація замінює попередню для тієї ж властивості. Перед перетягуванням викличте `stopAnimation()`."
+     ]
+    ],
+    [
+     "note",
+     [
+      "Copies of a handle share the object. Hide it with `visible = false`. Calling `remove()` invalidates all its handles.",
+      "Копии ссылки указывают на один объект. Для скрытия задайте `visible = false`. Вызов `remove()` делает все ссылки на объект недействительными.",
+      "Копії посилання вказують на один об’єкт. Щоб приховати його, задайте `visible = false`. Виклик `remove()` робить усі посилання на об’єкт недійсними."
+     ]
+    ]
+   ]
+  },
+  "input": {
+   "title": [
+    "Input & frame timing",
+    "Ввод и время кадра",
+    "Введення й час кадру"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Use one-shot events for actions such as jumping and held states for continuous motion.",
+      "Для прыжка используйте событие нажатия, для движения — состояние удержания.",
+      "Для стрибка використовуйте подію натискання, для руху — стан утримання."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Keyboard and mouse",
+      "Клавиатура и мышь",
+      "Клавіатура й миша"
+     ]
+    ],
+    [
+     "extra",
+     "input"
+    ],
+    [
+     "p",
+     [
+      "Mouse buttons are left (0), right (1) and middle (2). A short tap may trigger both press and release in one frame. `scroll_y()` sums vertical scrolling for this frame.",
+      "Кнопки мыши — левая (0), правая (1) и средняя (2). Быстрый клик может дать оба события за один кадр. Функция `scroll_y()` суммирует вертикальную прокрутку за кадр.",
+      "Кнопки миші — ліва (0), права (1) і середня (2). Швидкий клік може дати обидві події за кадр. Функція `scroll_y()` підсумовує вертикальне прокручування за кадр."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Frame rate",
+      "Частота кадров",
+      "Частота кадрів"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Multiply units per second by `delta()` to keep movement consistent. Hold an arrow key to move and press Space to reset.",
+      "Умножайте скорость в единицах в секунду на `delta()`. Удерживайте стрелку для движения, нажмите пробел для сброса позиции.",
+      "Множте швидкість в одиницях за секунду на `delta()`. Утримуйте стрілку для руху, натисніть пробіл для скидання позиції."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import canvas as c\nc.window(\"Input\", 600, 240)\nvar x = 300.0\nwhile c.frame(0):\n    c.clear()\n    if c.key(\"right\"):\n        x += 180.0 * c.delta()\n    if c.key(\"left\"):\n        x -= 180.0 * c.delta()\n    if c.pressed(\"space\"):\n        x = 300.0\n    c.circle(x, 120, 20)\n    c.text(\"FPS {c.fps()}\", 20, 20)",
+     ""
+    ],
+    [
+     "note",
+     [
+      "`frame()` targets 60 FPS. `frame(0)` removes the software delay and display sync. macOS may still pace presentation. `fps()` counts submissions over at least half a second and starts at zero.",
+      "Цель `frame()` — 60 FPS. Вызов `frame(0)` снимает программную задержку и синхронизацию. macOS всё ещё может ограничивать вывод. Счётчик `fps()` измеряет отправку кадров за интервал от полусекунды и начинает с нуля.",
+      "Ціль `frame()` — 60 FPS. Виклик `frame(0)` знімає програмну затримку й синхронізацію. macOS усе ще може обмежувати виведення. Лічильник `fps()` вимірює надсилання кадрів за інтервал від пів секунди й починає з нуля."
+     ]
+    ]
+   ]
+  },
+  "models": {
+   "title": [
+    "Textures & 3D",
+    "Текстуры и 3D",
+    "Текстури й 3D"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Open the window first. Load textures and geometry once before rendering. Download the assets with [Canvas examples](canvas).",
+      "Сначала откройте окно. Загрузите текстуры и геометрию один раз до цикла. Ресурсы доступны в [примерах Canvas](canvas).",
+      "Спочатку відкрийте вікно. Завантажте текстури й геометрію один раз перед циклом. Ресурси доступні у [прикладах Canvas](canvas)."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Camera",
+      "Камера",
+      "Камера"
+     ]
+    ],
+    [
+     "p",
+     [
+      "In 3D, positive Y points up. Aim the camera at the origin and use elapsed seconds for rotation in radians.",
+      "В 3D ось Y направлена вверх. Направьте камеру на начало координат и используйте прошедшее время для вращения в радианах.",
+      "У 3D вісь Y спрямована вгору. Спрямуйте камеру на початок координат і використовуйте час для обертання в радіанах."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "import canvas as c\nc.window(\"Spin\")\nwhile c.frame():\n    c.clear()\n    c.camera(3, 2, 5)\n    c.cube(0, 0, 0, 2, ry=c.time())",
+     ""
+    ],
+    [
+     "h",
+     [
+      "OBJ · MTL · STL",
+      "OBJ · MTL · STL",
+      "OBJ · MTL · STL"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Place this file beside the extracted `assets` directory. Hold the arrows to turn the prism. An OBJ resolves the MTL relative to itself. The MTL resolves its texture the same way.",
+      "Положите файл рядом с распакованной папкой `assets`. Вращайте призму стрелками. OBJ ищет MTL относительно себя. MTL так же ищет текстуру.",
+      "Покладіть файл поруч із розпакованою папкою `assets`. Обертайте призму стрілками. OBJ шукає MTL відносно себе. MTL так само шукає текстуру."
+     ]
+    ],
+    [
+     "code",
+     "prism.cel",
+     "// Load once. Instances share geometry and textures.\nimport canvas as c\n\nlet app = c.Window(\"Canvas   /   Prism\", 760, 500)\nlet tile = c.Texture(\"assets/aurora.png\")\nvar gem = c.Model(\"assets/prism.obj\")\nvar badge = c.Sprite(tile, 32, 28, 34, 34)\nlet title = c.Text(\"PRISM\", 82, 33, 20)\nlet spin = c.Button(\"Spin\", 32, 420)\ngem.rx = 0.18\ngem.ry = 0.55\ngem.fadeIn(0.5)\nwhile app.running():\n    c.clear(0x101220)\n    c.image(tile, 32, 82, 112, 3)\n    c.text(\"Hold arrows to turn   /   Scroll to scale\", 194, 432, 15, 0xC0C2EA)\n    if c.key(\"left\"):\n        gem.ry -= c.delta() * 1.6\n    if c.key(\"right\"):\n        gem.ry += c.delta() * 1.6\n    if spin.clicked():\n        gem.rotateTo(0.18, gem.ry + 6.283185, 0, 1.2)\n    let zoom = gem.scale + c.scroll_y() * 0.01\n    if zoom > 0.25 and zoom < 1.55:\n        gem.scale = zoom\n    badge.angle = gem.ry",
+     ""
+    ],
+    [
+     "note",
+     [
+      "Use `Mesh` once and `mesh()` per instance for repeated geometry. The importer supports flat shading, diffuse colors and plain `map_Kd` paths. Skeletal animation and PBR are unavailable.",
+      "Для повторяющихся объектов загрузите `Mesh` один раз и вызывайте `mesh()` для каждого экземпляра. Поддержаны плоское затенение, диффузный цвет и простые пути `map_Kd`. Скелетной анимации и PBR пока нет.",
+      "Для повторюваних об’єктів завантажте `Mesh` один раз і викликайте `mesh()` для кожного екземпляра. Підтримуються пласке затінення, дифузний колір і прості шляхи `map_Kd`. Скелетної анімації та PBR поки немає."
+     ]
+    ]
+   ]
+  },
+  "audio": {
+   "title": [
+    "Sound & music",
+    "Звук и музыка",
+    "Звук і музика"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Each `Sound` or `Music` handle owns one player. Keep separate handles for overlapping playback. Common formats include WAV, AIFF, MP3 and AAC in M4A.",
+      "Каждый объект `Sound` или `Music` управляет одним проигрывателем. Для одновременного звучания нужны разные объекты. Подходят WAV, AIFF, MP3 и AAC в M4A.",
+      "Кожен об’єкт `Sound` або `Music` керує одним програвачем. Для одночасного звучання потрібні різні об’єкти. Підійдуть WAV, AIFF, MP3 та AAC у M4A."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Playback",
+      "Воспроизведение",
+      "Відтворення"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Open `sound.cel` in the Canvas archive. Press Space to play a tap. `play()` restarts playback, `resume()` continues after a pause and `stop()` rewinds.",
+      "Откройте `sound.cel` из архива Canvas. Нажмите пробел для щелчка. Вызов `play()` запускает звук сначала, `resume()` продолжает с паузы, `stop()` возвращает к началу.",
+      "Відкрийте `sound.cel` з архіву Canvas. Натисніть пробіл для клацання. Виклик `play()` запускає звук спочатку, `resume()` продовжує після паузи, `stop()` повертає на початок."
+     ]
+    ],
+    [
+     "extra",
+     "Canvas"
+    ],
+    [
+     "code",
+     "sound.cel",
+     "// Each player has its own volume. Replace the loop path with your own track.\nimport canvas as c\n\nlet app = c.Window(\"Canvas   /   Sound\", 540, 290)\nlet tap = c.Sound(\"assets/tap.wav\")\nlet track = c.Music(\"assets/tap.wav\")\nlet pad = c.Button(\"Tap\", 40, 168)\nlet playLoop = c.Button(\"Loop\", 200, 168)\nlet stop = c.Button(\"Stop\", 360, 168, color=0x373956)\nvar label = c.Text(\"Click a pad\", 40, 48, 32)\nfunc trigger():\n    tap.play()\n    label.text = \"Tap\"\n    label.fadeIn(0.12)\n\npad.onClick(trigger)\ntrack.volume(0.2)\nwhile app.running():\n    c.clear(0x121321)\n    c.text(\"Space   Tap     /     Right click   Stop\", 40, 102, 15, 0xBABFE4)\n    if c.pressed(\"space\"):\n        trigger()\n    if playLoop.clicked():\n        track.play(repeat=true)\n        label.text = \"Playing loop\"\n    if stop.clicked() or c.mouse_pressed(1):\n        track.stop()\n        label.text = \"Stopped\"",
+     ""
+    ]
+   ]
+  },
+  "api": {
+   "title": [
+    "Canvas API",
+    "Canvas API",
+    "Canvas API"
+   ],
+   "group": 3,
+   "blocks": [
+    [
+     "p",
+     [
+      "Look up a name with the search field. Parentheses contain parameter names, types and defaults. The return type follows the closing parenthesis.",
+      "Ищите имя через строку поиска. В скобках указаны параметры, типы и значения по умолчанию. После скобок идёт тип результата.",
+      "Шукайте ім’я через поле пошуку. У дужках наведено параметри, типи й типові значення. Після дужок іде тип результату."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Functions & constructors",
+      "Функции и конструкторы",
+      "Функції та конструктори"
+     ]
+    ],
+    [
+     "api",
+     "canvas"
+    ],
+    [
+     "h",
+     [
+      "Object properties",
+      "Свойства объектов",
+      "Властивості об’єктів"
+     ]
+    ],
+    [
+     "api",
+     "fields"
+    ],
+    [
+     "h",
+     [
+      "Methods",
+      "Методы",
+      "Методи"
+     ]
+    ],
+    [
+     "p",
+     [
+      "For `animate`, omit any position or opacity parameter you want to keep unchanged.",
+      "В `animate` пропускайте координаты и прозрачность, которые нужно оставить без изменений.",
+      "В `animate` пропускайте координати й прозорість, які потрібно лишити без змін."
+     ]
+    ],
+    [
+     "api",
+     "methods"
+    ]
+   ]
+  },
+  "studio": {
+   "title": [
+    "Editor workflow",
+    "Работа в редакторе",
+    "Робота в редакторі"
+   ],
+   "group": 4,
+   "blocks": [
+    [
+     "p",
+     [
+      "Choose a project folder in the welcome window. The file tree, tabs and console belong to that project window.",
+      "Выберите папку проекта в стартовом окне. Дерево файлов, вкладки и консоль относятся к окну этого проекта.",
+      "Виберіть папку проєкту у стартовому вікні. Дерево файлів, вкладки й консоль належать вікну цього проєкту."
+     ]
+    ],
+    [
+     "h",
+     [
+      "File · Project",
+      "File · Project",
+      "File · Project"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Choose File to run the current tab. Choose Project to run the entry point even while editing another module. Set the path relative to the project root in `celer.toml`.",
+      "В режиме File запускается текущая вкладка. В режиме Project запускается точка входа, даже если вы правите другой модуль. Путь в `celer.toml` задаётся от корня проекта.",
+      "У режимі File запускається поточна вкладка. У режимі Project запускається точка входу, навіть якщо ви редагуєте інший модуль. Шлях у `celer.toml` задається від кореня проєкту."
+     ]
+    ],
+    [
+     "code",
+     "celer.toml",
+     "[package]\nname = \"Route\"\nversion = \"0.1.0\"\n\n[build]\nentry = \"src/main.cel\"\ntarget = \"native\"",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Keyboard shortcuts",
+      "Горячие клавиши",
+      "Клавіатурні скорочення"
+     ]
+    ],
+    [
+     "extra",
+     "keys"
+    ],
+    [
+     "p",
+     [
+      "Open Help → Celer Docs or click the book icon. Press F1 on a function for context help. On keyboards with brightness controls, use Fn + F1. For a function in the current file Studio shows the signature and preceding `///` comments.",
+      "Откройте «Справка → Celer Docs» или нажмите на значок книги. F1 на имени функции открывает контекстную справку. Если клавиша меняет яркость, нажмите Fn + F1. Для функций текущего файла Studio покажет сигнатуру и комментарии `///` над объявлением.",
+      "Відкрийте «Довідка → Celer Docs» або натисніть значок книги. F1 на імені функції відкриває контекстну довідку. Якщо клавіша змінює яскравість, натисніть Fn + F1. Для функцій поточного файлу Studio покаже сигнатуру та коментарі `///` над оголошенням."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Project files",
+      "Файлы проекта",
+      "Файли проєкту"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Right-click a file or folder to reveal it in Finder. Double-click the empty title bar to maximize the window. To change the editor language, open Settings with ⌘ ,.",
+      "Нажмите правой кнопкой на файл или папку для показа в Finder. Двойной щелчок по свободной области заголовка разворачивает окно. Смена языка доступна в настройках по ⌘ ,.",
+      "Клацніть правою кнопкою файл або папку для показу у Finder. Подвійне клацання вільної ділянки заголовка розгортає вікно. Зміна мови доступна в налаштуваннях за ⌘ ,."
+     ]
+    ]
+   ]
+  },
+  "errors": {
+   "title": [
+    "Fixing errors",
+    "Исправление ошибок",
+    "Виправлення помилок"
+   ],
+   "group": 4,
+   "blocks": [
+    [
+     "p",
+     [
+      "Read the file name, line and column first. Fix the earliest error and run the check again.",
+      "Сначала найдите имя файла, строку и столбец. Исправьте первую ошибку и повторите проверку.",
+      "Спочатку знайдіть ім’я файлу, рядок і стовпець. Виправте першу помилку й повторіть перевірку."
+     ]
+    ],
+    [
+     "h",
+     [
+      "E0203",
+      "E0203",
+      "E0203"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Dividing with `/` produces a float. Comparing it with a runtime 64-bit integer may lose precision. For a whole-number threshold use `div` and check the rounding you want.",
+      "Деление через `/` даёт дробное число. При сравнении с 64-битным целым возможна потеря точности. Для целочисленного порога используйте `div` и проверьте округление.",
+      "Ділення через `/` дає дробове число. Порівняння з 64-бітним цілим може призвести до втрати точності. Для цілого порога використовуйте `div` і перевірте округлення."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var score = 76\nprint(score >= 100 div 2)",
+     "true"
+    ],
+    [
+     "h",
+     [
+      "Unknown name",
+      "Неизвестное имя",
+      "Невідоме ім’я"
+     ]
+    ],
+    [
+     "p",
+     [
+      "In this example change the last `count` to `coutn`. Put the cursor on the error and press ⌥ Enter. Review any suggested replacement before accepting it. Undo with ⌘ Z.",
+      "В последней строке замените `count` на `coutn`. Поставьте курсор на ошибку и нажмите ⌥ Enter. Проверьте предложенную замену перед применением. Отмена — ⌘ Z.",
+      "В останньому рядку замініть `count` на `coutn`. Поставте курсор на помилку й натисніть ⌥ Enter. Перевірте запропоновану заміну перед застосуванням. Скасування — ⌘ Z."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "let count = 42\nprint(count)",
+     "42"
+    ],
+    [
+     "h",
+     [
+      "Missing module",
+      "Модуль не найден",
+      "Модуль не знайдено"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Check the file name and location under `src`. Try the [two-file example](modules) and check the project entry point.",
+      "Проверьте имя и расположение файла в `src`. Сверьтесь с [примером из двух файлов](modules) и проверьте точку входа.",
+      "Перевірте ім’я та розташування файлу у `src`. Звіртеся з [прикладом із двох файлів](modules) і перевірте точку входу."
+     ]
+    ]
+   ]
+  },
+  "export": {
+   "title": [
+    "Project export",
+    "Экспорт проекта",
+    "Експорт проєкту"
+   ],
+   "group": 4,
+   "blocks": [
+    [
+     "p",
+     [
+      "Open File → Export Project, choose a target and pick a destination. The first cross-build may take several minutes.",
+      "Откройте «Файл → Экспорт проекта», выберите платформу и папку. Первая кросс-сборка может занять несколько минут.",
+      "Відкрийте «Файл → Експорт проєкту», виберіть платформу та папку. Перша кросзбірка може тривати кілька хвилин."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Targets",
+      "Платформы",
+      "Платформи"
+     ]
+    ],
+    [
+     "extra",
+     "platforms"
+    ],
+    [
+     "h",
+     [
+      "Resources",
+      "Ресурсы",
+      "Ресурси"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Save `celer.toml` first. Export includes unsaved .cel edits. With `src/main.cel`, use `../assets/` for the project assets or `assets/` for resources inside src. Distribute the entire output folder.",
+      "Сначала сохраните `celer.toml`. Экспорт учитывает несохранённые правки .cel. Для `src/main.cel` путь `../assets/` ведёт к ресурсам проекта, `assets/` — к ресурсам внутри src. Передавайте всю выходную папку.",
+      "Спершу збережіть `celer.toml`. Експорт враховує незбережені зміни .cel. Для `src/main.cel` шлях `../assets/` веде до ресурсів проєкту, `assets/` — до ресурсів усередині src. Передавайте всю вихідну папку."
+     ]
+    ],
+    [
+     "note",
+     [
+      "Canvas needs Metal on macOS. Studio signs the .app locally. Public distribution requires separate signing and notarization steps. Existing export folders are never overwritten.",
+      "Canvas требует Metal на macOS. Studio подписывает .app локально. Подпись для распространения и нотариальное заверение выполняются отдельно. Существующие папки экспорта не перезаписываются.",
+      "Canvas потребує Metal на macOS. Studio підписує .app локально. Підпис для розповсюдження й нотаріальне засвідчення виконуються окремо. Наявні папки експорту не перезаписуються."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Export SDK",
+      "Модуль экспорта",
+      "Модуль експорту"
+     ]
+    ],
+    [
+     "p",
+     [
+      "When building Studio from source, install the cross-compiler once before the build. The bundled version already includes it.",
+      "При сборке Studio из исходников установите кросс-компилятор перед сборкой. В готовой версии он уже включён.",
+      "Під час збірки Studio з вихідного коду встановіть кроскомпілятор перед збіркою. У готовій версії він уже є."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "bash Studio/install-export-sdk.sh\nbash Studio/build.sh",
+     ""
+    ]
+   ]
+  },
+  "examples": {
+   "title": [
+    "Example projects",
+    "Примеры проектов",
+    "Приклади проєктів"
+   ],
+   "group": 5,
+   "blocks": [
+    [
+     "p",
+     [
+      "All archives are included offline. Extract a project and open its folder in Studio. For the games select Project and press ⌘ Enter on macOS.",
+      "Все архивы доступны офлайн. Распакуйте проект и откройте его папку в Studio. Для игр на macOS выберите Project и нажмите ⌘ Enter.",
+      "Усі архіви доступні офлайн. Розпакуйте проєкт і відкрийте його папку у Studio. Для ігор на macOS виберіть Project і натисніть ⌘ Enter."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Ember Trail 2D",
+      "Ember Trail 2D",
+      "Ember Trail 2D"
+     ]
+    ],
+    [
+     "extra",
+     "EmberTrail2D"
+    ],
+    [
+     "p",
+     [
+      "Move with A and D. Jump with Space. Collect five coins and reach the flag. Change the width of a `Ledge` in `src/level.cel` to adjust the difficulty.",
+      "Двигайтесь на A и D, прыгайте пробелом. Соберите пять монет и доберитесь до флага. Измените ширину `Ledge` в `src/level.cel`, чтобы настроить сложность.",
+      "Рухайтеся на A й D, стрибайте пробілом. Зберіть п’ять монет і дістаньтеся прапора. Змініть ширину `Ledge` у `src/level.cel`, щоб налаштувати складність."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Sky Relay 3D",
+      "Sky Relay 3D",
+      "Sky Relay 3D"
+     ]
+    ],
+    [
+     "extra",
+     "SkyRelay3D"
+    ],
+    [
+     "p",
+     [
+      "Use WASD and Space. Jump between ten islands. In `src/level.cel`, adjust an `Island` position. Moving forward decreases Z.",
+      "Управляйте роботом через WASD и пробел. Пройдите десять островов. Положение `Island` задаётся в `src/level.cel`. Движение вперёд уменьшает Z.",
+      "Керуйте роботом через WASD і пробіл. Пройдіть десять островів. Положення `Island` задається в `src/level.cel`. Рух уперед зменшує Z."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Canvas",
+      "Canvas",
+      "Canvas"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Seven examples with textures, a mesh and a sound effect. Use File mode to run a single example.",
+      "Семь примеров с текстурами, моделью и звуковым эффектом. Запускайте отдельные файлы в режиме File.",
+      "Сім прикладів із текстурами, моделлю та звуковим ефектом. Запускайте окремі файли в режимі File."
+     ]
+    ],
+    [
+     "extra",
+     "Canvas"
+    ],
+    [
+     "h",
+     [
+      "Route",
+      "Route",
+      "Route"
+     ]
+    ],
+    [
+     "p",
+     [
+      "A console project with a geometry module. Begin with [imports](modules).",
+      "Консольный проект с модулем геометрии. Начните с [импортов](modules).",
+      "Консольний проєкт із модулем геометрії. Почніть з [імпорту](modules)."
+     ]
+    ],
+    [
+     "extra",
+     "Route"
+    ]
+   ]
+  },
+  "roadmap": {
+   "title": [
+    "Roadmap",
+    "Дорожная карта",
+    "Дорожня карта"
+   ],
+   "group": 5,
+   "blocks": [
+    [
+     "p",
+     [
+      "Celer is experimental. The milestones below describe intentions and may change before 1.0.",
+      "Celer экспериментальный. Ниже указаны планы, которые могут измениться до 1.0.",
+      "Celer експериментальний. Нижче наведено плани, які можуть змінитися до 1.0."
+     ]
+    ],
+    [
+     "extra",
+     "roadmap"
+    ]
+   ]
+  },
+  "offline": {
+   "title": [
+    "Offline guide",
+    "Чтение офлайн",
+    "Читання офлайн"
+   ],
+   "group": 5,
+   "blocks": [
+    [
+     "p",
+     [
+      "Keep the `site` folder next to `index.html`. After extracting the ZIP, open the HTML file in your browser. Search, images and all three languages work without a server.",
+      "Храните папку `site` рядом с `index.html`. Распакуйте ZIP и откройте HTML в браузере. Поиск, изображения и все три языка работают без сервера.",
+      "Зберігайте папку `site` поруч з `index.html`. Розпакуйте ZIP і відкрийте HTML у браузері. Пошук, зображення й усі три мови працюють без сервера."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Navigation",
+      "Навигация",
+      "Навігація"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use ⌘ K or Ctrl K to search, arrows to choose a result and Enter to open it. Bookmark the page to save its language and section. Use the browser’s Print command to save an article as PDF.",
+      "Нажмите ⌘ K или Ctrl K для поиска, выберите результат стрелками и нажмите Enter. Закладка сохраняет язык и раздел. Через печать браузера можно сохранить статью в PDF.",
+      "Натисніть ⌘ K або Ctrl K для пошуку, виберіть результат стрілками й натисніть Enter. Закладка зберігає мову й розділ. Через друк браузера можна зберегти статтю у PDF."
+     ]
+    ]
+   ]
+  },
+  "performance": {
+   "title": [
+    "How Celer runs",
+    "Как работает Celer",
+    "Як працює Celer"
+   ],
+   "group": 5,
+   "blocks": [
+    [
+     "p",
+     [
+      "The compiler checks types before a program runs. It uses two paths to produce machine code, depending on the program.",
+      "Компилятор проверяет типы до запуска программы. Для получения машинного кода есть два пути в зависимости от программы.",
+      "Компілятор перевіряє типи перед запуском програми. Для отримання машинного коду є два шляхи залежно від програми."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Native builds",
+      "Нативная сборка",
+      "Нативна збірка"
+     ]
+    ],
+    [
+     "p",
+     [
+      "For local builds, the compiler can emit LLVM IR directly for fixed output. Functions and runtime control flow go through C++17 and Clang with `-O2`. Module references are resolved at build time.",
+      "При локальной сборке программы с заранее известным выводом компилятор может создать LLVM IR напрямую. Для функций и динамической логики он генерирует C++17 и вызывает Clang с `-O2`. Ссылки на модули разрешаются при сборке.",
+      "Під час локальної збірки програми із заздалегідь відомим виведенням компілятор може створити LLVM IR напряму. Для функцій і динамічної логіки він генерує C++17 й викликає Clang з `-O2`. Посилання на модулі визначаються під час збірки."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Allocate once",
+      "Выделение памяти",
+      "Виділення пам’яті"
+     ]
+    ],
+    [
+     "p",
+     [
+      "When you know the maximum list size, `reserve` can avoid repeated allocations. It leaves the length unchanged. In a Canvas loop, load textures and meshes before the first frame.",
+      "Если известен максимальный размер списка, `reserve` помогает избежать повторного выделения памяти. Длина списка остаётся прежней. В Canvas загружайте текстуры и модели до первого кадра.",
+      "Якщо відомий максимальний розмір списку, `reserve` допомагає уникнути повторного виділення пам’яті. Довжина списку залишається незмінною. У Canvas завантажуйте текстури й моделі до першого кадру."
+     ]
+    ],
+    [
+     "code",
+     "main.cel",
+     "var values: list[int] = []\nvalues.reserve(1000)\nprint(len(values))\nfor i in range(1000):\n    values.append(i * i)\nprint(len(values), values[-1])",
+     "0\n1000 998001"
+    ],
+    [
+     "h",
+     [
+      "Measure your program",
+      "Замеры производительности",
+      "Вимірювання швидкодії"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Build once, run the executable several times with the same input and compare medians. Check the output too. For games, measure frame times with the same scene and resolution.",
+      "Соберите программу один раз, запустите несколько раз с одинаковым вводом и сравните медианы. Сверьте результат. В играх измеряйте время кадра при одинаковой сцене и разрешении.",
+      "Зберіть програму один раз, запустіть кілька разів з однаковими даними та порівняйте медіани. Звірте результат. В іграх вимірюйте час кадру на однаковій сцені й роздільності."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "celer build src/main.cel\ntime ./build/main",
+     ""
+    ]
+   ]
+  }
+ },
+ "api": {
+  "canvas": [
+   "window(title:str,width:int=800,height:int=520) void",
+   "frame(fps:int=60) bool",
+   "close() void",
+   "width() float",
+   "height() float",
+   "time() float",
+   "delta() float",
+   "fps() int",
+   "mouse_x() float",
+   "mouse_y() float",
+   "mouse_down(button:int=0) bool",
+   "clicked() bool",
+   "key(name:str) bool",
+   "pressed(name:str) bool",
+   "rgb(red:int,green:int,blue:int,alpha:int=255) int",
+   "clear(color:int=0x10121C) void",
+   "rect(x:float,y:float,width:float,height:float,color:int=0xFFFFFF,radius:float=0) void",
+   "square(x:float,y:float,size:float,color:int=0xFFFFFF,radius:float=0) void",
+   "circle(x:float,y:float,radius:float,color:int=0xFFFFFF) void",
+   "line(x1:float,y1:float,x2:float,y2:float,color:int=0xFFFFFF,thickness:float=2) void",
+   "triangle(x1:float,y1:float,x2:float,y2:float,x3:float,y3:float,color:int=0xFFFFFF) void",
+   "text(label:str,x:float,y:float,size:float=20,color:int=0xFFFFFF) void",
+   "button(label:str,x:float,y:float,width:float=140,height:float=44,color:int=0x7044ED) bool",
+   "camera(x:float,y:float,z:float,target_x:float=0,target_y:float=0,target_z:float=0) void",
+   "cube(x:float,y:float,z:float,size:float,color:int=0x9363FF,rx:float=0,ry:float=0,rz:float=0) void",
+   "box(x:float,y:float,z:float,width:float,height:float,depth:float,color:int=0x9363FF,rx:float=0,ry:float=0,rz:float=0) void",
+   "triangle3d(x1:float,y1:float,z1:float,x2:float,y2:float,z2:float,x3:float,y3:float,z3:float,color:int=0xFFFFFF) void",
+   "released(name:str) bool",
+   "mouse_pressed(button:int=0) bool",
+   "mouse_released(button:int=0) bool",
+   "scroll_x() float",
+   "scroll_y() float",
+   "Window(title:str,width:int=800,height:int=520) Window",
+   "Text(text:str,x:float,y:float,size:float=20,color:int=0xFFFFFF) Text",
+   "Button(text:str,x:float,y:float,width:float=140,height:float=44,color:int=0x7044ED) Button",
+   "Circle(x:float,y:float,radius:float,color:int=0xFFFFFF) Circle",
+   "Rect(x:float,y:float,width:float,height:float,color:int=0xFFFFFF,radius:float=0) Rect",
+   "Square(x:float,y:float,size:float,color:int=0xFFFFFF,radius:float=0) Square",
+   "Line(x:float,y:float,x2:float,y2:float,color:int=0xFFFFFF,thickness:float=2) Line",
+   "Cube(x:float,y:float,z:float,size:float,color:int=0x9363FF) Cube",
+   "Texture(path:str) Texture",
+   "image(texture:Texture,x:float,y:float,width:float=0,height:float=0,angle:float=0,opacity:float=1,flip:bool=false) void",
+   "Sprite(texture:Texture,x:float,y:float,width:float=0,height:float=0) Sprite",
+   "Mesh(path:str) Mesh",
+   "mesh(asset:Mesh,x:float,y:float,z:float,rx:float=0,ry:float=0,rz:float=0,sx:float=1,sy:float=1,sz:float=1) void",
+   "Model(path:str,x:float=0,y:float=0,z:float=0,scale:float=1) Model",
+   "Sound(path:str) Sound",
+   "Music(path:str) Music"
+  ],
+  "math": [
+   "sqrt(x:float) float",
+   "sin(x:float) float",
+   "cos(x:float) float",
+   "tan(x:float) float",
+   "floor(x:float) float",
+   "ceil(x:float) float",
+   "round(x:float) float",
+   "exp(x:float) float",
+   "log(x:float) float"
+  ],
+  "fs": [
+   "read(path:str) str",
+   "read_text(path:str) str",
+   "write(path:str,text:str) void",
+   "write_text(path:str,text:str) void",
+   "append(path:str,text:str) void",
+   "read_bytes(path:str) list[u8]",
+   "write_bytes(path:str,data:list[u8]) void",
+   "write_bytes(path:str,data:list[int]) void",
+   "append_bytes(path:str,data:list[u8]) void",
+   "append_bytes(path:str,data:list[int]) void",
+   "read_lines(path:str) list[str]",
+   "write_lines(path:str,lines:list[str]) void",
+   "exists(path:str) bool",
+   "is_file(path:str) bool",
+   "is_dir(path:str) bool",
+   "mkdir(path:str) void",
+   "rmdir(path:str) void",
+   "list_dir(path:str) list[str]",
+   "remove(path:str) void",
+   "copy(source:str,target:str) void",
+   "move(source:str,target:str) void",
+   "rename(source:str,target:str) void",
+   "size(path:str) int",
+   "modified(path:str) int",
+   "temp_dir() str",
+   "open(path:str,mode:str=\"r\",buffer_size:int=65536) File",
+   "File.has_next() bool",
+   "File.read_line() str",
+   "File.read() str",
+   "File.read_bytes(count:int=65536) list[u8]",
+   "File.write(text:str) void",
+   "File.write_line(text:str) void",
+   "File.write_bytes(data:list[u8]) void",
+   "File.write_bytes(data:list[int]) void",
+   "File.tell() int",
+   "File.seek(offset:int) void",
+   "File.flush() void",
+   "File.close() void",
+   "File.closed() bool"
+  ],
+  "path": [
+   "join(base:str,part:str) str",
+   "join(base:str,part:str,leaf:str) str",
+   "name(path:str) str",
+   "parent(path:str) str",
+   "stem(path:str) str",
+   "extension(path:str) str",
+   "with_extension(path:str,extension:str) str",
+   "normalize(path:str) str",
+   "absolute(path:str) str",
+   "relative(path:str,base:str) str",
+   "is_absolute(path:str) bool",
+   "cwd() str"
+  ],
+  "csv": [
+   "parse(text:str,delimiter:str=\",\") list[list[str]]",
+   "stringify(rows:list[list[str]],delimiter:str=\",\") str",
+   "read(path:str,delimiter:str=\",\") list[list[str]]",
+   "write(path:str,rows:list[list[str]],delimiter:str=\",\") void"
+  ],
+  "json": [
+   "parse(text:str) Json",
+   "read(path:str) Json",
+   "stringify(value:Json) str",
+   "write(path:str,value:Json) void",
+   "object() Json",
+   "array() Json",
+   "Json.get(key:str) Json",
+   "Json.at(index:int) Json",
+   "Json.has(key:str) bool",
+   "Json.keys() list[str]",
+   "Json.size() int",
+   "Json.kind() str",
+   "Json.as_str() str",
+   "Json.as_int() int",
+   "Json.as_float() float",
+   "Json.as_bool() bool",
+   "Json.set(key:str,value:str) void",
+   "Json.push(value:str) void",
+   "Json.set(key:str,value:int) void",
+   "Json.push(value:int) void",
+   "Json.set(key:str,value:float) void",
+   "Json.push(value:float) void",
+   "Json.set(key:str,value:bool) void",
+   "Json.push(value:bool) void",
+   "Json.set(key:str,value:Json) void",
+   "Json.push(value:Json) void"
+  ],
+  "toml": [
+   "parse(text:str) Toml",
+   "read(path:str) Toml",
+   "stringify(value:Toml) str",
+   "write(path:str,value:Toml) void",
+   "object() Toml",
+   "array() Toml",
+   "Toml.get(key:str) Toml",
+   "Toml.at(index:int) Toml",
+   "Toml.has(key:str) bool",
+   "Toml.keys() list[str]",
+   "Toml.size() int",
+   "Toml.kind() str",
+   "Toml.as_str() str",
+   "Toml.as_int() int",
+   "Toml.as_float() float",
+   "Toml.as_bool() bool",
+   "Toml.set(key:str,value:str) void",
+   "Toml.push(value:str) void",
+   "Toml.set(key:str,value:int) void",
+   "Toml.push(value:int) void",
+   "Toml.set(key:str,value:float) void",
+   "Toml.push(value:float) void",
+   "Toml.set(key:str,value:bool) void",
+   "Toml.push(value:bool) void",
+   "Toml.set(key:str,value:Toml) void",
+   "Toml.push(value:Toml) void"
+  ],
+  "methods": [
+   "Window  ·  running(fps:int=60) bool",
+   "Window  ·  quit() void",
+   "Button  ·  clicked() bool",
+   "Button  ·  hovered() bool",
+   "Text, Button, Circle, Rect, Square, Line, Cube, Sprite, Model  ·  animate(x:float,y:float,duration:float=0.3,opacity:float,easing:str=\"smooth\") void",
+   "Text, Button, Circle, Rect, Square, Line, Cube, Sprite, Model  ·  fadeIn(duration:float=0.3) void",
+   "Text, Button, Circle, Rect, Square, Line, Cube, Sprite, Model  ·  fadeOut(duration:float=0.3) void",
+   "Text, Button, Circle, Rect, Square, Line, Cube, Sprite, Model  ·  stopAnimation() void",
+   "Text, Button, Circle, Rect, Square, Line, Cube, Sprite, Model  ·  remove() void",
+   "Model, Cube  ·  rotateTo(rx:float,ry:float,rz:float,duration:float=0.3) void",
+   "Music, Sound  ·  play(repeat:bool=false) void",
+   "Music, Sound  ·  pause() void",
+   "Music, Sound  ·  resume() void",
+   "Music, Sound  ·  stop() void",
+   "Music, Sound  ·  playing() bool",
+   "Music, Sound  ·  volume(level:float) void",
+   "Music, Sound  ·  seek(seconds:float) void",
+   "Music, Sound  ·  duration() float",
+   "Button  ·  onClick(handler:func) void"
+  ],
+  "fields": [
+   "Text  ·  x:float, y:float, text:str, size:float, color:int, visible:bool, opacity:float",
+   "Button  ·  x:float, y:float, text:str, width:float, height:float, color:int, visible:bool, opacity:float",
+   "Circle  ·  x:float, y:float, radius:float, color:int, visible:bool, opacity:float",
+   "Rect  ·  x:float, y:float, width:float, height:float, radius:float, color:int, visible:bool, opacity:float",
+   "Square  ·  x:float, y:float, size:float, radius:float, color:int, visible:bool, opacity:float",
+   "Line  ·  x:float, y:float, x2:float, y2:float, thickness:float, color:int, visible:bool, opacity:float",
+   "Cube  ·  x:float, y:float, z:float, size:float, rx:float, ry:float, rz:float, color:int, visible:bool, opacity:float",
+   "Texture  ·  width:float, height:float",
+   "Sprite  ·  x:float, y:float, width:float, height:float, angle:float, visible:bool, opacity:float",
+   "Model  ·  x:float, y:float, z:float, scale:float, rx:float, ry:float, rz:float, visible:bool, opacity:float"
+  ]
+ },
+ "version": "0.0.9.4"
+};

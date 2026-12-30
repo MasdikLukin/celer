@@ -1,0 +1,11 @@
+struct Point:
+    var x: int
+    var y: int
+
+    func norm2() -> int = self.x * self.x + self.y * self.y
+
+let points = [Point(i % 1009, i % 257) for i in range(2000000)]
+var total = 0
+for p in points:
+    total += p.norm2()
+print(total)

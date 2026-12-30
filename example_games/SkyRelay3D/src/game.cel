@@ -1,0 +1,149 @@
+from level import route
+from std.math import PI, exp, sin
+
+// Gameplay state is independent of rendering and window size.
+var x = 0.0
+var y = 0.0
+var z = 0.0
+var vy = 0.0
+var ground = 0
+var checkpoint = 0
+var best = 0
+var grace = 0.1
+var queued = 0.0
+var paused = false
+var won = false
+var charge = 0
+var taken = [false, false, false, false]
+var elapsed = 0.0
+var falls = 0
+var cameraY = 0.0
+var targetYaw = 0.0
+var yaw = 0.0
+var stride = 0.0
+
+func restart():
+    x = 0.0
+    y = 0.0
+    z = 0.0
+    vy = 0.0
+    cameraY = 0.0
+    ground = 0
+    checkpoint = 0
+    best = 0
+    grace = 0.1
+    queued = 0.0
+    paused = false
+    won = false
+    charge = 0
+    taken = [false, false, false, false]
+    elapsed = 0.0
+    falls = 0
+    targetYaw = 0.0
+    yaw = 0.0
+    stride = 0.0
+
+func pause():
+    if not won:
+        paused = not paused
+
+// Forward is -Z. In a right-handed world turning right decreases yaw.
+func heading(dx: float, dz: float) -> float:
+    if dx == 0:
+        if dz > 0:
+            return PI
+        return 0.0
+    var angle = PI / 2
+    if dz < 0:
+        angle = PI / 4
+    if dz > 0:
+        angle = 3 * PI / 4
+    if dx > 0:
+        return -angle
+    return angle
+
+func turn(dx: float, dz: float, dt: float):
+    stride = 0.0
+    if dx != 0 or dz != 0:
+        targetYaw = heading(dx, dz)
+        if ground >= 0:
+            stride = sin(elapsed * 17) * 0.14
+    // Finish short taps and cross the angle seam via the shortest arc.
+    var diff = targetYaw - yaw
+    if diff > PI:
+        diff -= 2 * PI
+    if diff < -PI:
+        diff += 2 * PI
+    yaw += diff * (1.0 - exp(-16.0 * dt))
+    if yaw > PI:
+        yaw -= 2 * PI
+    if yaw < -PI:
+        yaw += 2 * PI
+
+// Sweep the feet across platform tops. Upward jumps pass through.
+func integrate(dt: float, dx: float, dz: float):
+    let previous = y
+    x += dx * 7.7 * dt
+    z += dz * 7.7 * dt
+    vy -= 22 * dt
+    y += vy * dt
+    ground = -1
+    for i in range(len(route)):
+        let p = route[i]
+        let u = x - p.x
+        let v = z - p.z
+        let w = p.width / 2 + 0.16
+        let d = p.depth / 2 + 0.14
+        if u > -w and u < w and v > -d and v < d:
+            if previous >= p.y and y <= p.y and vy <= 0:
+                ground = i
+                y = p.y
+                vy = 0.0
+                if i > best:
+                    best = i
+                if i == 4:
+                    checkpoint = 4
+                if i == 9 and u > -1.05 and u < 1.05 and v <= 0.25:
+                    won = true
+            if i % 2 == 1 and i < 9 and not taken[i div 2]:
+                if u * u + v * v <= 1.55 and y >= p.y - 0.15 and y < p.y + 1.7:
+                    taken[i div 2] = true
+                    charge++
+    if ground >= 0:
+        cameraY += (y - cameraY) * dt * 8
+    if y < -4:
+        falls++
+        x = route[checkpoint].x
+        y = route[checkpoint].y
+        z = route[checkpoint].z
+        cameraY = y
+        vy = 0.0
+        ground = checkpoint
+        queued = 0.0
+        targetYaw = 0.0
+        yaw = 0.0
+        stride = 0.0
+
+func update(seconds: float, dx: float, dz: float, jump: bool):
+    if paused or won:
+        return
+    turn(dx, dz, seconds)
+    // Buffer early jumps and allow a short grace period after leaving an edge.
+    if jump:
+        queued = 0.14
+    var remaining = seconds
+    while remaining > 0 and not won:
+        var dt = remaining
+        if dt > 0.008:
+            dt = 0.008
+        remaining -= dt
+        elapsed += dt
+        if ground >= 0:
+            grace = 0.1
+        if queued > 0 and grace > 0:
+            vy = 10.2
+            queued = 0.0
+            grace = 0.0
+        grace -= dt
+        queued -= dt
+        integrate(dt, dx, dz)

@@ -1,0 +1,24 @@
+// Build a nested JSON save, then read it back.
+import std.json as json
+import std.fs as fs
+import std.path as path
+
+let folder = fs.temp_dir()
+let file = path.join(folder, "save.json")
+let save = json.object()
+let items = json.array()
+items.push("map")
+items.push("key")
+save.set("inventory", items)
+save.set("level", 12)
+save.set("alive", true)
+json.write(file, save)
+
+let loaded = json.read(file)
+print("Level:", loaded.get("level").as_int())
+let inventory = loaded.get("inventory")
+for i in range(inventory.size()):
+    print(inventory.at(i).as_str())
+
+fs.remove(file)
+fs.rmdir(folder)

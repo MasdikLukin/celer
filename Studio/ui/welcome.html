@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="welcome.css">
+<link rel="stylesheet" href="appearance.css"><body>
+<aside>
+<div class="identity"><svg width="49" height="49" viewBox="0 0 32 32"><path fill="#be9aff" d="M1 8L16 0L30 7L24 11L16 7L7 12V20L16 25L30 17V24L16 32L1 24Z"/><path fill="#8252eb" d="M1 8L7 12V20L16 25V32L1 24M30 7V14L13 23V16Z"/></svg><div><b>Celer Studio</b><small>Версия 0.4</small></div></div>
+<button data-page="home"><svg viewBox="0 0 24 24"><path d="M2 5h7l3 3h10v12H2Z"/></svg>Проекты</button>
+<button data-page="wizard"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Новый проект</button>
+<button data-page="examples"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6m6-12 6 6-6 6"/></svg>Примеры</button>
+<button id="docs"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Документация</button>
+<button data-page="prefs"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Настройки</button>
+<div class="bottom"><i></i> Celer 0.0.9.4</div>
+</aside>
+<main>
+<section id="home">
+<header><h1>Проекты</h1><button id="folder">Открыть…</button><button class="primary" id="new">＋ Новый проект</button></header>
+<input type="search" placeholder="Поиск по названию или пути" id="search">
+<div id="list"></div>
+</section>
+<section id="examples" hidden>
+<header><h1>Примеры Celer</h1><small>Файл · ⌘ Enter</small></header>
+<h3>Файлы и данные</h3>
+<div id="fileLessons"></div>
+<h3>Celer Canvas</h3>
+<div id="graphics"></div>
+<h3>Оптимизация и диагностика · 0.0.9</h3>
+<div id="performance"></div>
+<h3>Модули и импорты · 0.0.8</h3>
+<div id="modules"></div>
+<h3>Новое в 0.0.7</h3>
+<div id="records"></div>
+<h3>Коллекции · 0.0.6</h3>
+<div id="collections"></div>
+<h3>Строки и ввод · 0.0.5</h3>
+<div id="textLessons"></div>
+<h3>Функции · 0.0.4</h3>
+<div id="lessons"></div>
+<h3>Основы</h3>
+<div id="basics"></div>
+</section>
+<section id="wizard" hidden>
+<header><h1>Новый проект</h1></header>
+<form id="form">
+<label>Название<input required id="name" value="HelloCeler" maxlength="90"></label>
+<label>Расположение<div class="location"><input readonly id="path"><button type="button" id="browse">Выбрать…</button></div></label>
+<label>Шаблон<select id="kind"><option value="console">Консольное приложение</option><option value="empty">Пустой проект</option><option value="play">Песочница</option><option value="library">Библиотека</option><option value="canvas">Приложение Canvas</option><option value="scene">3D-сцена Canvas</option></select></label>
+<label>Компилятор<select><option>Celer 0.0.9.4 · встроенный</option></select></label>
+<label class="check"><input type="checkbox" id="hello" checked>Добавить Hello World</label>
+<small id="details"></small>
+<div class="actions"><button type="button" id="cancel">Отмена</button><button class="primary">Создать проект</button></div>
+</form>
+</section>
+<section id="prefs" hidden>
+</section>
+<div hidden id="message"></div>
+</main><div hidden id="context"></div><script src="catalog.js"></script><script src="language.js"></script><script src="window.js"></script><script src="settings.js"></script><script src="welcome.js"></script></body></html>

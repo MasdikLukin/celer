@@ -1,0 +1,10 @@
+// A struct is a value. Updating the copy leaves the original intact.
+struct Player:
+    let name: str
+    var score: int = 0
+
+let original = Player(name="Ada")
+var copy = original
+copy.score += 25
+print(original)
+print(copy)

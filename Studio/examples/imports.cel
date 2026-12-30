@@ -1,0 +1,6 @@
+// Use a qualified name from a nested package.
+import src.geometry as geo
+
+let start = geo.Point(0, 0)
+let finish: geo.Point = geo.Point(6, 8)
+print(geo.distance(start, finish))

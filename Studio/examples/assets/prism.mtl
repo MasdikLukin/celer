@@ -1,0 +1,5 @@
+newmtl Aurora
+Kd 1 1 1
+map_Kd aurora.png
+newmtl Violet
+Kd 0.62 0.36 1

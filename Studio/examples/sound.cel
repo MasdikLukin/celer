@@ -1,0 +1,28 @@
+// Each player has its own volume. Replace the loop path with your own track.
+import canvas as c
+
+let app = c.Window("Canvas   /   Sound", 540, 290)
+let tap = c.Sound("assets/tap.wav")
+let track = c.Music("assets/tap.wav")
+let pad = c.Button("Tap", 40, 168)
+let playLoop = c.Button("Loop", 200, 168)
+let stop = c.Button("Stop", 360, 168, color=0x373956)
+var label = c.Text("Click a pad", 40, 48, 32)
+func trigger():
+    tap.play()
+    label.text = "Tap"
+    label.fadeIn(0.12)
+
+pad.onClick(trigger)
+track.volume(0.2)
+while app.running():
+    c.clear(0x121321)
+    c.text("Space   Tap     /     Right click   Stop", 40, 102, 15, 0xBABFE4)
+    if c.pressed("space"):
+        trigger()
+    if playLoop.clicked():
+        track.play(repeat=true)
+        label.text = "Playing loop"
+    if stop.clicked() or c.mouse_pressed(1):
+        track.stop()
+        label.text = "Stopped"

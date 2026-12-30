@@ -1,0 +1,4 @@
+// Press Enter after each answer.
+let name = input("Как тебя зовут? ")
+let age = int(input("Сколько тебе лет? "))
+print("Привет, {name}! Через год тебе будет {age + 1}.")

@@ -1,0 +1,12 @@
+// Count how often each word appears.
+let words = ["море", "небо", "море", "солнце", "небо", "море"]
+var counts: dict[str, int] = {}
+
+for word in words:
+    if word in counts:
+        counts[word] += 1
+    else:
+        counts[word] = 1
+
+for key in counts:
+    print("{key}: {counts[key]}")

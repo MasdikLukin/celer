@@ -1,0 +1,26 @@
+// Draw a track every frame. The label, ball and button stay in the scene.
+import canvas as c
+
+var app = c.Window("Canvas   /   Motion", 640, 360)
+var label = c.Text("Ready", 52, 46, 36)
+var ball = c.Circle(76, 168, 22, 0x73EAD1)
+let go = c.Button("Move", 52, 248)
+var right = false
+label.fadeIn(0.4)
+while app.running():
+    c.clear(0x121321)
+    c.rect(52, 144, 536, 48, 0x303049, 24)
+    c.text("Space or click to move", 218, 259, 16, 0xBEBFE3)
+    if go.clicked() or c.pressed("space"):
+        right = not right
+        if right:
+            ball.animate(x=564, duration=0.6)
+            label.text = "Outbound"
+        else:
+            ball.animate(x=76, duration=0.6, easing="easeOut")
+            label.text = "Home"
+        label.fadeIn()
+    if c.key("space"):
+        ball.radius = 17
+    if c.released("space"):
+        ball.radius = 22

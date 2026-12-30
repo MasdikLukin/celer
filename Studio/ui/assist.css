@@ -1,0 +1,33 @@
+.typeHints .CodeMirror:not(.selecting) .CodeMirror-line[data-inferred]::after{
+ content:attr(data-inferred);position:absolute;pointer-events:none;user-select:none;
+ margin-left:1em;bottom:.15em;padding:1px 6px;max-width:40ch;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:500 .75em/1.35 Menlo,monospace;color:var(--aqua);border-radius:5px;
+ background:color-mix(in srgb,var(--aqua) 10%,var(--base));
+ border:1px solid color-mix(in srgb,var(--aqua) 18%,transparent)
+}
+.problem{text-decoration:underline wavy #fa697b;text-underline-offset:3px}
+#issue{color:#fb7485;max-width:42vw;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assistTip,.palette{position:fixed;z-index:110;background:var(--sheet);backdrop-filter:blur(30px);color:var(--ink);border:1px solid var(--edge);box-shadow:0 14px 40px #0004;border-radius:14px;padding:14px}
+.assistTip{pointer-events:none;border-radius:8px;padding:8px 12px;font:12px Menlo}
+.palette{width:min(620px,85vw);left:50%;transform:translateX(-50%);top:14vh;outline:none}
+.palette input{margin:12px 0;background:var(--hover);color:inherit;border:1px solid var(--tint);width:100%;padding:10px;border-radius:9px;font:15px -apple-system;outline:none}
+.choices{max-height:48vh;overflow:auto;margin:8px 0}
+.choices button{width:100%;height:34px;justify-content:space-between;padding:0 10px}
+.choices button.chosen{background:var(--sel);color:var(--tint)}
+.choices span,.choices small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.choices small{max-width:48%;text-align:right}
+.palette small{color:var(--dim);white-space:pre}
+#substitute{display:flex;align-items:center;gap:5px}
+#find{flex-wrap:wrap;max-width:calc(100% - 30px)}
+#find input{width:145px}
+[hidden]{display:none!important}
+
+#replacement{border:1px solid var(--edge);border-radius:6px;padding:6px 8px;font:inherit}
+.selectionMotion{position:relative;z-index:1;pointer-events:none}
+.selectionMotion>div{position:absolute}
+#issue.warning{color:var(--orange)}
+
+#output .errorLink{display:inline;padding:0;height:auto;font:inherit;color:#ff949e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#output .errorLink:hover{color:var(--accent)}
+.palette>b,#toast{white-space:pre-line}

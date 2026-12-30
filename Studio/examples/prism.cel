@@ -1,0 +1,26 @@
+// Load once. Instances share geometry and textures.
+import canvas as c
+
+let app = c.Window("Canvas   /   Prism", 760, 500)
+let tile = c.Texture("assets/aurora.png")
+var gem = c.Model("assets/prism.obj")
+var badge = c.Sprite(tile, 32, 28, 34, 34)
+let title = c.Text("PRISM", 82, 33, 20)
+let spin = c.Button("Spin", 32, 420)
+gem.rx = 0.18
+gem.ry = 0.55
+gem.fadeIn(0.5)
+while app.running():
+    c.clear(0x101220)
+    c.image(tile, 32, 82, 112, 3)
+    c.text("Hold arrows to turn   /   Scroll to scale", 194, 432, 15, 0xC0C2EA)
+    if c.key("left"):
+        gem.ry -= c.delta() * 1.6
+    if c.key("right"):
+        gem.ry += c.delta() * 1.6
+    if spin.clicked():
+        gem.rotateTo(0.18, gem.ry + 6.283185, 0, 1.2)
+    let zoom = gem.scale + c.scroll_y() * 0.01
+    if zoom > 0.25 and zoom < 1.55:
+        gem.scale = zoom
+    badge.angle = gem.ry

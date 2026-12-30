@@ -1,0 +1,50 @@
+import canvas as c
+import assets as art
+from level import route, Island
+from game import x, y, z, yaw, stride, cameraY, elapsed, checkpoint, taken
+from std.math import sin, cos
+
+func island(p: Island, i: int):
+    if i == 0 or i == 4 or i == 9:
+        c.mesh(art.harbor, p.x, p.y, p.z, sx=p.width, sz=p.depth)
+        c.mesh(art.cedar, p.x - p.width / 2 + 0.7, p.y, p.z - p.depth / 2 + 0.7)
+    else:
+        c.mesh(art.isle, p.x, p.y, p.z, sx=p.width, sz=p.depth)
+    if i == 4:
+        if checkpoint == 4:
+            c.mesh(art.saved, p.x + 1.85, p.y, p.z - 1)
+        else:
+            c.mesh(art.beacon, p.x + 1.85, p.y, p.z - 1)
+    if i == 9:
+        c.mesh(art.gate, p.x, p.y, p.z)
+    if i % 2 == 1 and i < 9 and not taken[i div 2]:
+        let h = p.y + 1.12 + 0.16 * sin(elapsed * 3 + float(i))
+        c.mesh(art.sunstone, p.x, h, p.z, ry=elapsed * 2)
+    // Only show the landing marker over a walkable surface.
+    let u = x - p.x
+    let v = z - p.z
+    if u > -p.width / 2 and u < p.width / 2 and v > -p.depth / 2 and v < p.depth / 2 and y >= p.y:
+        c.mesh(art.shadow, x, p.y + 0.025, z)
+
+func robot():
+    c.mesh(art.courier, x, y, z, ry=yaw)
+    // Rotate the local foot offsets with the body and lift the leading foot.
+    let ax = 0.175 * cos(yaw) + stride * sin(yaw)
+    let az = stride * cos(yaw) - 0.175 * sin(yaw)
+    var lift = 0.0
+    var other = 0.0
+    if stride < 0:
+        lift = -stride * 0.65
+    else:
+        other = stride * 0.65
+    c.mesh(art.boot, x + ax, y + lift, z + az, ry=yaw)
+    c.mesh(art.boot, x - ax, y + other, z - az, ry=yaw)
+
+func render():
+    c.clear()
+    c.image(art.sky, 0, 0, c.width(), c.height())
+    c.camera(x, cameraY + 6.5, z + 7.8, x, cameraY + 0.6, z - 3.5)
+    for i in range(len(route)):
+        if route[i].z < z + 4.5:
+            island(route[i], i)
+    robot()

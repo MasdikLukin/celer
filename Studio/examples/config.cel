@@ -1,0 +1,9 @@
+// Read a TOML section, edit its copy and store it back.
+import std.toml as toml
+
+let config = toml.parse("[display]\nwidth = 1280\nheight = 720\n")
+let display = config.get("display")
+print("Width:", display.get("width").as_int())
+display.set("fullscreen", false)
+config.set("display", display)
+print(toml.stringify(config))

@@ -1,0 +1,93 @@
+from level import route
+
+// Gameplay state is independent of rendering and window size.
+var x = 0.0
+var y = 0.0
+var vy = 0.0
+var face = 1.0
+var grounded = true
+var grace = 0.1
+var queued = 0.0
+var checkpoint = 0
+var won = false
+var paused = false
+var gems = 0
+var collected = [false, false, false, false, false]
+var elapsed = 0.0
+var falls = 0
+
+func restart():
+    x = 0.0
+    y = 0.0
+    vy = 0.0
+    grace = 0.1
+    grounded = true
+    queued = 0.0
+    checkpoint = 0
+    face = 1.0
+    elapsed = 0.0
+    falls = 0
+    gems = 0
+    collected = [false, false, false, false, false]
+    won = false
+    paused = false
+
+func pause():
+    if not won:
+        paused = not paused
+
+// Sweep the feet across platform tops. Upward jumps pass through.
+func integrate(dt: float, dx: float):
+    let before = y
+    x += dx * 360 * dt
+    vy -= 1530 * dt
+    y += vy * dt
+    grounded = false
+    for i in range(len(route)):
+        let ledge = route[i]
+        let gap = x - ledge.x
+        let reach = ledge.width / 2 + 9
+        if gap > -reach and gap < reach and before >= ledge.y and y <= ledge.y and vy <= 0:
+            y = ledge.y
+            vy = 0.0
+            grounded = true
+            if i == 4:
+                checkpoint = 4
+            if i == 10 and gap >= 0:
+                won = true
+        if i % 2 == 1 and not collected[i div 2]:
+            if gap > -30 and gap < 30 and y >= ledge.y - 12 and y < ledge.y + 77:
+                collected[i div 2] = true
+                gems++
+    if y < -230:
+        falls++
+        x = route[checkpoint].x
+        y = route[checkpoint].y
+        grounded = true
+        vy = 0.0
+        queued = 0.0
+
+func update(seconds: float, dx: float, jump: bool):
+    if paused or won:
+        return
+    if dx != 0:
+        face = dx
+    // Buffer early jumps and allow a short grace period after leaving an edge.
+    if jump:
+        queued = 0.14
+    var remaining = seconds
+    while remaining > 0 and not won:
+        var dt = remaining
+        if dt > 0.008:
+            dt = 0.008
+        remaining -= dt
+        elapsed += dt
+        if grounded:
+            grace = 0.1
+        if queued > 0 and grace > 0:
+            vy = 660.0
+            queued = 0.0
+            grace = 0.0
+        grace -= dt
+        queued -= dt
+        integrate(dt, dx)

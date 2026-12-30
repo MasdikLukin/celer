@@ -1,0 +1,5 @@
+// Try changing count to coutn in the last line.
+// Press Option + Enter, then Enter to accept the suggested fix.
+// Press Command + Z to undo the change.
+let count = 42
+print(count)

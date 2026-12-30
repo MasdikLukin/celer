@@ -1,0 +1,7 @@
+var xs: list[int] = []
+for i in range(3000000):
+    xs.append(i % 1009)
+var total = 0
+for x in xs:
+    total += x
+print(total)

@@ -1,0 +1,11 @@
+// Define what adding two vectors means.
+struct Vector2:
+    var x: float
+    var y: float
+
+    operator +(other: Vector2) -> Vector2:
+        return Vector2(self.x + other.x, self.y + other.y)
+
+let start = Vector2(2, 3)
+let offset = Vector2(5, -1)
+print(start + offset)

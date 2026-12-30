@@ -1,0 +1,16 @@
+import canvas as c
+
+// Module initialization runs once. Keep GPU resources alive across frames.
+c.window("Sky Relay   /   3D", 1024, 660)
+let panel = c.Texture("../assets/panel.png")
+let sky = c.Texture("../assets/sky.png")
+let isle = c.Mesh("../assets/isle.obj")
+let harbor = c.Mesh("../assets/harbor.obj")
+let courier = c.Mesh("../assets/courier.obj")
+let boot = c.Mesh("../assets/boot.obj")
+let sunstone = c.Mesh("../assets/sunstone.obj")
+let gate = c.Mesh("../assets/gate.obj")
+let beacon = c.Mesh("../assets/beacon.obj")
+let saved = c.Mesh("../assets/saved.obj")
+let cedar = c.Mesh("../assets/cedar.obj")
+let shadow = c.Mesh("../assets/shadow.obj")

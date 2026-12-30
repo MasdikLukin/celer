@@ -1,0 +1,29 @@
+import canvas as c
+from assets import panel
+from game import won, paused, falls, charge, best
+
+// The renderer samples submitted frames every half second, including pauses.
+func overlay():
+    let rate = c.fps()
+    let w = c.width()
+    let h = c.height()
+    c.image(panel, 18, 16, 239, 46)
+    c.text("SKY RELAY", 36, 28, 17, 0xFFF2DA)
+    c.text("◆  {charge}/4", 179, 28, 17, 0xFFCF58)
+    c.image(panel, w - 142, 16, 124, 46)
+    c.text("{rate} FPS", w - 122, 28, 17, 0x78FAD5)
+    c.image(panel, 18, h - 56, 434, 38)
+    c.text("WASD / ↑↓←→   Move     Space   Jump     P   Pause     R   Restart", 34, h - 46, 14)
+    c.image(panel, w - 225, h - 56, 207, 38)
+    c.text("Island  {best + 1}/10    Falls  {falls}", w - 206, h - 46, 15)
+    if paused or won:
+        let mid = c.width() / 2
+        let top = c.height() / 2 - 80
+        c.image(panel, mid - 176, top, 352, 160)
+        if won:
+            c.text("Signal online!", mid - 106, top + 23, 32, 0x75F6D9)
+            c.text("Crystals  {charge}/4     •     Falls  {falls}", mid - 110, top + 75, 17)
+            c.text("Enter   Play again", mid - 69, top + 116, 16, 0xFFCF58)
+        else:
+            c.text("Paused", mid - 55, top + 34, 32)
+            c.text("P   Resume", mid - 46, top + 100, 17)

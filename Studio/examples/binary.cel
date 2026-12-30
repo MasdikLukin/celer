@@ -1,0 +1,19 @@
+// Unlike text, binary files can contain zero and invalid UTF-8 bytes.
+import std.fs as fs
+import std.path as path
+
+let folder = fs.temp_dir()
+let file = path.join(folder, "pixels.bin")
+let pixels: list[u8] = [0, 64, 128, 255]
+fs.write_bytes(file, pixels)
+fs.append_bytes(file, [10, 20])
+
+let reader = fs.open(file, "rb")
+while reader.has_next():
+    let chunk = reader.read_bytes(2)
+    print(chunk)
+reader.close()
+print("All bytes:", fs.read_bytes(file))
+
+fs.remove(file)
+fs.rmdir(folder)

@@ -1,0 +1,11 @@
+import canvas as c
+
+// Module initialization runs once. Keep GPU resources alive across frames.
+c.window("Ember Trail   /   2D", 1000, 600)
+let panel = c.Texture("../assets/panel.png")
+let woods = c.Texture("../assets/woods.png")
+let hare = c.Texture("../assets/hare.png")
+let ledge = c.Texture("../assets/ledge.png")
+let coin = c.Texture("../assets/coin.png")
+let camp = c.Texture("../assets/camp.png")
+let flag = c.Texture("../assets/flag.png")

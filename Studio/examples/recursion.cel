@@ -1,0 +1,11 @@
+// Celer 0.0.4 · Recursion
+// The base case stops the recursion.
+func factorial(n: int) -> int:
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+// Celer allows programs without main. This example uses it explicitly.
+func main():
+    for i in 0..=6:
+        print(i, "! =", factorial(i))

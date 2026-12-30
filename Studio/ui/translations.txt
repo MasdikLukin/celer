@@ -1,0 +1,462 @@
+Язык интерфейса|Interface language|Мова інтерфейсу
+Настройки|Settings|Налаштування
+Готово|Done|Готово
+Оформление|Appearance|Оформлення
+Клавиши редактора|Editor shortcuts|Сполучення клавіш редактора
+⌘D　Дублировать　 ·　⌥↑ / ⌥↓　Переместить　 ·　⌘⌫　Удалить строку|⌘D　Duplicate　 ·　⌥↑ / ⌥↓　Move　 ·　⌘⌫　Delete line|⌘D　Дублювати　 ·　⌥↑ / ⌥↓　Перемістити　 ·　⌘⌫　Видалити рядок
+⌥ + клик　Добавить курсор　 ·　⌘⇧S　Сохранить как　 ·　Esc　Выйти из Zen|⌥ + click　Add cursor　 ·　⌘⇧S　Save as　 ·　Esc　Exit Zen|⌥ + клік　Додати курсор　 ·　⌘⇧S　Зберегти як　 ·　Esc　Вийти із Zen
+Сбросить настройки|Reset settings|Скинути налаштування
+Непрозрачность панелей|Panel opacity|Непрозорість панелей
+Размер шрифта|Font size|Розмір шрифту
+Анимация каретки и выделения|Animate caret and selection|Анімація курсора й виділення
+Длительность движения|Animation duration|Тривалість анімації
+Плавное мигание каретки|Smooth caret blinking|Плавне блимання курсора
+Направляющие отступов|Indent guides|Напрямні відступів
+Подсказки типов в редакторе|Show type hints|Підказки типів у редакторі
+Сворачивание блоков|Code folding|Згортання блоків
+Подсветка совпадений|Highlight matches|Підсвічування збігів
+Мини-карта|Minimap|Мінікарта
+Перенос длинных строк|Wrap long lines|Переносити довгі рядки
+Автосохранение через секунду|Autosave after one second|Автозбереження за секунду
+Восстанавливать вкладки и курсор|Restore tabs and cursor|Відновлювати вкладки й курсор
+мс|ms|мс
+Версия 0.4|Version 0.4|Версія 0.4
+Проекты|Projects|Проєкти
+Новый проект|New Project|Новий проєкт
+Примеры|Examples|Приклади
+Открыть папку|Open Folder|Відкрити папку
+Поиск по названию или пути|Search by name or path|Пошук за назвою або шляхом
+Примеры Celer|Celer Examples|Приклади Celer
+Файл · ⌘ Enter|File · ⌘ Enter|Файл · ⌘ Enter
+Новое в 0.0.7|New in 0.0.7|Нове у 0.0.7
+Коллекции · 0.0.6|Collections · 0.0.6|Колекції · 0.0.6
+Строки и ввод · 0.0.5|Strings and input · 0.0.5|Рядки та введення · 0.0.5
+Функции · 0.0.4|Functions · 0.0.4|Функції · 0.0.4
+Основы|Basics|Основи
+Название|Name|Назва
+Расположение|Location|Розташування
+Выбрать…|Choose…|Вибрати…
+Шаблон|Template|Шаблон
+Консольное приложение|Console Application|Консольна програма
+Пустой проект|Empty Project|Порожній проєкт
+Песочница|Playground|Пісочниця
+Библиотека|Library|Бібліотека
+GUI Application · скоро|GUI Application · coming soon|Графічна програма · незабаром
+Game · скоро|Game · coming soon|Гра · незабаром
+Компилятор|Compiler|Компілятор
+Celer 0.0.9.4 · встроенный|Celer 0.0.9.4 · bundled|Celer 0.0.9.4 · вбудований
+Добавить Hello World|Include Hello World|Додати Hello World
+Создать проект|Create Project|Створити проєкт
+Закреплённые|Pinned|Закріплені
+Недавние|Recent|Нещодавні
+Открепить|Unpin|Відкріпити
+Закрепить|Pin|Закріпити
+Убрать из списка|Remove from list|Прибрати зі списку
+Проекты не найдены|No projects found|Проєктів не знайдено
+Создайте проект или откройте папку|Create a project or open a folder|Створіть проєкт або відкрийте папку
+src/lib.cel · Библиотека с публичной константой VERSION.|src/lib.cel · Library with a public VERSION constant.|src/lib.cel · Бібліотека з публічною константою VERSION.
+src/main.cel · Консольное приложение|src/main.cel · Console application|src/main.cel · Консольна програма
+src/main.cel · Чистый файл|src/main.cel · Empty file|src/main.cel · Порожній файл
+src/play.cel · Пример с вычислениями|src/play.cel · Calculation example|src/play.cel · Приклад обчислень
+Списки|Lists|Списки
+Добавление, удаление, срезы и средний балл|Add, remove, slice and calculate the average score|Додавання, видалення, зрізи та середній бал
+Массивы|Arrays|Масиви
+Фиксированная длина на примере цвета RGB|Fixed length using an RGB color|Фіксована довжина на прикладі кольору RGB
+Словари|Dictionaries|Словники
+Подсчёт частоты слов по ключу|Count word frequencies by key|Підрахунок частоти слів за ключем
+Множества|Sets|Множини
+Уникальные гости и проверка через in|Unique guests and membership with in|Унікальні гості й перевірка через in
+Кортежи|Tuples|Кортежі
+Возврат и распаковка двух значений|Return and unpack two values|Повернення й розпакування двох значень
+Генераторы списков|List comprehensions|Генератори списків
+Фильтр, копирование и сравнение ссылок|Filtering, copying and comparing references|Фільтр, копіювання й порівняння посилань
+Строки|Strings|Рядки
+Unicode, индексы, срезы и многострочный текст|Unicode, indexing, slices and multiline text|Unicode, індекси, зрізи та багаторядковий текст
+Форматирование|Formatting|Форматування
+Выражения в строках, точность и системы счисления|String interpolation, precision and number bases|Вирази в рядках, точність і системи числення
+Знакомство|Introductions|Знайомство
+Диалог с программой через input()|Interactive prompts with input()|Діалог із програмою через input()
+Разделить счёт|Split the bill|Поділити рахунок
+Ввод чисел и проверка количества гостей|Enter numbers and validate the guest count|Введення чисел і перевірка кількості гостей
+Функции|Functions|Функції
+Параметры, результат и именованные аргументы|Parameters, return values and named arguments|Параметри, результат та іменовані аргументи
+Перегрузка|Overloading|Перевантаження
+Одна функция для чисел и строк, значения по умолчанию|One function for numbers and strings, default values|Одна функція для чисел і рядків, типові значення
+Рекурсия|Recursion|Рекурсія
+Факториал и явная точка входа main()|Factorial and an explicit main() entry point|Факторіал і явна точка входу main()
+Взаимная рекурсия|Mutual recursion|Взаємна рекурсія
+Проверка чётности двумя функциями|Check parity using two functions|Перевірка парності двома функціями
+Области видимости|Scopes|Області видимості
+Локальные переменные и затенение имён|Local variables and shadowing|Локальні змінні й затінення імен
+Первая программа без main()|Your first program without main()|Перша програма без main()
+Арифметика|Arithmetic|Арифметика
+Типы, переменные и операторы|Types, variables and operators|Типи, змінні й оператори
+Условия и циклы|Conditions and loops|Умови й цикли
+Ветвления, диапазоны и match|Branches, ranges and match|Розгалуження, діапазони й match
+Структуры|Structures|Структури
+Поля, именованные аргументы и копии|Fields, named arguments and copies|Поля, іменовані аргументи та копії
+Методы|Methods|Методи
+Изменение значения через mut func|Update a value with mut func|Зміна значення через mut func
+Векторы|Vectors|Вектори
+Перегрузка оператора сложения|Overload the addition operator|Перевантаження оператора додавання
+Перечисления|Enumerations|Переліки
+Цвета и полный match|Colors and exhaustive matching|Кольори й вичерпний match
+Варианты с данными|Enum payloads|Варіанти з даними
+Фигуры и распаковка полей в case|Shapes and pattern matching in case|Фігури й розпакування полів у case
+Скрыть|Hide|Сховати
+Завершить|Quit|Завершити
+Файл|File|Файл
+Проекты…|Projects…|Проєкти…
+Новый проект…|New Project…|Новий проєкт…
+Новый файл|New File|Новий файл
+Открыть файл…|Open File…|Відкрити файл…
+Открыть папку…|Open Folder…|Відкрити папку…
+Сохранить|Save|Зберегти
+Сохранить как…|Save As…|Зберегти як…
+Закрыть вкладку|Close Tab|Закрити вкладку
+Правка|Edit|Редагування
+Отменить|Undo|Скасувати
+Повторить|Redo|Повторити
+Вырезать|Cut|Вирізати
+Скопировать|Copy|Скопіювати
+Вставить|Paste|Вставити
+Выделить всё|Select All|Виділити все
+Найти|Find|Знайти
+Комментарий|Toggle Comment|Коментар
+Навигация|Navigate|Навігація
+Поиск везде|Search Everywhere|Пошук усюди
+Найти файл…|Find File…|Знайти файл…
+Недавние файлы|Recent Files|Нещодавні файли
+Поиск по проекту|Find in Project|Пошук у проєкті
+Найти и заменить|Find and Replace|Знайти й замінити
+К объявлению|Go to Declaration|До оголошення
+Назад|Back|Назад
+Вперёд|Forward|Уперед
+Быстрое исправление|Quick Fix|Швидке виправлення
+Запуск|Run|Запуск
+Запустить файл|Run File|Запустити файл
+Вид|View|Вигляд
+Разделить редактор|Split Editor|Розділити редактор
+Режим Zen|Zen Mode|Режим Zen
+Проект|Project|Проєкт
+Структура|Structure|Структура
+Увеличить|Zoom In|Збільшити
+Уменьшить|Zoom Out|Зменшити
+Исходный размер|Actual Size|Початковий розмір
+Отмена|Cancel|Скасувати
+Закрыть без сохранения изменений?|Close without saving changes?|Закрити без збереження змін?
+Закрыть|Close|Закрити
+Файл превышает 4 МБ|File exceeds 4 MB|Файл перевищує 4 МБ
+Нужен текст в UTF-8|UTF-8 text required|Потрібен текст у UTF-8
+Файл или папка больше не существует.|The file or folder no longer exists.|Файл або папка більше не існує.
+Файл открыт в другой вкладке|File is open in another tab|Файл відкрито в іншій вкладці
+Файл изменён на диске. Автосохранение пропущено.|File changed on disk. Autosave skipped.|Файл змінено на диску. Автозбереження пропущено.
+Файл изменён на диске. Перезаписать?|File changed on disk. Overwrite it?|Файл змінено на диску. Перезаписати?
+Перезаписать|Overwrite|Перезаписати
+Укажите имя без пути и начальной точки.|Enter a name without a path or leading dot.|Вкажіть назву без шляху й початкової крапки.
+Шаблон пока недоступен|Template unavailable|Шаблон поки недоступний
+Такое имя уже занято. Выберите другое.|This name is taken. Choose another.|Ця назва вже зайнята. Виберіть іншу.
+Папка проекта недоступна.|Project folder unavailable.|Папка проєкту недоступна.
+Пример недоступен|Example unavailable|Приклад недоступний
+Путь вне проекта|Path outside the project|Шлях поза проєктом
+Переместить «%@» в Корзину вместе с содержимым?|Move “%@” and its contents to the Trash?|Перемістити «%@» у Смітник разом із вмістом?
+В Корзину|Move to Trash|У Смітник
+Выполнение остановлено|Execution stopped|Виконання зупинено
+Остановлено. Вывод превысил 2 МБ.|Stopped. Output exceeded 2 MB.|Зупинено. Вивід перевищив 2 МБ.
+Откройте файл .cel|Open a .cel file|Відкрийте файл .cel
+Открыть…|Open…|Відкрити…
+＋ Новый проект|＋ New Project|＋ Новий проєкт
+Список проектов|Projects|Список проєктів
+Запустить активный файл|Run Active File|Запустити активний файл
+Запустить|Run|Запустити
+Открыть файл|Open File|Відкрити файл
+Поиск|Search|Пошук
+Обновить|Refresh|Оновити
+Создать файл|Create File|Створити файл
+Выйти из Zen|Exit Zen|Вийти із Zen
+Консоль|Console|Консоль
+Скрыть консоль|Hide Console|Сховати консоль
+Ввод программы|Program input|Введення програми
+Введите ответ и нажмите Enter|Type a response and press Enter|Введіть відповідь і натисніть Enter
+Отправить ↵|Send ↵|Надіслати ↵
+Найти в файле|Find in file|Знайти у файлі
+Заменить на|Replace with|Замінити на
+Заменить|Replace|Замінити
+Все|All|Усі
+Отступ 4|Indent 4|Відступ 4
+Закрыть файл без сохранения?|Close file without saving?|Закрити файл без збереження?
+Закрыть без сохранения|Close Without Saving|Закрити без збереження
+Найти файл|Find File|Знайти файл
+Панель проекта|Project Panel|Панель проєкту
+История пуста|No history yet|Історія порожня
+Файлы, переменные, команды и текст…|Files, variables, commands and text…|Файли, змінні, команди й текст…
+Введите запрос…|Type a query…|Введіть запит…
+↑ ↓  Выбор      ↵  Открыть      Esc  Закрыть|↑ ↓  Select      ↵  Open      Esc  Close|↑ ↓  Вибір      ↵  Відкрити      Esc  Закрити
+Ничего не найдено|No results|Нічого не знайдено
+Команда|Command|Команда
+Введите текст для поиска|Enter text to search for|Введіть текст для пошуку
+Поиск…|Searching…|Пошук…
+Объявление не найдено|Declaration not found|Оголошення не знайдено
+Показать в Finder|Show in Finder|Показати у Finder
+Новый файл…|New File…|Новий файл…
+Новая папка…|New Folder…|Нова папка…
+Переименовать…|Rename…|Перейменувати…
+В Корзину…|Move to Trash…|У Смітник…
+Сначала сохраните изменения|Save changes first|Спочатку збережіть зміни
+Закрепить / открепить|Pin / Unpin|Закріпити / відкріпити
+значение:|value:|значення:
+ёмкость: int|capacity: int|місткість: int
+ключ:|key:|ключ:
+●  Есть изменения|●  Modified|●  Є зміни
+Сохранено|Saved|Збережено
+Нет объявлений|No declarations|Немає оголошень
+Точка входа:|Entry point:|Точка входу:
+Нет|No matches|Немає
+Ожидается ввод|Waiting for input|Очікування введення
+Выполнение…|Running…|Виконання…
+Остановка…|Stopping…|Зупинка…
+Нет точки входа. Проверьте [build] entry в celer.toml|No entry point. Check [build] entry in celer.toml|Немає точки входу. Перевірте [build] entry у celer.toml
+Остановить|Stop|Зупинити
+· из редактора|· from editor|· з редактора
+Celer 0.0.9.4 · Компиляция…|Celer 0.0.9.4 · Compiling…|Celer 0.0.9.4 · Компіляція…
+Остановлено|Stopped|Зупинено
+Ошибка|Error|Помилка
+· Код|· Exit code|· Код
+Нет ошибок для исправления|No errors to fix|Немає помилок для виправлення
+Объявить var|Declare var|Оголосити var
+Сделать|Make|Зробити
+изменяемой|mutable|змінною
+Присвоить новое значение|Assign a new value|Присвоїти нове значення
+Вывести тип автоматически|Infer type automatically|Визначити тип автоматично
+Добавить )|Insert )|Додати )
+Заменить const на let|Replace const with let|Замінити const на let
+· Нет автоматического исправления|· No quick fix available|· Немає автоматичного виправлення
+·  строка|·  line|·  рядок
+const требует константного выражения|const requires a constant expression|const потребує сталого виразу
+div требует целых чисел|div requires integers|div потребує цілих чисел
+is требует две однотипные ссылочные коллекции|is requires two reference collections of the same type|is потребує двох посилальних колекцій одного типу
+main не должна возвращать значение|main must not return a value|main не повинна повертати значення
+return вне функции|return outside a function|return поза функцією
+%1 не инициализирована|%1 is not initialized|%1 не ініціалізовано
+%1 уже объявлена|%1 is already declared|%1 вже оголошено
+Имя %1 затеняет внешнее объявление|%1 shadows an outer declaration|Ім’я %1 затінює зовнішнє оголошення
+В case требуется константа|case requires a constant|У case потрібна константа
+В массиве ожидается %1 элементов, получено %2|Expected %1 array elements, got %2|Очікується %1 елементів масиву, отримано %2
+В этой версии ожидается func main() без параметров и результата|This version expects func main() without parameters or a return value|У цій версії очікується func main() без параметрів і результату
+Вариант с данными требует отдельный case|A variant with data requires its own case|Варіант із даними потребує окремого case
+Вызов mut func требует изменяемую переменную|Calling mut func requires a mutable variable|Виклик mut func потребує змінної var
+Глобальная переменная ещё не инициализирована|Global variable not initialized yet|Глобальну змінну ще не ініціалізовано
+Деление на ноль|Division by zero|Ділення на нуль
+Для вывода } удвойте скобку|Write }} to print a closing brace|Для виведення } подвойте дужку
+Для диапазона требуется int|A range requires int|Для діапазону потрібен int
+Для диапазона требуется целое число|A range requires an integer|Для діапазону потрібне ціле число
+Для изменения массива требуется var|Use var to modify an array|Для зміни масиву потрібен var
+Для индексации требуется str|Indexing requires str|Для індексації потрібен str
+Для поиска в строке ожидается str или char|String search expects str or char|Для пошуку в рядку очікується str або char
+Для разнородного кортежа нужен постоянный индекс|A heterogeneous tuple requires a constant index|Для різнорідного кортежу потрібен сталий індекс
+Для распаковки нужен кортеж, список или массив подходящей длины|Unpacking requires a tuple, list or array of matching length|Для розпакування потрібен кортеж, список або масив відповідної довжини
+Для цикла нужна коллекция с единым типом элементов|Loop elements must share a type|Елементи колекції для циклу мають бути одного типу
+Для этого типа допустимы == и !=|Only == and != are available for this type|Для цього типу доступні лише == і !=
+Зарезервированное имя|Reserved name|Зарезервоване ім’я
+Зарезервированное имя функции|Reserved function name|Зарезервоване ім’я функції
+Значение return не соответствует результату функции|Return value does not match the function result|Значення return не відповідає результату функції
+Значение поля по умолчанию должно быть константой|The default field value must be constant|Типове значення поля має бути константою
+Индекс должен быть int|Index must be an int|Індекс має бути типу int
+Индекс за пределами строки|String index out of bounds|Індекс за межами рядка
+Индекс кортежа вне границ|Tuple index out of bounds|Індекс за межами кортежу
+Индексированное присваивание недопустимо|Cannot assign by index|Присвоєння за індексом неприпустиме
+Ключ должен иметь скалярный тип|Keys must be scalar|Ключ повинен мати скалярний тип
+Коллекция не инициализирована|Collection not initialized|Колекцію не ініціалізовано
+Комментарий не закрыт|Unclosed comment|Коментар не закрито
+Лишний отступ|Unexpected indentation|Зайвий відступ
+Лишняя граница среза|Too many slice bounds|Зайва межа зрізу
+Метод mut требует var|A mut method requires var|Метод mut потребує var
+Метод не возвращает значение|Method does not return a value|Метод не повертає значення
+Не все пути функции возвращают значение|Not all code paths return a value|Не всі шляхи виконання повертають значення
+Неверные аргументы функции %1|Invalid arguments to %1|Неправильні аргументи функції %1
+Неверный отступ в объявлении типа|Invalid indentation in type declaration|Неправильний відступ в оголошенні типу
+Неверный тип аргумента %1|Invalid argument type for %1|Неправильний тип аргументу %1
+Недопустимая степень|Invalid exponent|Неприпустимий показник степеня
+Недопустимая ёмкость списка|Invalid list capacity|Неприпустима місткість списку
+Недопустимое или повторное имя типа|Invalid or duplicate type name|Неприпустиме або повторне ім’я типу
+Недопустимое или повторное поле|Invalid or duplicate field|Неприпустиме або повторне поле
+Недопустимое имя в case|Invalid name in case|Неприпустиме ім’я в case
+Недопустимое имя при распаковке|Invalid name in unpacking|Неприпустиме ім’я під час розпакування
+Недопустимый вызов функции|Invalid function call|Неприпустимий виклик функції
+Недопустимый или повторный вариант enum|Invalid or duplicate enum variant|Неприпустимий або повторний варіант enum
+Недопустимый или повторный параметр|Invalid or duplicate parameter|Неприпустимий або повторний параметр
+Недостижимый case|Unreachable case|Недосяжний case
+Неизвестная escape-последовательность|Unknown escape sequence|Невідома escape-послідовність
+Неизвестная коллекция|Unknown collection|Невідома колекція
+Неизвестная операция|Unknown operation|Невідома операція
+Неизвестная сигнатура|Unknown signature|Невідома сигнатура
+Неизвестная функция %1|Unknown function %1|Невідома функція %1
+Неизвестное имя %1|Unknown name %1|Невідоме ім’я %1
+Неизвестный вариант enum|Unknown enum variant|Невідомий варіант enum
+Неизвестный тип|Unknown type|Невідомий тип
+Неизвестный тип %1|Unknown type %1|Невідомий тип %1
+Неизвестный формат|Unknown format|Невідомий формат
+Неизвестный числовой суффикс|Unknown numeric suffix|Невідомий числовий суфікс
+Некорректное число или выход за диапазон|Invalid number or out of range|Неправильне число або вихід за межі діапазону
+Некорректный ввод UTF-8|Invalid UTF-8 input|Некоректне введення UTF-8
+Некорректный символ|Invalid character|Некоректний символ
+Некорректный числовой литерал|Invalid numeric literal|Некоректний числовий літерал
+Нельзя изменить %1|Cannot modify %1|Не можна змінити %1
+Нельзя преобразовать %1 в %2 без потери точности|Cannot convert %1 to %2 without losing precision|Не можна перетворити %1 на %2 без втрати точності
+Нельзя совмещать main с исполняемым кодом верхнего уровня|Cannot combine main with top-level statements|Не можна поєднувати main з інструкціями верхнього рівня
+Неоднозначный вызов|Ambiguous call|Неоднозначний виклик
+Неполный match. Добавьте case _|Incomplete match. Add case _|Неповний match. Додайте case _
+Неполный match. Пропущены %1|Incomplete match. Missing %1|Неповний match. Пропущено %1
+Несовместимые типы операндов|Incompatible operand types|Несумісні типи операндів
+Нет соответствующего if|No matching if|Немає відповідного if
+Нулевой байт в строке|Null byte in string|Нульовий байт у рядку
+Обязательный параметр после необязательного|Required parameter after an optional one|Обов’язковий параметр після необов’язкового
+Ожидается case с отступом|Expected an indented case|Очікується case з відступом
+Ожидается for имя in диапазон|Expected for name in range|Очікується for ім’я in діапазон
+Ожидается for имя in коллекция|Expected for name in collection|Очікується for ім’я in колекція
+Ожидается var, let, func или mut func|Expected var, let, func or mut func|Очікується var, let, func або mut func
+Ожидается арифметический оператор|Expected an arithmetic operator|Очікується арифметичний оператор
+Ожидается блок с отступом|Expected an indented block|Очікується блок із відступом
+Ожидается вариант соответствующего enum|Expected a variant of the matched enum|Очікується варіант відповідного enum
+Ожидается имя|Expected a name|Очікується ім’я
+Ожидается индекс|Expected an index|Очікується індекс
+Ожидается коллекция|Expected a collection|Очікується колекція
+Ожидается коллекция, range или диапазон ..|Expected a collection, range or .. interval|Очікується колекція, range або діапазон ..
+Ожидается константная граница|Expected a constant bound|Очікується стала межа
+Ожидается константное значение по умолчанию|Expected a constant default value|Очікується стале типове значення
+Ожидается один символ|Expected one character|Очікується один символ
+Ожидается один символ в одинарных кавычках|Expected one character in single quotes|Очікується один символ в одинарних лапках
+Ожидается пара ключ: значение|Expected a key: value pair|Очікується пара ключ: значення
+Ожидается перевод строки|Expected a newline|Очікується новий рядок
+Ожидается присваивание|Expected an assignment|Очікується присвоєння
+Ожидается тело типа|Expected a type body|Очікується тіло типу
+Ожидается файл .cel|Expected a .cel file|Очікується файл .cel
+Ожидается целое число|Expected an integer|Очікується ціле число
+Ожидается целое число для формата|Format requires an integer|Для формату потрібне ціле число
+Ожидается число|Expected a number|Очікується число
+Ожидается число от 0 до 1000|Expected a number from 0 to 1000|Очікується число від 0 до 1000
+Ожидается число подходящего знака|Expected a number with a compatible sign|Очікується число відповідного знака
+Ожидается элемент множества|Expected a set element|Очікується елемент множини
+Ожидается %1|Expected %1|Очікується %1
+Ожидаются числа|Expected numbers|Очікуються числа
+Оператор %1 недоступен для %2|Operator %1 is unavailable for %2|Оператор %1 недоступний для %2
+Оператор допустим только в цикле|Statement only valid in a loop|Інструкція доступна лише в циклі
+Оператор требует один параметр|Operator requires one parameter|Оператор потребує одного параметра
+Переменная не инициализирована|Variable not initialized|Змінну не ініціалізовано
+Переполнение целого числа|Integer overflow|Переповнення цілого числа
+Повтор варианта case|Duplicate case variant|Повторний варіант case
+Повтор значения case|Duplicate case value|Повторне значення case
+Повторная сигнатура функции|Duplicate function signature|Повторна сигнатура функції
+Поле доступно только для чтения|Field is read-only|Поле доступне лише для читання
+После do ожидается while|Expected while after do|Після do очікується while
+После именованного аргумента укажите имя|Expected a named argument|Після іменованого аргументу вкажіть ім’я
+После сигнатуры требуется : или =|Expected : or = after signature|Після сигнатури потрібен : або =
+Размер массива должен быть неотрицательным целым|Array size must be a nonnegative integer|Розмір масиву має бути невід’ємним цілим числом
+Слишком глубокая вложенность|Nesting too deep|Надмірна вкладеність
+Слишком глубокая вложенность блоков|Block nesting too deep|Надмірна вкладеність блоків
+Слишком глубокая вложенность вызовов|Call nesting too deep|Надмірна вкладеність викликів
+Слишком глубокий тип|Type nesting too deep|Надмірна вкладеність типу
+Слишком длинная строка|String too long|Рядок задовгий
+Слишком сложный тип коллекции|Collection type too complex|Надто складний тип колекції
+Срез требует список или массив|Slicing requires a list or array|Для зрізу потрібен список або масив
+Степень должна быть неотрицательной и помещаться в u32|Exponent must be nonnegative and fit in u32|Показник степеня має бути невід’ємним і вміщатися в u32
+Строка не закрыта|Unclosed string|Рядок не закрито
+Тип объявляется на уровне модуля|Declare types at module scope|Оголошуйте типи на рівні модуля
+Тип отсутствует в кортеже|Type missing from tuple|Тип відсутній у кортежі
+Требуется начальное значение|Initial value required|Потрібне початкове значення
+У %1 нет метода %2|%1 has no method %2|%1 не має методу %2
+У %1 нет поля %2|%1 has no field %2|%1 не має поля %2
+У множества нет индексов|Sets do not support indexing|Множини не підтримують індексацію
+Укажите тип или начальное значение|Specify a type or an initial value|Укажіть тип або початкове значення
+Укажите тип пустой коллекции|Specify the type of the empty collection|Укажіть тип порожньої колекції
+Укажите тип результата %1 через ->|Specify the return type of %1 using ->|Укажіть тип результату %1 через ->
+Условие должно иметь тип bool|Condition must be bool|Умова має мати тип bool
+Формат .Nf требует число|Format .Nf requires a number|Формат .Nf потребує числа
+Функции объявляются на уровне модуля|Declare functions at module scope|Оголошуйте функції на рівні модуля
+Функция void не возвращает значение|A void function does not return a value|Функція void не повертає значення
+Шаг range не может быть нулевым|Range step cannot be zero|Крок range не може бути нульовим
+Модули и импорты · 0.0.8|Modules and imports · 0.0.8|Модулі та імпорт · 0.0.8
+Математика|Math|Математика
+Псевдонимы для std.math и sqrt|Aliases for std.math and sqrt|Псевдоніми для std.math і sqrt
+Импорт пакета|Package import|Імпорт пакета
+Доступ к типам и функциям через имя модуля|Access types and functions by module name|Доступ до типів і функцій за назвою модуля
+Публичные имена|Public names|Публічні імена
+Импорт через звёздочку|Wildcard import|Імпорт через зірочку
+Маршрут|Route|Маршрут
+Относительный импорт из geometry.cel|Relative import from geometry.cel|Відносний імпорт з geometry.cel
+Геометрия|Geometry|Геометрія
+Закрытая функция и отдельная точка входа|Private function and a separate entry point|Приватна функція й окрема точка входу
+Модуль не найден: %1|Module not found: %1|Модуль не знайдено: %1
+Модуль %1 не экспортирует %2|Module %1 does not export %2|Модуль %1 не експортує %2
+Циклический импорт: %1|Circular import: %1|Циклічний імпорт: %1
+Ожидается import|Expected import|Очікується import
+Импорт допустим только на уровне модуля|Imports must be at module level|Імпорт дозволено лише на рівні модуля
+Недопустимый импорт: %1|Invalid import: %1|Недопустимий імпорт: %1
+Вставить символ|Insert|Вставити символ
+Возможно, вы имели в виду %1?|Did you mean %1?|Можливо, ви мали на увазі %1?
+Получено (%1). Ожидается %2|Received (%1). Expected %2|Отримано (%1). Очікується %2
+Присвойте значение на всех путях до чтения.|Assign a value on every path before reading it.|Присвойте значення на всіх шляхах до читання.
+Для изменяемого значения используйте var.|Use var for a mutable value.|Для змінного значення використайте var.
+Используйте явное сравнение, например x != 0.|Use an explicit comparison such as x != 0.|Використайте явне порівняння, наприклад x != 0.
+Проверьте отступы блока и двоеточие в заголовке.|Check the block indentation and the colon after the header.|Перевірте відступи блоку й двокрапку після заголовка.
+Добавьте недостающие ветки или case _.|Add the missing branches or case _.|Додайте відсутні гілки або case _.
+Проверьте путь к файлу .cel и имя модуля.|Check the .cel file path and the module name.|Перевірте шлях до файлу .cel і назву модуля.
+Оптимизация и диагностика · 0.0.9|Optimization and diagnostics · 0.0.9|Оптимізація та діагностика · 0.0.9
+Как проверить подсказки через ⌥Enter|Try a suggested fix with ⌥Enter|Як перевірити підказки через ⌥Enter
+Числовые ключи|Numeric keys|Числові ключі
+Обновление и удаление элементов словаря|Update and remove dictionary entries|Оновлення та видалення елементів словника
+Символы Unicode|Unicode characters|Символи Unicode
+Индексы от начала и конца строки|Index from either end of a string|Індекси з початку та кінця рядка
+Приложение Canvas|Canvas application|Застосунок Canvas
+3D-сцена Canvas|Canvas 3D scene|3D-сцена Canvas
+Окно и интерактивные кнопки на Metal|Window and interactive buttons with Metal|Вікно та інтерактивні кнопки на Metal
+Вращающиеся кубы и камера на Metal|Spinning cubes and camera with Metal|Куби, що обертаються, і камера на Metal
+Рассвет|Daybreak|Світанок
+Простой рисунок из фигур и текста|Draw with shapes and text|Простий малюнок із фігур і тексту
+Счётчик|Counter|Лічильник
+Окно, кнопки и состояние приложения|Window, buttons and app state|Вікно, кнопки та стан застосунку
+Орбита|Orbit|Орбіта
+Анимация частиц и управление мышью|Particle animation and mouse input|Анімація частинок і керування мишею
+Кинетика|Kinetic|Кінетика
+Камера, кубы и управление с клавиатуры|Camera, cubes and keyboard input|Камера, куби й керування з клавіатури
+
+Движение|Motion|Рух
+Изменение текста, объекты и плавные переходы|Editable text, objects and transitions|Редагування тексту, об’єкти й плавні переходи
+Призма|Prism|Призма
+Текстуры, OBJ, MTL и прокрутка|Textures, OBJ, MTL and scrolling|Текстури, OBJ, MTL і прокручування
+Звуковая панель|Soundboard|Звукова панель
+Звуки, повтор и обработчики кнопок|Sound, looping and button callbacks|Звуки, повтор і обробники кнопок
+Файлы и данные|Files and data|Файли й дані
+Файлы и пути|Files and paths|Файли та шляхи
+Текст, копирование и переименование|Text, copying and renaming|Текст, копіювання та перейменування
+Файловые потоки|File streams|Файлові потоки
+Построчное чтение и запись|Read and write line by line|Читання та запис по рядках
+Бинарные данные|Binary data|Бінарні дані
+Байты и чтение блоками|Bytes and chunked reads|Байти й читання блоками
+Сохранения в JSON|JSON saves|Збереження в JSON
+Вложенные массивы и объекты|Nested arrays and objects|Вкладені масиви й об’єкти
+Таблицы CSV|CSV tables|Таблиці CSV
+Ячейки и разделители|Cells and delimiters|Комірки та роздільники
+Настройки TOML|TOML settings|Налаштування TOML
+Чтение и изменение секций|Read and edit sections|Читання та зміна секцій
+
+Экспорт проекта…|Export Project…|Експорт проєкту…
+Экспорт проекта|Export Project|Експорт проєкту
+Экспортировать|Export|Експортувати
+Выберите папку для сборки проекта|Choose a destination for the exported project|Виберіть папку для експорту проєкту
+Выбрать папку…|Choose Folder…|Вибрати папку…
+Консольные программы доступны на всех платформах. Для Canvas выберите macOS.|Console apps support all three platforms. Choose macOS for Canvas.|Консольні програми доступні на всіх платформах. Для Canvas виберіть macOS.
+В сборку войдут открытые правки .cel и ресурсы из папок assets.|Includes unsaved .cel edits and resources from assets folders.|Збірка включатиме незбережені зміни .cel і ресурси з папок assets.
+Проверьте точку входа проекта.|Check the project entry point.|Перевірте точку входу проєкту.
+Переименуйте папку проекта перед экспортом.|Rename the project folder before exporting.|Перейменуйте папку проєкту перед експортом.
+Сборка уже существует. Выберите другую папку.|This build already exists. Choose a different folder.|Збірка вже існує. Виберіть іншу папку.
+Выберите папку вне assets.|Choose a folder outside assets.|Виберіть папку поза assets.
+Не удалось подписать приложение.|Could not sign the app.|Не вдалося підписати програму.
+Ссылки внутри assets не поддерживаются.|Symbolic links in assets are not supported.|Символічні посилання в assets не підтримуються.
+Для экспорта Canvas выберите macOS.|Choose macOS to export a Canvas project.|Для експорту Canvas виберіть macOS.
+Модуль экспорта не установлен.|Export SDK is missing.|Модуль експорту не встановлено.
+Сохраните celer.toml перед экспортом.|Save celer.toml before exporting.|Збережіть celer.toml перед експортом.
+Первая сборка для новой платформы может занять несколько минут.|The first build for a new platform can take several minutes.|Перша збірка для нової платформи може тривати кілька хвилин.
+Справка|Help|Довідка
+Документация|Documentation|Документація
+Контекстная справка|Context Help|Контекстна довідка

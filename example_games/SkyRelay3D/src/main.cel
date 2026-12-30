@@ -1,0 +1,32 @@
+// Sky Relay | Hop between floating islands and reach the signal gate.
+import canvas as c
+import game
+from scene import render
+from hud import overlay
+
+// Zero removes the frame cap. Physics uses elapsed seconds.
+while c.frame(0):
+    if c.pressed("escape"):
+        break
+    if c.pressed("r") or (game.won and c.pressed("enter")):
+        game.restart()
+    if c.pressed("p"):
+        game.pause()
+    var dx = 0.0
+    if c.key("a") or c.key("left"):
+        dx -= 1.0
+    if c.key("d") or c.key("right"):
+        dx += 1.0
+    var dz = 0.0
+    if c.key("up") or c.key("w"):
+        dz -= 1.0
+    if c.key("down") or c.key("s"):
+        dz += 1.0
+    // Keep diagonal speed equal to cardinal speed.
+    if dx != 0 and dz != 0:
+        dx *= 0.70710678
+        dz *= 0.70710678
+    game.update(c.delta(), dx, dz, c.pressed("space"))
+    render()
+    overlay()
+c.close()

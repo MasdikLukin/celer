@@ -1,0 +1,25 @@
+// Read one line at a time, including blank lines.
+import std.fs as fs
+import std.path as path
+
+let folder = fs.temp_dir()
+let log = path.join(folder, "events.log")
+let output = fs.open(log, "w")
+for i in range(10000):
+    output.write_line("Event {i}")
+output.close()
+
+let reader = fs.open(log)
+var count = 0
+while reader.has_next():
+    let line = reader.read_line()
+    if count < 3:
+        print(line)
+    count++
+reader.seek(0)
+print("First line:", reader.read_line())
+reader.close()
+print("Total:", count)
+
+fs.remove(log)
+fs.rmdir(folder)

@@ -1,0 +1,7 @@
+// Access a module through a short name.
+import std.math as m
+from std.math import sqrt as root
+
+let radius = root(25.0)
+let area = m.PI * radius * radius
+print("Area: {area:.2f}")

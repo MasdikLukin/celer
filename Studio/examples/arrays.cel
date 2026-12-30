@@ -1,0 +1,7 @@
+// The number of elements is known at compile time.
+var rgb: array[int, 3] = [32, 128, 255]
+rgb[0] = 64
+
+print("RGB", rgb)
+print("Последние два канала", rgb[1:])
+print("Каналов", len(rgb))

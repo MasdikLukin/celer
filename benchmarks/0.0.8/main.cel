@@ -1,0 +1,5 @@
+from step import step
+var x = 17
+for i in range(50000000):
+    x = step(x, i)
+print(x)

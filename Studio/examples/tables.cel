@@ -1,0 +1,15 @@
+// CSV handles commas, quotes and line breaks inside a cell.
+import std.csv as csv
+import std.fs as fs
+import std.path as path
+
+let folder = fs.temp_dir()
+let file = path.join(folder, "scores.csv")
+let rows = [["Player", "Score"], ["Lee, Alex", "90"], ["Mira", "120"]]
+csv.write(file, rows)
+let scores = csv.read(file)
+for row in scores:
+    print(row[0], row[1])
+print(csv.stringify(scores, delimiter=";"))
+fs.remove(file)
+fs.rmdir(folder)

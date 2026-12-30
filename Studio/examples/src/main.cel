@@ -1,0 +1,13 @@
+// Import a type and a function from a sibling file.
+from .geometry import Point, distance
+
+func describe(name: str, start: Point, end: Point):
+    let length = distance(start, end)
+    print("{name} • {length:.2f} km")
+
+func main():
+    let origin = Point(0, 0)
+    let stops = [Point(3, 4), Point(8, 6), Point(12, 9)]
+    for index in range(len(stops)):
+        describe("Точка {index + 1}", origin, stops[index])
+    print("Маршрут готов!")

@@ -1,0 +1,9 @@
+// Each distinct value is stored only once.
+var guests = {"Анна", "Олег", "Анна"}
+guests.add("Мира")
+guests.remove("Олег")
+
+print("Гостей: {len(guests)}")
+for name in guests:
+    print("Привет, {name}!")
+print("Олег в списке?", "Олег" in guests)

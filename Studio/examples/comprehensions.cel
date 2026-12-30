@@ -1,0 +1,13 @@
+// A comprehension builds the list immediately. Add if to filter the values.
+let squares = [i ** 2 for i in range(10)]
+let even = [n for n in squares if n % 2 == 0]
+print("Квадраты: {squares}")
+print("Чётные: {even}")
+
+// A slice creates a new list. Assignment keeps a reference to the original.
+var copy = even[:]
+var alias = even
+alias.append(100)
+print("Копия: {copy}")
+print("Оригинал: {even}")
+print("Один список?", alias is even)

@@ -1,0 +1,16 @@
+// Public declarations are available to other modules.
+from std.math import sqrt
+
+struct Point:
+    var x: float
+    var y: float
+
+private func square(x: float) -> float = x * x
+
+func distance(a: Point, b: Point) -> float:
+    return sqrt(square(a.x - b.x) + square(a.y - b.y))
+
+// This demo runs only when geometry.cel is the entry file.
+func main():
+    let length = distance(Point(1, 2), Point(4, 6))
+    print("Distance: {length:.2f} km")

@@ -1,0 +1,1 @@
+func step(x: int, i: int) -> int = (x * 31 + i) % 1000000007

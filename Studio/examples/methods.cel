@@ -1,0 +1,13 @@
+// Only mut methods can change the fields of self.
+struct Counter:
+    var value: int = 0
+
+    mut func increment():
+        self.value++
+
+    func doubled() -> int = self.value * 2
+
+var counter = Counter()
+for i in range(5):
+    counter.increment()
+print(counter.value, counter.doubled())

@@ -1,0 +1,9 @@
+[package]
+name = "EmberTrail2D"
+version = "0.1.0"
+celer = "0.0.9.3"
+edition = "1"
+
+[build]
+entry = "src/main.cel"
+target = "native"

@@ -1,0 +1,24 @@
+// Ember Trail | A lantern runner in the evening woods.
+import canvas as c
+import game
+from scene import render
+from hud import overlay
+
+// Zero removes the frame cap. Physics uses elapsed seconds.
+while c.frame(0):
+    if c.pressed("escape"):
+        break
+    if c.pressed("r") or (game.won and c.pressed("enter")):
+        game.restart()
+    if c.pressed("p"):
+        game.pause()
+    var dx = 0.0
+    if c.key("a") or c.key("left"):
+        dx -= 1.0
+    if c.key("d") or c.key("right"):
+        dx += 1.0
+    let jump = c.pressed("space") or c.pressed("up") or c.pressed("w")
+    game.update(c.delta(), dx, jump)
+    render()
+    overlay()
+c.close()

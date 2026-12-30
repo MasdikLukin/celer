@@ -1,0 +1,10 @@
+var count = 0
+for n in 2..=1000000:
+    var d = 2
+    while d * d <= n:
+        if n % d == 0:
+            break
+        d++
+    if d * d > n:
+        count++
+print(count)

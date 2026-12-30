@@ -1,0 +1,12 @@
+// Every traffic light color has a matching branch.
+enum Color:
+    Red
+    Amber
+    Green
+
+for color in [Color.Red, Color.Amber, Color.Green]:
+    let action = match color:
+        case Color.Red => "Stop"
+        case Color.Amber => "Wait"
+        case Color.Green => "Go"
+    print("{color} → {action}")

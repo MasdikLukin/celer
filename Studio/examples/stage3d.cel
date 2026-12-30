@@ -1,0 +1,32 @@
+// A perspective camera and a depth buffer are built in.
+// Press Space to pause. Use the arrow keys to turn the camera.
+import canvas as c
+from std.math import sin, cos
+
+c.window("Canvas   /   Kinetic", 840, 560)
+var angle = 0.4
+var phase = 0.0
+var paused = false
+while c.frame():
+    if c.pressed("space"):
+        paused = not paused
+    if c.key("left"):
+        angle -= c.delta() * 1.8
+    if c.key("right"):
+        angle += c.delta() * 1.8
+    if not paused:
+        phase += c.delta()
+
+    c.clear(0x101222)
+    c.camera(7.0 * sin(angle), 3.6, 7.0 * cos(angle))
+    c.box(0, -1.55, 0, 5, 0.25, 5, 0x3C4063)
+    c.cube(0, 0.35 + 0.2 * sin(phase), 0, 1.8, 0xA779FF, rx=0.5, ry=phase)
+    for i in range(8):
+        let t = float(i) * 0.785398 + phase
+        c.cube(2.0 * cos(t), -0.85, 2.0 * sin(t), 0.35, 0x70E7D5, ry=t)
+
+    c.text("KINETIC", 28, 23, 22)
+    c.text("←  →   Camera       Space   Pause", 28, c.height() - 46, 15, 0xBABFE4)
+    if c.button("Reset", c.width() - 126, 20, 100, 36, 0x404465):
+        phase = 0.0
+        angle = 0.4

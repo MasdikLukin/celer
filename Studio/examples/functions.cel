@@ -1,0 +1,13 @@
+// Celer 0.0.4 · Functions
+// The compiler infers the return type of square from its expression.
+func square(x: int) = x * x
+
+func distance2(x: int, y: int) -> int:
+    return square(x) + square(y)
+
+// A function that returns no value has type void.
+func showPoint(x: int, y: int = 0):
+    print("Квадрат расстояния:", distance2(x, y))
+
+showPoint(6)
+showPoint(y=4, x=3)

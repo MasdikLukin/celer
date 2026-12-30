@@ -1,0 +1,17 @@
+// Celer 0.0.4 · Scopes
+// Each call has its own local variable named total.
+func subtotal(limit: int) -> int:
+    var total = 0
+    for i in 1..=limit:
+        let price = i * 10
+        total += price
+    // The variables price and i are only visible inside the loop.
+    return total
+
+let result = subtotal(3)
+if result > 0:
+    // Inside the block, result temporarily shadows the outer binding.
+    // Warning W0001 is expected here.
+    let result = subtotal(2)
+    print("Внутри блока:", result)
+print("Снаружи:", result)

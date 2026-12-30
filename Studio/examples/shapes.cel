@@ -1,0 +1,18 @@
+// Each variant carries only the fields it needs.
+enum Shape:
+    Circle(radius: float)
+    Rectangle(width: float, height: float)
+    Point
+
+func area(shape: Shape) -> float:
+    match shape:
+        case Shape.Circle(r):
+            return 3.14159265 * r * r
+        case Shape.Rectangle(w, h):
+            return w * h
+        case Shape.Point:
+            return 0.0
+
+let shapes = [Shape.Circle(2), Shape.Rectangle(3, 4), Shape.Point]
+for shape in shapes:
+    print("{shape} → {area(shape):.2f}")

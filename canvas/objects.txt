@@ -1,0 +1,14 @@
+Window
+Text x y text:str size color:int visible:bool opacity
+Button x y text:str width height color:int visible:bool opacity
+Circle x y radius color:int visible:bool opacity
+Rect x y width height radius color:int visible:bool opacity
+Square x y size radius color:int visible:bool opacity
+Line x y x2 y2 thickness color:int visible:bool opacity
+Cube x y z size rx ry rz color:int visible:bool opacity
+Texture width height
+Mesh
+Sprite x y width height angle visible:bool opacity
+Model x y z scale rx ry rz visible:bool opacity
+Sound
+Music

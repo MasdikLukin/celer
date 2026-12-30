@@ -1,0 +1,70 @@
+oldgpu
+Apple M2 2000 circles median 0.509 ms p95 0.878 ms
+Apple M2 100 cubes median 0.413 ms p95 0.577 ms
+Apple M2 2000 retained circles median 0.472 ms p95 0.591 ms
+Apple M2 100 textured models median 0.430 ms p95 0.650 ms
+Apple M2 1000 same meshes median 1.230 ms p95 1.656 ms
+Apple M2 1000 outside median 0.989 ms p95 1.081 ms
+newgpu
+Apple M2 2000 circles median 0.518 ms p95 0.795 ms
+Apple M2 100 cubes median 0.397 ms p95 0.575 ms
+Apple M2 2000 retained circles median 0.521 ms p95 0.943 ms
+Apple M2 100 textured models median 0.441 ms p95 0.880 ms
+Apple M2 1000 same meshes median 0.902 ms p95 1.217 ms
+Apple M2 1000 outside median 0.311 ms p95 0.364 ms
+newgpu
+Apple M2 2000 circles median 0.537 ms p95 0.860 ms
+Apple M2 100 cubes median 0.423 ms p95 0.562 ms
+Apple M2 2000 retained circles median 0.435 ms p95 0.513 ms
+Apple M2 100 textured models median 0.317 ms p95 0.352 ms
+Apple M2 1000 same meshes median 0.473 ms p95 0.552 ms
+Apple M2 1000 outside median 0.263 ms p95 0.288 ms
+oldgpu
+Apple M2 2000 circles median 0.404 ms p95 0.555 ms
+Apple M2 100 cubes median 0.337 ms p95 0.385 ms
+Apple M2 2000 retained circles median 0.401 ms p95 0.469 ms
+Apple M2 100 textured models median 0.331 ms p95 0.360 ms
+Apple M2 1000 same meshes median 0.642 ms p95 0.722 ms
+Apple M2 1000 outside median 0.507 ms p95 0.555 ms
+oldgpu
+Apple M2 2000 circles median 0.487 ms p95 0.739 ms
+Apple M2 100 cubes median 0.402 ms p95 0.486 ms
+Apple M2 2000 retained circles median 0.414 ms p95 0.502 ms
+Apple M2 100 textured models median 0.322 ms p95 0.366 ms
+Apple M2 1000 same meshes median 0.634 ms p95 0.752 ms
+Apple M2 1000 outside median 0.535 ms p95 0.618 ms
+newgpu
+Apple M2 2000 circles median 0.399 ms p95 0.569 ms
+Apple M2 100 cubes median 0.306 ms p95 0.343 ms
+Apple M2 2000 retained circles median 0.384 ms p95 0.424 ms
+Apple M2 100 textured models median 0.313 ms p95 0.358 ms
+Apple M2 1000 same meshes median 0.491 ms p95 0.707 ms
+Apple M2 1000 outside median 0.265 ms p95 0.352 ms
+newgpu
+Apple M2 2000 circles median 0.510 ms p95 0.824 ms
+Apple M2 100 cubes median 0.419 ms p95 0.605 ms
+Apple M2 2000 retained circles median 0.472 ms p95 0.593 ms
+Apple M2 100 textured models median 0.316 ms p95 0.365 ms
+Apple M2 1000 same meshes median 0.470 ms p95 0.543 ms
+Apple M2 1000 outside median 0.264 ms p95 0.322 ms
+oldgpu
+Apple M2 2000 circles median 0.521 ms p95 0.777 ms
+Apple M2 100 cubes median 0.417 ms p95 0.622 ms
+Apple M2 2000 retained circles median 0.477 ms p95 0.641 ms
+Apple M2 100 textured models median 0.327 ms p95 0.420 ms
+Apple M2 1000 same meshes median 0.634 ms p95 0.765 ms
+Apple M2 1000 outside median 0.538 ms p95 0.679 ms
+oldgpu
+Apple M2 2000 circles median 0.421 ms p95 0.632 ms
+Apple M2 100 cubes median 0.385 ms p95 0.504 ms
+Apple M2 2000 retained circles median 0.530 ms p95 0.731 ms
+Apple M2 100 textured models median 0.359 ms p95 0.426 ms
+Apple M2 1000 same meshes median 0.620 ms p95 0.779 ms
+Apple M2 1000 outside median 0.538 ms p95 0.641 ms
+newgpu
+Apple M2 2000 circles median 0.495 ms p95 0.888 ms
+Apple M2 100 cubes median 0.410 ms p95 0.476 ms
+Apple M2 2000 retained circles median 0.458 ms p95 0.538 ms
+Apple M2 100 textured models median 0.308 ms p95 0.385 ms
+Apple M2 1000 same meshes median 0.460 ms p95 0.567 ms
+Apple M2 1000 outside median 0.238 ms p95 0.268 ms

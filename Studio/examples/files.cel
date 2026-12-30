@@ -1,0 +1,20 @@
+// Work in a fresh directory so repeated runs never overwrite your notes.
+import std.fs as fs
+import std.path as path
+
+let folder = fs.temp_dir()
+let note = path.join(folder, "notes.txt")
+let backup = path.join(folder, "backup.txt")
+let saved = path.join(folder, "saved.txt")
+
+fs.write(note, "Hello, Celer!")
+fs.append(note, "\nSecond line")
+print(fs.read(note))
+fs.copy(note, backup)
+fs.rename(backup, saved)
+print("Files:", fs.list_dir(folder))
+print(path.name(saved), fs.size(saved), "bytes")
+
+fs.remove(saved)
+fs.remove(note)
+fs.rmdir(folder)

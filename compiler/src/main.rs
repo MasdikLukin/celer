@@ -1,0 +1,368 @@
+mod diagnostics;
+mod export;
+use export::Target;
+mod parser;
+mod value;
+use std::{
+    env,
+    fmt::Write,
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, ExitCode},
+};
+// Cargo encodes a fourth release component as build metadata.
+fn version() -> String {
+    env!("CARGO_PKG_VERSION").replace('+', ".")
+}
+
+// Always encode source bytes as LLVM hex escapes, including quotes and NUL.
+fn llvm(body: &[parser::Print]) -> String {
+    let mut ir = String::new();
+    ir.push_str(
+        "declare i32 @printf(ptr, ...)\n@fmt = private constant [4 x i8] c\"%s\\0A\\00\"\n",
+    );
+    let mut main = String::from("define i32 @main() {\n");
+    for (i, parser::Print(s)) in body.iter().enumerate() {
+        write!(ir, "@s{i} = private constant [{} x i8] c\"", s.len() + 1).unwrap();
+        for b in s.bytes() {
+            write!(ir, "\\{b:02X}").unwrap()
+        }
+        ir.push_str("\\00\"\n");
+        writeln!(main, "  call i32 (ptr, ...) @printf(ptr @fmt, ptr @s{i})").unwrap();
+    }
+    ir + &main + "  ret i32 0\n}\n"
+}
+struct Temp(PathBuf);
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+fn temp(parent: &Path) -> Result<Temp, String> {
+    use std::os::unix::fs::DirBuilderExt;
+    let t = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = parent.join(format!(".celer-{}-{t}", std::process::id()));
+    fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&dir)
+        .map_err(|e| e.to_string())?;
+    Ok(Temp(dir))
+}
+fn run() -> Result<(), String> {
+    let mut args: Vec<_> = env::args().skip(1).collect();
+    let usage = "celer run|build|check|analyze <файл.cel>   ·   celer export <file.cel> macos|windows|linux   ·   celer version";
+    let export = if args.first().is_some_and(|a| a == "export") && matches!(args.len(), 3 | 6) {
+        let target = Target::parse(&args.remove(2))?;
+        args[0] = "build".into();
+        Some(target)
+    } else {
+        None
+    };
+    match args.first().map(String::as_str) {
+        Some("version" | "--version" | "-V") => {
+            println!("Celer {}", version());
+            return Ok(());
+        }
+        Some("run" | "build" | "check" | "analyze")
+            if args.len() == 2 || (args.len() == 5 && args[2] == "--snapshot") => {}
+        None | Some("--help" | "-h") => {
+            println!("{usage}");
+            return Ok(());
+        }
+        _ => return Err(usage.into()),
+    }
+    let src = Path::new(&args[1]);
+    if src.extension().and_then(|s| s.to_str()) != Some("cel") {
+        return Err("Ожидается файл .cel".into());
+    }
+    let text = fs::read_to_string(src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let analyze = args[0] == "analyze";
+    let origin = args.get(3).map(Path::new).unwrap_or(src);
+    let project = parser::modules::Modules::load(origin, text, args.get(4).map(PathBuf::from))
+        .map_err(|e| {
+            let file = origin.file_name().unwrap_or_default().to_string_lossy();
+            let local = e.strip_prefix(&format!("{file}:"));
+            let text = if local.is_some() {
+                fs::read_to_string(src).unwrap_or_default()
+            } else {
+                String::new()
+            };
+            let line = local
+                .and_then(|m| m.split(':').next()?.parse::<usize>().ok())
+                .unwrap_or(1);
+            let row = text.lines().nth(line.saturating_sub(1)).unwrap_or_default();
+            if analyze && local.is_none() {
+                format!("1:1: E0401 · {e}")
+            } else {
+                diagnostics::render(&e, row, analyze)
+            }
+        })?;
+    let offset = project.offset();
+    if analyze {
+        project.hints()
+    }
+    let body = parser::analyze(&project.source, Some(&project), &|line, name, ty| {
+        if analyze && line > offset {
+            println!(
+                "{}\t{name}\t{}",
+                line - offset,
+                parser::modules::clean(&ty.label())
+            );
+        }
+    })
+    .map_err(|e| {
+        let msg = project.location(&e, analyze);
+        let line = e
+            .split(':')
+            .next()
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(1);
+        if analyze && line <= offset {
+            return msg;
+        }
+        let row = project
+            .source
+            .lines()
+            .nth(line.saturating_sub(1))
+            .unwrap_or_default();
+        let entry = if analyze || line <= offset {
+            String::new()
+        } else {
+            format!("{}:", src.file_name().unwrap().to_string_lossy())
+        };
+        let source = project.original_line(line, row);
+        diagnostics::render(&format!("{entry}{msg}"), &source, analyze)
+    })?;
+    if analyze {
+        project.imported_help(&body.calls);
+        for (line, col, target) in body.calls {
+            if line > offset && target > offset {
+                println!("@call\t{}\t{col}\t{}", line - offset, target - offset)
+            }
+        }
+        for w in body.warnings {
+            if w.split(':')
+                .next()
+                .and_then(|s| s.parse::<usize>().ok())
+                .is_some_and(|n| n > offset)
+            {
+                println!("{}", project.location(&w, true))
+            }
+        }
+        return Ok(());
+    }
+    for warning in &body.warnings {
+        eprintln!("{}", project.location(warning, false))
+    }
+    if args[0] == "check" {
+        return Ok(());
+    }
+    let build = args[0] == "build";
+    let root = if build {
+        env::current_dir().map_err(|e| e.to_string())?.join("build")
+    } else {
+        env::temp_dir()
+    };
+    if build {
+        fs::create_dir_all(&root).map_err(|e| e.to_string())?
+    }
+    let stage = temp(&root)?;
+    let graphics = project.canvas.is_some();
+    let cross = export.is_some_and(|t| t != Target::Mac);
+    if graphics && cross {
+        return Err("Canvas requires macOS".into());
+    }
+    let input = stage.0.join(if export.is_some() {
+        "main.cpp"
+    } else {
+        "main.ll"
+    });
+    let exe = stage.0.join("program");
+    // Even constant-only programs need a native main for foreign targets.
+    let native = body.native.or_else(|| {
+        export.map(|_| {
+            let mut program = String::new();
+            for parser::Print(line) in &body.prints {
+                program.push_str("std::puts(\"");
+                for byte in line.bytes() {
+                    write!(program, "\\x{byte:02x}").unwrap()
+                }
+                program.push_str("\");\n");
+            }
+            program
+        })
+    });
+    let mut command = if let Some(code) = native {
+        // Native types have canonical spellings in the emitted translation unit.
+        // Avoid pulling in string and floating point support for integer programs.
+
+        let io = !project.io.is_empty();
+        let collections = io || code.contains("cel_") || body.globals.contains("cel_");
+        let tables = u8::from(
+            [&code, &body.globals]
+                .iter()
+                .any(|s| s.contains("cel_dict<") || s.contains("cel_set<")),
+        );
+        let text = u8::from(
+            graphics || collections || code.contains("str") || body.globals.contains("str"),
+        );
+        let real = u8::from(
+            [&code, &body.globals]
+                .iter()
+                .any(|s| s.contains("f32") || s.contains("f64")),
+        );
+        let mut cmd = export.unwrap_or(Target::Mac).compiler()?;
+        cmd.args(["-std=c++17", "-O2"]);
+        let (header, finish) = if graphics {
+            if !cfg!(target_os = "macos") {
+                return Err("Canvas currently requires macOS".into());
+            }
+            let adapter = stage.0.join("canvas.o");
+            fs::write(
+                &adapter,
+                include_bytes!(concat!(env!("OUT_DIR"), "/canvas.o")),
+            )
+            .map_err(|e| e.to_string())?;
+            cmd.arg(adapter).args([
+                "-framework",
+                "Cocoa",
+                "-framework",
+                "Metal",
+                "-framework",
+                "QuartzCore",
+                "-framework",
+                "MetalKit",
+                "-framework",
+                "AVFoundation",
+            ]);
+            (
+                include_str!(concat!(env!("OUT_DIR"), "/canvas.hpp")),
+                "Canvas::finish();",
+            )
+        } else {
+            ("", "")
+        };
+        let mut io_header = "";
+        let (mut begin, mut end) = ("", "");
+        if io {
+            let mut link = |name: &str, bytes: &[u8]| -> Result<(), String> {
+                let object = stage.0.join(name);
+                let bytes = if let Some(t) = export.filter(|_| cross) {
+                    t.adapter(name)?
+                } else {
+                    bytes
+                };
+                fs::write(&object, bytes).map_err(|e| e.to_string())?;
+                cmd.arg(object);
+                Ok(())
+            };
+            link(
+                "files.o",
+                include_bytes!(concat!(env!("OUT_DIR"), "/files.o")),
+            )?;
+            if project.io.contains_key("std.json") {
+                link(
+                    "json.o",
+                    include_bytes!(concat!(env!("OUT_DIR"), "/json.o")),
+                )?;
+            }
+            if project.io.contains_key("std.toml") {
+                link(
+                    "toml.o",
+                    include_bytes!(concat!(env!("OUT_DIR"), "/toml.o")),
+                )?;
+            }
+            if !cross && cfg!(target_os = "macos") {
+                cmd.arg("-Wl,-dead_strip");
+            }
+            io_header = include_str!(concat!(env!("OUT_DIR"), "/io.hpp"));
+            begin = "try {";
+            end = "} catch(const std::exception& e){fail(e.what());}";
+        }
+        let (startup, init) = if export.is_some() {
+            if graphics {
+                cmd.arg("-DCELER_APP");
+            }
+            (include_str!("export.hpp"), "export_init();")
+        } else {
+            ("", "")
+        };
+        if !cross {
+            cmd.args(["-x", "c++"]);
+        }
+        let file = format!(
+            "#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{header}\n{io_header}\n{}\n{startup}\nint main(){{{begin}{init}\n{}\n{finish}\n{end}}}",
+            include_str!("runtime.hpp"),include_str!("text.hpp"),
+            if collections {include_str!("collections.hpp")} else {""},
+            body.globals,
+            code
+        );
+        fs::write(&input, file).map_err(|e| e.to_string())?;
+        cmd
+    } else {
+        fs::write(&input, llvm(&body.prints)).map_err(|e| e.to_string())?;
+        let mut cmd = Command::new("/usr/bin/clang");
+        cmd.args(["-x", "ir", "-Wno-override-module", "-O2"]);
+        cmd
+    };
+    let result = command
+        .arg(input)
+        .arg("-o")
+        .arg(&exe)
+        .output()
+        .map_err(|e| format!("clang: {e}"))?;
+    if !result.status.success() {
+        return Err(String::from_utf8_lossy(&result.stderr).into_owned());
+    }
+    if build {
+        let mut filename = src.file_stem().unwrap().to_owned();
+        if export == Some(Target::Windows) {
+            filename.push(".exe");
+        }
+        let out = if let Some(target) = export {
+            let folder = root.join(match target {
+                Target::Mac => "macos",
+                Target::Windows => "windows",
+                Target::Linux => "linux",
+            });
+            fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+            if graphics {
+                println!("@canvas");
+            }
+            folder.join(filename)
+        } else {
+            root.join(filename)
+        };
+        fs::rename(exe, &out).map_err(|e| e.to_string())?;
+        println!("{}", out.display());
+    } else {
+        let mut run = Command::new(exe);
+        if project.canvas.is_some() || !project.io.is_empty() {
+            run.env(
+                "CELER_ASSETS",
+                origin
+                    .canonicalize()
+                    .map_err(|e| e.to_string())?
+                    .parent()
+                    .unwrap(),
+            );
+        }
+        let status = run.status().map_err(|e| e.to_string())?;
+        if !status.success() {
+            return Err(status.to_string());
+        }
+    }
+    Ok(())
+}
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}

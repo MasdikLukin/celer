@@ -1,0 +1,9 @@
+// Display the same value in different number bases.
+func describe(n: int) -> str:
+    return "{n:05}  hex={n:x}  bin={n:b}"
+
+print(describe(42))
+print(describe(255))
+let price = 9.99
+print("Три билета стоят {3 * price:.2f}")
+print("Для скобок используй {{ и }}")

@@ -1,0 +1,17 @@
+// Each button returns true once on release.
+import canvas as c
+
+c.window("Counter", 480, 340)
+var count = 0
+while c.frame():
+    c.clear(0x10111A)
+    let x = c.width() / 2
+    let y = c.height() / 2
+    c.rect(x - 192, y - 130, 384, 260, 0x212237, 24)
+    c.circle(x - 150, y - 88, 5, 0x8CE4BE)
+    c.text("COUNTER", x - 134, y - 97, 14, 0xBDBDE5)
+    c.text("{count}", x - 156, y - 66, 68)
+    if c.button("Add 1", x - 156, y + 48, 174):
+        count++
+    if c.button("Reset", x + 32, y + 48, 124, color=0x41425E):
+        count = 0

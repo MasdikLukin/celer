@@ -1,0 +1,29 @@
+import canvas as c
+from assets import panel
+from game import won, paused, falls, gems
+
+// The renderer samples submitted frames every half second, including pauses.
+func overlay():
+    let rate = c.fps()
+    let w = c.width()
+    let h = c.height()
+    c.image(panel, 18, 16, 239, 46)
+    c.text("EMBER TRAIL", 36, 28, 17, 0xFFF2DA)
+    c.text("●  {gems}/5", 179, 28, 17, 0xFFCF58)
+    c.image(panel, w - 142, 16, 124, 46)
+    c.text("{rate} FPS", w - 122, 28, 17, 0x78FAD5)
+    c.image(panel, 18, h - 56, 434, 38)
+    c.text("←  →   Move     Space   Jump     P   Pause     R   Restart", 34, h - 46, 14)
+    c.image(panel, w - 141, h - 56, 123, 38)
+    c.text("Falls   {falls}", w - 117, h - 46, 15)
+    if paused or won:
+        let mid = c.width() / 2
+        let top = c.height() / 2 - 80
+        c.image(panel, mid - 172, top, 344, 160)
+        if won:
+            c.text("Trail complete!", mid - 113, top + 24, 32, 0xFFCF74)
+            c.text("Coins  {gems}/5     •     Falls  {falls}", mid - 98, top + 74, 17)
+            c.text("Enter   Play again", mid - 69, top + 116, 16, 0x9DEAD1)
+        else:
+            c.text("Paused", mid - 55, top + 34, 32)
+            c.text("P   Resume", mid - 46, top + 100, 17)

@@ -1,0 +1,13 @@
+// The list grows as you append elements.
+var scores = [12, 18, 21]
+scores.append(30)
+scores.remove(18)
+scores[-1] += 5
+
+print("Баллы: {scores}")
+print("С конца:", scores[::-1])
+
+var total = 0
+for score in scores:
+    total += score
+print("Среднее: {total / len(scores):.2f}")

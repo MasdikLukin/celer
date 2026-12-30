@@ -1,0 +1,18 @@
+// Celer 0.0.2 · Variables and arithmetic
+const PRICE = 120
+var count: int = 3
+count += 2
+
+let total = PRICE * count
+print("Количество:", count)
+print("Стоимость:", total)
+
+var average: float
+average = total / 7
+print("Среднее:", average)
+
+print("Степень:", 2 ** 3 ** 2)
+print("Деление:", -7 div 2)
+print("Остаток:", -7 % 2)
+
+

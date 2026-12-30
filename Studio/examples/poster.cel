@@ -1,0 +1,16 @@
+// A static drawing stays open until you close the window.
+from canvas import *
+
+window("Canvas   /   Daybreak", 720, 480)
+clear(0x141831)
+circle(360, 202, 126, 0xFFB77B)
+triangle(0, 315, 220, 162, 490, 346, 0x9267EA)
+triangle(180, 340, 510, 145, 820, 356, 0x553AC0)
+triangle(390, 330, 640, 225, 880, 330, 0x342877)
+rect(0, 312, 720, 168, 0x222356)
+line(237, 329, 483, 329, 0xFFAB94, 5)
+line(283, 345, 437, 345, 0xF08FC7, 4)
+line(324, 361, 396, 361, 0xBC84EA, 3)
+square(38, 40, 14, 0xFFB77B, radius=4)
+text("DAYBREAK", 66, 37, 16)
+text("01   /   Celer Canvas", 38, 421, 18, 0xCAC4FF)

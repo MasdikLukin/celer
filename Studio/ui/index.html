@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<link rel=stylesheet href="cm/lib/codemirror.css"><link rel=stylesheet href="cm/addon/hint/show-hint.css"><link rel=stylesheet href="style.css">
+<link rel="stylesheet" href="cm/addon/fold/foldgutter.css"><link rel="stylesheet" href="appearance.css"><link rel="stylesheet" href="assist.css"><body>
+<header><svg class="logo" viewBox="0 0 32 32"><path fill="#ac85ff" d="M1 8L16 0L30 7L24 11L16 7L7 12V20L16 25L30 17V24L16 32L1 24Z"/><path fill="#8252eb" d="M1 8L7 12V20L16 25V32L1 24M30 7V14L13 23V16Z"/></svg><b>Celer Studio</b><div class="sep"></div><button data-c="home" title="Список проектов ⇧⌘P"><i data-i="folder"></i><span id="project">Проект</span>⌄</button><div class="space"></div><div id="mode"><button id="filemode" class="on">Файл</button><button id="projectmode">Проект</button></div><button id="play" data-c="run" title="Запустить активный файл ⌘Enter"><svg width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg><span id="runlabel">Запустить</span></button><div class="sep"></div><button data-c="export" title="Экспорт проекта…" aria-label="Экспорт проекта…"><i data-i="export"></i></button><button data-c="open" title="Открыть файл ⌘O"><i data-i="open"></i></button><button data-c="save" title="Сохранить ⌘S"><i data-i="save"></i></button><div class="sep"></div><button data-c="everywhere" title="Поиск везде · Shift Shift">⇧⇧</button><button data-c="find" title="Поиск ⌘F"><i data-i="find"></i></button><button data-c="prefs" title="Настройки"><i data-i="prefs"></i></button></header>
+<main><nav><button data-c="side" class="on" title="Проект ⌘B"><i data-i="panel"></i></button><button data-c="outline" class="on" title="Структура ⌘J"><i data-i="lines"></i></button><button data-c="split" title="Разделить редактор"><i data-i="panel"></i></button><button data-c="zen" title="Zen · ⌘⇧J">◫</button><div class="space"></div><button data-c="docs" title="Документация" aria-label="Celer Docs"><i data-i="book"></i></button><button data-c="new" title="Новый файл ⌘N"><i data-i="plus"></i></button></nav>
+<aside><div class="label">Проект<div class="space"></div><button data-c="refresh" title="Обновить"><i data-i="refresh"></i></button><button data-c="new" title="Создать файл"><i data-i="plus"></i></button></div><div id="tree"></div><section id="outline"><div class="label">Структура</div><div id="symbols"></div></section></aside><div id="resizeSide" class="grip"></div>
+<article><div id="tabs"></div><div id="crumb"></div><div id="panes"><div class="pane"><div id="editor"></div></div><div id="divider" class="grip" hidden></div><div class="pane" hidden><div id="second"></div></div><canvas id="minimap" title="Мини-карта"></canvas></div><button id="leave" data-c="zen">Выйти из Zen · Esc</button>
+<section hidden id="console"><div id="resizeConsole" class="grip"></div><div class="bar"><b>Консоль</b><span id="runfile"></span><div class="space"></div><span id="exit" role="status"></span><button data-c="hideconsole" title="Скрыть консоль">×</button></div><pre id="output" tabindex="0"></pre><form id="stdin" hidden><span>›</span><input id="answer" maxlength="100000" autocomplete="off" spellcheck="false" aria-label="Ввод программы" placeholder="Введите ответ и нажмите Enter"><button type="submit">Отправить ↵</button></form></section>
+<div id="find" hidden><input placeholder="Найти в файле" id="query"><span id="substitute" hidden><input id="replacement" placeholder="Заменить на"><button data-c="once">Заменить</button><button data-c="all">Все</button></span><span id="searchResult"></span><button data-c="prev">↑</button><button data-c="next">↓</button><button data-c="hide">×</button></div></article></main>
+<footer><span id="status"></span><div class="space"></div><button id="issue" hidden data-c="fix"></button><span id="pos"></span><span>UTF-8</span><span>Отступ 4</span><b id="lang"></b></footer>
+<div id="prefs" hidden></div>
+<div id="toast" hidden></div><dialog><p>Закрыть файл без сохранения?</p><button data-c="cancel">Отмена</button><button data-c="discard">Закрыть без сохранения</button></dialog>
+<dialog id="exportBox">
+<form id="exportForm">
+<h2>Экспорт проекта</h2><div id="exportEntry"></div>
+<label><input type="radio" name="platform" value="macos" checked><b>macOS</b><small>Apple Silicon · arm64</small></label>
+<label><input type="radio" name="platform" value="windows"><b>Windows</b><small>x86-64 · .exe</small></label>
+<label><input type="radio" name="platform" value="linux"><b>Linux</b><small>x86-64 · ELF</small></label>
+<p>Консольные программы доступны на всех платформах. Для Canvas выберите macOS.</p>
+<p>В сборку войдут открытые правки .cel и ресурсы из папок assets.</p>
+<div class="exportActions"><button type="button" id="exportCancel">Отмена</button><button type="submit">Выбрать папку…</button></div>
+</form></dialog>
+<script src="cm/lib/codemirror.js"></script>
+<script src="cm/addon/edit/closebrackets.js"></script>
+<script src="cm/addon/edit/matchbrackets.js"></script>
+<script src="cm/addon/selection/active-line.js"></script>
+<script src="cm/addon/search/searchcursor.js"></script>
+<script src="cm/addon/hint/show-hint.js"></script>
+<div hidden id="context"></div><dialog id="namebox"><form id="nameform"><h3 id="namecaption"></h3><input required id="newname"><button id="abortname" type="button">Отмена</button><button>Готово</button></form></dialog>
+<script src="cm/addon/fold/foldcode.js"></script><script src="cm/addon/fold/foldgutter.js"></script><script src="cm/addon/fold/indent-fold.js"></script><script src="cm/addon/search/match-highlighter.js"></script><script src="catalog.js"></script><script src="language.js"></script><script src="window.js"></script><script src="settings.js"></script><script src="features.js"></script><script src="workspace.js"></script><script src="assist.js"></script><script src="navigation.js"></script><script src="help.js"></script><script src="app.js"></script></body></html>
