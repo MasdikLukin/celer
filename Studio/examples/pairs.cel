@@ -1,0 +1,8 @@
+// Return two values, then swap them without a temporary variable.
+func bounds(a: int, b: int):
+    return a if a < b else b, b if a < b else a
+
+low, high := bounds(42, 7)
+print(low, high)
+low, high = high, low
+print(low, high)

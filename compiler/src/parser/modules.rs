@@ -81,6 +81,7 @@ fn alias(s: &mut Parser) -> Result<Option<String>, String> {
 }
 fn scan(text: &str, scope: &mut Scope) -> Result<(Vec<Import>, String), String> {
     let mut s = Parser::new(text, &|_, _, _| {});
+    s.has_shorthand = text.contains(":=");
     let mut imports = vec![];
     let mut rows: Vec<_> = text.split('\n').collect();
     s.advance(false)?;
@@ -149,7 +150,7 @@ fn scan(text: &str, scope: &mut Scope) -> Result<(Vec<Import>, String), String> 
                     .nth(s.column - 1)
                     .map_or(rows[line - 1].len(), |x| x.0)..];
             }
-            let unpack = s.token("var") || s.token("let");
+            let unpack = s.shorthand() || s.token("var") || s.token("let");
             if unpack
                 || ["func", "const", "struct", "enum"]
                     .iter()

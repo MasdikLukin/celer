@@ -1,10 +1,10 @@
 'use strict'
 const $=id=>document.getElementById(id), post=(cmd,id='',args={})=>window.webkit.messageHandlers.studio.postMessage({cmd,id,...args})
-const paths={book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',export:'M12 16V3 M6 9L12 3L18 9 M3 14V21H21V14',folder:'M2 5h7l2 2h11v13H2Z',open:'M3 19V4h7l2 3h8v3M3 19l3-8h16l-3 8Z',save:'M4 3h13l4 4v14H4ZM8 3v6h8V3M8 21v-8h9v8',find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',prefs:'M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',panel:'M3 4h18v16H3ZM10 4v16',lines:'M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10',plus:'M5 12h14M12 5v14',refresh:'M20 9a8 8 0 1 0 0 6M20 4v5h-5'}
+const paths={tests:'M8 3h8 M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3 M8 14h8',book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',export:'M12 16V3 M6 9L12 3L18 9 M3 14V21H21V14',folder:'M2 5h7l2 2h11v13H2Z',open:'M3 19V4h7l2 3h8v3M3 19l3-8h16l-3 8Z',save:'M4 3h13l4 4v14H4ZM8 3v6h8V3M8 21v-8h9v8',find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',prefs:'M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',panel:'M3 4h18v16H3ZM10 4v16',lines:'M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10',plus:'M5 12h14M12 5v14',refresh:'M20 9a8 8 0 1 0 0 6M20 4v5h-5'}
 function icon(e){e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[e.dataset.i]+'"/></svg>'}
 document.querySelectorAll('i').forEach(icon)
 function el(p,t,cls,text=''){let e=document.createElement(t);e.className=cls;e.textContent=text;p.append(e);return e}
-const keys='func operator var let const if else elif for in loop while do match case break continue pass return yield from import as is not and or div true false null class struct enum interface extend type distinct property get set mut static public private protected internal override abstract final self weak ref unsafe async await spawn parallel serial react watch state on unit comptime macro emit require ensure using with defer try except finally raise assert immutable lazy operator'.split(' ')
+const keys='func operator var let const if else elif for in repeat loop test while do match case break continue pass return yield from import as is not and or div true false null class struct enum interface extend type distinct property get set mut static public private protected internal override abstract final self weak ref unsafe async await spawn parallel serial react watch state on unit comptime macro emit require ensure using with defer try except finally raise assert immutable lazy operator'.split(' ')
 const types='int float uint byte str char any bool void list dict array set tuple Result Channel Atomic Mutex i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64'.split(' ')
 CodeMirror.defineMode('celer',()=>({
  startState:()=>({block:'',def:false}),
@@ -167,6 +167,8 @@ function symbols(){
  $('symbols').replaceChildren()
  cm.eachLine(l=>{
  let m=l.text.match(/^\s*(?:(?:pub\w*|private|mut|static|async|override)\s+)*(func|class|struct|enum|interface|type|property|var|let|const|for)\s+([\p{L}\w]+)/u)
+ m??=l.text.match(/^(test)\s+"([^"]+)"/)||l.text.match(/^\s*()([\p{L}_][\p{L}\p{N}_, ]*)\s*:=/u)
+ if(m&&!m[1])m[1]='var'
  if(m){let r=el($('symbols'),'div','row');el(r,'strong','',m[1]==='func'?'ƒ':m[1][0].toUpperCase());el(r,'span','',m[2]);el(r,'div','space');el(r,'small','',String(cm.getLineNumber(l)+1));r.onclick=()=>{cm.setCursor(cm.getLineNumber(l),0);cm.focus()}}
  })
  if(!$('symbols').children.length)el($('symbols'),'small','row',tr('Нет объявлений'))
@@ -180,6 +182,7 @@ function select(f){
 }
 function add(f){
  f.crlf=f.text.includes('\r\n');f.doc=new CodeMirror.Doc(f.text,'celer',0);f.gen=f.doc.changeGeneration()
+ f.doc.on('change',()=>{if(f.testErrors?.length)clearTestErrors(f)})
  f.pinned=!!restoring.get(f.id)?.pinned
  docs.push(f);select(f);afterRead(f)
 }
@@ -236,12 +239,13 @@ function receive(cmd,data){
   $('runlabel').textContent=tr('Остановить')
   $('runfile').textContent=tr('Экспорт проекта')+' · '+({macos:'macOS',windows:'Windows',linux:'Linux'})[data]
   $('exit').className=''
-  $('exit').textContent=tr('Celer 0.0.9.4 · Компиляция…')
+  $('exit').textContent=tr('Celer 0.1.0 · Компиляция…')
   $('output').textContent=tr('Первая сборка для новой платформы может занять несколько минут.')
   break
  case 'docs':post('documentation');break
  case 'contextHelp':post('documentation','',active?.name.endsWith('.cel')?helpContext(cm):{});break
  case 'run':startRun();break
+ case 'tests':if(!busy)startRun(0);break
  case 'prompt':
   if(!busy)break
   $('console').hidden=$('stdin').hidden=false
@@ -342,17 +346,19 @@ $('exportForm').onsubmit=e=>{
  $('exportBox').close()
  if(!busy&&entry)post('exportProject',entry.id,{platform:new FormData(e.target).get('platform'),edits:moduleEdits(null)})
 }
-function startRun(){
+function startRun(testLine=null){
  if(busy){post('stop');$('runlabel').textContent=tr('Остановка…');return}
  if(!active)return
  let target=active
- if($('mode').value==='entry'){
+ if(testLine===null&&$('mode').value==='entry'){
   if(!entry)return receive('error',tr('Нет точки входа. Проверьте [build] entry в celer.toml'))
   target=docs.find(f=>f.id===entry.id)
   if(!target){pendingRun=entry.id;activate(entry.id);return}
  }
  if(!target.name.endsWith('.cel'))return receive('error',tr('Откройте файл .cel'))
  runTarget=target
+ clearTestErrors(target)
+ target.testGeneration=target.doc.changeGeneration()
  busy=true
  $('console').hidden=false
  $('play').disabled=false
@@ -361,10 +367,14 @@ function startRun(){
  $('runlabel').textContent=tr('Остановить')
  $('runfile').textContent=target.name+(dirty(target)?tr(' · из редактора'):'')
  $('exit').className=''
- $('exit').textContent=tr('Celer 0.0.9.4 · Компиляция…')
+ $('exit').textContent=tr('Celer 0.1.0 · Компиляция…')
  $('output').textContent=''
- post('run',target.id,{name:target.name,text:target.doc.getValue(),edits:moduleEdits(target)})
+ post(testLine===null?'run':'tests',target.id,{line:String(testLine??0),name:target.name,text:target.doc.getValue(),edits:moduleEdits(target)})
  cm.focus()
+}
+function clearTestErrors(file){
+ for(const mark of file.testErrors||[])mark.clear()
+ file.testErrors=[]
 }
 function showBuildError(raw,target){
  const output=$('output')
@@ -381,6 +391,13 @@ function showBuildError(raw,target){
    id=tree.find(f=>workspace+'/'+f.path===root+file)?.id
   }
   if(!id){output.append(line);continue}
+  if(code==='E0501'&&id===target.id&&target.doc.isClean(target.testGeneration)){
+   const source=target.doc.getLine(+n-1)
+   if(source?.trimStart().startsWith('assert')){
+    const mark=target.doc.markText({line:+n-1,ch:source.search(/\S/)},{line:+n-1,ch:source.length},{className:'problem',title:message})
+    target.testErrors.push(mark)
+   }
+  }
   const link=el(output,'button','errorLink',file+':'+n+':'+col+'  '+code)
   link.onclick=()=>jump(id,{line:+n-1,ch:+col-1,scalar:true})
   output.append(' · '+message)
@@ -395,8 +412,8 @@ function finishRun({status,output,buildFailed}){
  $('play').title=tr('Запустить ⌘Enter')
  $('runlabel').textContent=tr('Запустить')
  $('exit').className=status?'failed':'success'
- $('exit').textContent='Celer 0.0.9.4 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
- if(buildFailed)showBuildError(output,runTarget)
+ $('exit').textContent='Celer 0.1.0 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
+ if(buildFailed||/^.+\.cel:\d+:1: E0501/m.test(output))showBuildError(output,runTarget)
  else $('output').textContent=output
  $('output').scrollTop=0
 }

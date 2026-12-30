@@ -1315,3 +1315,149 @@ print(root.get("self").get("a").as_int())"#
         );
     }
 }
+
+#[test]
+fn shorthand_repeat_and_percent() {
+    expect(
+        include_str!("../../Studio/examples/pairs.cel"),
+        "7 42\n42 7\n",
+    );
+    expect(include_str!("../../Studio/examples/rounds.cel"),"Round 1 (even) • 40.0 damage\nRound 2 (odd) • 35.0 damage\nRound 3 (even) • 30.0 damage\nReady!\nReady!\n130\n");
+    expect(
+        r#"count := 4
+sum := 0
+repeat count as i:
+    count = 0
+    if i == 1:
+        continue
+    sum += i
+repeat -1:
+    sum += 99
+repeat 0:
+    sum += 99
+print(sum, 100 * 12.5%, 7%2, 7%-2, 100 * 25%)"#,
+        "5 12.5 1 -1 25.0\n",
+    );
+}
+
+#[test]
+fn parallel_assignment_and_branch_order() {
+    expect(
+        r#"func seen(i: int) -> int:
+    print(i)
+    return i
+func pair() = 12, "hello"
+x, y := 1, 2
+x, y = seen(y), seen(x)
+print(x, y)
+x, y = [4, 5]
+let a, b = pair()
+print(x, y, a, b)
+print(seen(3) if false else seen(4))
+repeat 2 as i:
+    x, y = y, x
+    print(x, y)"#,
+        "2\n1\n2 1\n4 5 12 hello\n4\n4\n5 4\n4 5\n",
+    );
+}
+
+#[test]
+fn reject_bad_shortcuts() {
+    for src in [
+        "x := 1\nx := 2",
+        "x := 1\nx = true",
+        "let x = 0\ny := 2\nx,y = y,x",
+        "x,x := 1,2",
+        "x,y := 1,2,3",
+        "x,y := 1,2\nx,y = 1,true",
+        "x,y := 1,2\nx,x = 1,2",
+        "repeat 2.5:\n    pass",
+        "repeat 1 as i:\n    i = 4",
+        "repeat 2 as i:\n    pass\nprint(i)",
+        "assert 1",
+        "test \"a\":\n    pass\ntest \"a\":\n    pass",
+        "func f():\n    test \"bad\":\n        pass",
+    ] {
+        assert!(!flow(src, "check").status.success(), "{src}");
+    }
+}
+
+#[test]
+fn test_cases_are_isolated_and_stripped() {
+    let src = r#"counter := 0
+test "fails":
+    counter += 1
+    assert false
+test "fresh":
+    assert counter == 0
+    print("independent")"#;
+    expect(src, "");
+    let o = flow(src, "test");
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(
+        !o.status.success()
+            && out.contains("FAIL fails")
+            && out.contains("PASS fresh")
+            && out.contains("1 passed, 1 failed"),
+        "{out}"
+    );
+    assert!(String::from_utf8_lossy(&o.stderr).contains(":4:1: E0501"));
+    let src = include_str!("../../Studio/examples/testing.cel");
+    expect(src, "Score: 6\n");
+    let o = flow(src, "test");
+    assert!(o.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&o.stdout),
+        "PASS No hits\nPASS Three hits\n2 passed, 0 failed\n"
+    );
+}
+
+#[test]
+fn discover_and_filter_tests_with_imports() {
+    let root = std::env::temp_dir().join(format!("celer-discovery-{}", std::process::id()));
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/math.cel"), "left, right := 1, 3\n").unwrap();
+    fs::write(root.join("src/tests.cel"),"from .math import left, right\ntest \"import\":\n    assert left + right == 4\ntest \"other\":\n    assert true").unwrap();
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_celer"))
+            .current_dir(&root)
+            .arg("test")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    fs::write(
+        root.join("src/comment.cel"),
+        "/*\ntest \"inside a comment\":\n*/\n",
+    )
+    .unwrap();
+    let all = run(&[]);
+    assert!(
+        all.status.success(),
+        "{}",
+        String::from_utf8_lossy(&all.stderr)
+    );
+    assert!(String::from_utf8_lossy(&all.stdout).contains("2 passed"));
+    let one = run(&["src/tests.cel", "--line", "2"]);
+    fs::write(
+        root.join("src/helper.cel"),
+        "func verify():\n    assert false",
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/imported.cel"),
+        "from .helper import verify\ntest \"broken\":\n    verify()",
+    )
+    .unwrap();
+    let broken = run(&["src/imported.cel"]);
+    assert!(
+        String::from_utf8_lossy(&broken.stderr).contains("helper.cel:2:1: E0501"),
+        "{}",
+        String::from_utf8_lossy(&broken.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&one.stdout),
+        "PASS import\n1 passed, 0 failed\n"
+    );
+    fs::remove_dir_all(root).unwrap();
+}

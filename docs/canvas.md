@@ -1,6 +1,6 @@
 # Celer Canvas
 
-Canvas is the graphics module bundled with Celer 0.0.9.4 for macOS. It opens a native window and draws via Metal. No package install, project manifest or explicit main function is required. The examples in this guide target Apple Silicon with the Xcode command-line tools installed.
+Canvas is the graphics module bundled with Celer 0.1.0 for macOS. It opens a native window and draws via Metal. No package install, project manifest or explicit main function is required. The examples in this guide target Apple Silicon with the Xcode command-line tools installed.
 
 ![Canvas renderer test with two buttons and a shaded cube](canvas-preview.png)
 

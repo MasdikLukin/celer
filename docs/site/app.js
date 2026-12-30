@@ -49,7 +49,7 @@ function nav(){
 function highlight(src){
  return src.split(/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'[^'\n]*'|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|\b[A-Za-z_]\w*\b)/g).map((s,i)=>{
  if(i%2===0)return esc(s)
- const kind=s.startsWith('//')?'comment':/^['"]/.test(s)?'string':/^\d/.test(s)?'num':/^(let|var|const|func|return|if|else|elif|while|for|in|not|and|or|match|case|enum|struct|mut|from|import|as|break|continue|operator|true|false|is)$/.test(s)?'kw':/^(str|char|int|float|bool|list|dict|array|tuple|u8)$|^[A-Z]/.test(s)?'type':/^(print|len|range|input|window|clear|circle|text|frame)$/.test(s)?'fn':''
+ const kind=s.startsWith('//')?'comment':/^['"]/.test(s)?'string':/^\d/.test(s)?'num':/^(let|var|const|func|test|assert|repeat|loop|return|if|else|elif|while|for|in|not|and|or|match|case|enum|struct|mut|from|import|as|break|continue|operator|true|false|is)$/.test(s)?'kw':/^(str|char|int|float|bool|list|dict|array|tuple|u8)$|^[A-Z]/.test(s)?'type':/^(print|len|range|input|window|clear|circle|text|frame)$/.test(s)?'fn':''
  return kind?`<span class="${kind}">${esc(s)}</span>`:esc(s)
  }).join('')
 }

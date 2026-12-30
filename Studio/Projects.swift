@@ -34,7 +34,7 @@ func createProject(parent:URL,name:String,kind:String,hello:Bool) throws -> URL 
     [package]
     name = "\(escaped)"
     version = "0.1.0"
-    celer = "0.0.9.4"
+    celer = "0.1.0"
     edition = "1"
 
     [build]
@@ -49,7 +49,7 @@ func createProject(parent:URL,name:String,kind:String,hello:Bool) throws -> URL 
     }
     if kind=="play" {code+="\nvar x = 6\nprint(x * 7)\n"}
     if kind=="library" {code="/// Library constants\nconst VERSION = \"0.1.0\"\n"}
-    for (file,content) in [entry:code,"celer.toml":manifest,"celer.lock":"# Celer 0.0.9.4\n","README.md":"# \(name)\n\nCeler 0.0.9.4 · \(entry)\n",".gitignore":"build/\n"] {
+    for (file,content) in [entry:code,"celer.toml":manifest,"celer.lock":"# Celer 0.1.0\n","README.md":"# \(name)\n\nCeler 0.1.0 · \(entry)\n",".gitignore":"build/\n"] {
         try content.write(to:stage.appendingPathComponent(file),atomically:true,encoding:.utf8)
     }
     try fm.moveItem(at:stage,to:dest)
@@ -89,7 +89,7 @@ extension Studio {
         switch cmd {
         case "home","wizard":welcome(cmd)
         case "sample":
-            let allowed=["hello","arithmetic","control","functions","recursion","mutual","overloads","scopes","strings","format","input","calculator","lists","arrays","dictionary","sets","tuples","comprehensions","structures","methods","vectors","colors","shapes","math","imports","wildcard","src/main","src/geometry","diagnostics","dense","characters","counter","poster","orbit","stage3d","motion","prism","sound","files","binary","streams","saves","tables","config"]
+            let allowed=["pairs","rounds","testing","hello","arithmetic","control","functions","recursion","mutual","overloads","scopes","strings","format","input","calculator","lists","arrays","dictionary","sets","tuples","comprehensions","structures","methods","vectors","colors","shapes","math","imports","wildcard","src/main","src/geometry","diagnostics","dense","characters","counter","poster","orbit","stage3d","motion","prism","sound","files","binary","streams","saves","tables","config"]
             guard self===studio,allowed.contains(id) else{return}
             let url=samples.appendingPathComponent(id+".cel")
             guard let info=try? url.resourceValues(forKeys:[.isRegularFileKey,.isSymbolicLinkKey]),

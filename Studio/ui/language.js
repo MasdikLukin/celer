@@ -46,6 +46,7 @@ const diagnosticPatterns=[...labels].filter(([key])=>key.includes('%1')).map(([k
  return [new RegExp('^'+parts.join('(.+?)')+'$'),text]
 })
 function diagnostic(message){
+ if(message==='Assertion failed')return tr('Проверка не пройдена')
  if(language==='ru')return message
  if(labels.has(message))return tr(message)
  for(const [pattern,text] of diagnosticPatterns){

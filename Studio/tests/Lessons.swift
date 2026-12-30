@@ -10,10 +10,12 @@ final class Lessons: NSObject, WKScriptMessageHandler {
     var welcome=true
     var selected=""
     var helpRequests=0
+    var testRuns=[String]()
     var revealed=[String]()
     var maximized=0, drags=0
     func userContentController(_ controller:WKUserContentController,didReceive m:WKScriptMessage) {
         guard let d=m.body as? [String:String] else {return}
+        if d["cmd"]=="tests"{testRuns.append(d["line"]!);return}
         if d["cmd"]=="documentation"{helpRequests+=1;return}
         if d["cmd"]=="reveal" {revealed.append(d["id"]!);return}
         if d["cmd"]=="dragWindow" {drags+=1;return}
@@ -40,7 +42,7 @@ final class Lessons: NSObject, WKScriptMessageHandler {
         if(!document.getElementById('hello').disabled||!document.getElementById('details').textContent.includes('Metal'))throw Error('Canvas template')
         document.querySelector('[data-page="examples"]').click()
         const rows=document.querySelectorAll('#examples button')
-        if(rows.length!==44||!rows[0].offsetHeight)throw Error('Missing lessons')
+        if(rows.length!==47||!rows[0].offsetHeight)throw Error('Missing lessons')
         Array.from(rows).find(r=>r.textContent.includes('overloads.cel')).click()
         """# : #"""
         project({root:'/tmp/Celer',name:'Celer',entry:'src/main.cel',list:[{dir:'1',path:'src',id:'dir'},{dir:'0',path:'src/main.cel',id:'file'}]})
@@ -59,6 +61,17 @@ final class Lessons: NSObject, WKScriptMessageHandler {
         applyAnalysis({id:cm.ticket,output:analysis})
         function assert(ok,label){if(!ok)throw Error(label)}
         assert(!cm.issue,'compiler')
+        cm.setValue('x, y := 1, 2\ntest "sum":\n    assert x + y == 3')
+        applyAnalysis({id:cm.ticket,output:'1\tx\ti64\n1\ty\ti64\n@test\t2\tsum\n'})
+        assert(declarations(cm).some(d=>d.name==='y'&&d.type==='int'),'short declaration')
+        cm.lineInfo(1).gutterMarkers.testGutter.click()
+        assert(busy,'run one test')
+        receive('result',{status:1,buildFailed:false,output:'overloads.cel:3:1: E0501 · Assertion failed'})
+        assert($('output').querySelector('.errorLink')&&active.testErrors.length===1,'assert link and highlight')
+        document.querySelector('[data-c=tests]').click()
+        receive('result',{status:0,output:'PASS sum'})
+        cm.setValue(source)
+        applyAnalysis({id:cm.ticket,output:analysis})
         document.querySelector('[data-c=docs]').click()
         document.querySelector('[data-c=export]').click()
         assert($('exportBox').open && $('exportEntry').textContent.includes('src/main.cel'),'project export')
@@ -183,7 +196,7 @@ final class Lessons: NSObject, WKScriptMessageHandler {
                 self.welcome=false
                 self.view.loadFileURL(ui.appendingPathComponent("index.html"),allowingReadAccessTo:ui)
             }else{
-                guard self.helpRequests==2,self.revealed==["/tmp/Celer","dir","file","tmp",""], self.maximized==2, self.drags==1 else{
+                guard self.testRuns==["2","0"], self.helpRequests==2,self.revealed==["/tmp/Celer","dir","file","tmp",""], self.maximized==2, self.drags==1 else{
                     print("Window commands failed",self.revealed,self.maximized);exit(1)
                 }
                 print("Studio lessons and window commands OK");exit(0)

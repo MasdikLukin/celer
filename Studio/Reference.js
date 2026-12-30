@@ -39,7 +39,7 @@ function referenceFor({name,module,owner,signature,comment,source}){
   if(i>=0)return ['builtins',anchor(i)]
  }
  for(const [key,terms] of Object.entries({
-  bindings:'let var const bool char byte uint i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 true false',
+  testing:'test assert',shortcuts:'repeat loop',bindings:'let var const bool char byte uint i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 true false',
   functions:'func main return void',control:'if elif else for while break continue',numbers:'div and or not',
   structs:'struct mut self operator',enums:'enum match case',collections:'list array any',
   tables:'dict set tuple',modules:'import from as private public internal',canvas:'canvas',math:'PI E'

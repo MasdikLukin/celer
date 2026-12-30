@@ -3,6 +3,11 @@ import Foundation
 @main struct ConsoleTest {
     static func main() {
         let url = URL(fileURLWithPath: "Studio/Celer Studio.app/Contents/MacOS/celer")
+        let suite="test \"bad\":\n    assert false\ntest \"ok\":\n    assert true"
+        let all=Runner(compiler:url).run(suite,name:"suite.cel",testLine:0)
+        precondition(all.0==1 && all.1.contains("suite.cel:2:1: E0501") && all.1.contains("PASS ok"),all.1)
+        let single=Runner(compiler:url).run(suite,name:"suite.cel",testLine:3)
+        precondition(single.0==0 && single.1.contains("PASS ok") && !single.1.contains("FAIL"),single.1)
         let job = Runner(compiler: url)
         var prompts = [String]()
         job.onPrompt = { [weak job] text in

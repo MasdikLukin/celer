@@ -508,6 +508,7 @@ impl<'a> Parser<'a> {
             inferred.retain(|(id, cursor, col)| {
                 let mut trial = Parser::new(source, &|_, _, _| {});
                 trial.modules = self.modules;
+                trial.has_shorthand = self.has_shorthand;
                 trial.functions = std::mem::take(&mut self.functions);
                 trial.definitions = std::mem::take(&mut self.definitions);
                 trial.overloads = std::mem::take(&mut self.overloads);
@@ -614,7 +615,7 @@ impl<'a> Parser<'a> {
                 self.expected = Some(t);
             }
         }
-        self.expr(0, 0)
+        self.values()
     }
 
     pub(super) fn emit_return(&mut self, v: Option<Value>) -> Result<(), String> {

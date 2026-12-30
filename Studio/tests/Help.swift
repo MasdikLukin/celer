@@ -4,6 +4,8 @@ import WebKit
 
 @main final class HelpChecks: NSObject, WKScriptMessageHandler {
     static let cases: [(String,Int,String,String)] = [
+        ("repeat 2 as i:\n    print(i)",0,"repeat","shortcuts"),
+        ("test \"sum\":\n    assert true",1,"assert","testing"),
         ("print(42)",0,"print","builtins"),
         ("print(len([1]))",0,"len","builtins"),
         ("from std.math import sqrt as root\nprint(root(4.0))",1,"root","math"),
@@ -79,7 +81,7 @@ import WebKit
                 let expected=Self.cases[self.i].3
                 let name=data["name"] ?? ""
                 let matches=expected=="local" ? row[2].contains(name=="readIt" ? "Imported value" : "Double the value") :
-                    ["home","search"].contains(expected) || row[1].contains(name)
+                    ["home","search"].contains(expected) || (["shortcuts","testing"].contains(expected) ? row[2].contains(name) : row[1].contains(name))
                 if row[0]==expected && matches {
                     self.i+=1
                     self.runCase()

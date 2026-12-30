@@ -44,7 +44,7 @@
 GUI Application · скоро|GUI Application · coming soon|Графічна програма · незабаром
 Game · скоро|Game · coming soon|Гра · незабаром
 Компилятор|Compiler|Компілятор
-Celer 0.0.9.4 · встроенный|Celer 0.0.9.4 · bundled|Celer 0.0.9.4 · вбудований
+Celer 0.1.0 · встроенный|Celer 0.1.0 · bundled|Celer 0.1.0 · вбудований
 Добавить Hello World|Include Hello World|Додати Hello World
 Создать проект|Create Project|Створити проєкт
 Закреплённые|Pinned|Закріплені
@@ -218,7 +218,7 @@ Unicode, индексы, срезы и многострочный текст|Uni
 Нет точки входа. Проверьте [build] entry в celer.toml|No entry point. Check [build] entry in celer.toml|Немає точки входу. Перевірте [build] entry у celer.toml
 Остановить|Stop|Зупинити
 · из редактора|· from editor|· з редактора
-Celer 0.0.9.4 · Компиляция…|Celer 0.0.9.4 · Compiling…|Celer 0.0.9.4 · Компіляція…
+Celer 0.1.0 · Компиляция…|Celer 0.1.0 · Compiling…|Celer 0.1.0 · Компіляція…
 Остановлено|Stopped|Зупинено
 Ошибка|Error|Помилка
 · Код|· Exit code|· Код
@@ -460,3 +460,13 @@ return вне функции|return outside a function|return поза функ�
 Справка|Help|Довідка
 Документация|Documentation|Документація
 Контекстная справка|Context Help|Контекстна довідка
+
+Запустить тесты файла|Run file tests|Запустити тести файлу
+Запустить тест|Run test|Запустити тест
+Пары значений|Value pairs|Пари значень
+Возврат нескольких значений и обмен через запятую|Multiple returns and swapping values|Повернення кількох значень та обмін через кому
+Игровые раунды|Game rounds|Ігрові раунди
+Циклы repeat и loop, проценты и условия|repeat, loop, percentages and conditions|Цикли repeat і loop, відсотки та умови
+Тесты функций|Function tests|Тести функцій
+Запуск отдельных тестов и проверка assert|Run individual tests and check assertions|Запуск окремих тестів і перевірка assert
+Проверка не пройдена|Assertion failed|Перевірка не пройшла

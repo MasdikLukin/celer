@@ -92,6 +92,7 @@ pub struct Value {
     pub ty: Type,
     data: Data,
     pub constant: bool,
+    pub percent: bool,
     pub code: Option<String>,
 }
 type Res = Result<Value, String>;
@@ -101,6 +102,7 @@ impl Value {
         Self {
             ty,
             data,
+            percent: false,
             constant: true,
             code: None,
         }
@@ -159,6 +161,7 @@ impl Value {
         Self {
             ty,
             data,
+            percent: false,
             constant: false,
             code: Some(code),
         }
@@ -355,6 +358,7 @@ impl Value {
             return Ok(Self {
                 ty: Str,
                 data: Text(format!("{a}{b}")),
+                percent: false,
                 constant,
                 code: None,
             });
@@ -375,7 +379,9 @@ impl Value {
         // Integer '/' returns f64. Check representability separately from assignment conversions.
         let convert = |x: &Self| {
             let mut v = x.clone();
-            if op == "/" && matches!(x.ty, I(_) | U(_)) {
+            if (op == "/" || (op == "*" && (self.percent || r.percent)))
+                && matches!(x.ty, I(_) | U(_))
+            {
                 if let (Some(code), F(_)) = (&x.code, ty) {
                     return Ok(Self::runtime(ty, format!("exact<{}>({code})", ty.native())));
                 }

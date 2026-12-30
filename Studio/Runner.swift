@@ -121,7 +121,7 @@ final class Runner {
         return (Int(process.terminationStatus), output)
     }
 
-    func run(_ source: String, name: String, analyze: Bool = false, origin: URL? = nil, edits: [URL:String] = [:], export: Export? = nil) -> (Int, String) {
+    func run(_ source: String, name: String, analyze: Bool = false, origin: URL? = nil, edits: [URL:String] = [:], export: Export? = nil, testLine:Int? = nil) -> (Int, String) {
         let manager = FileManager.default
         let folder = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         do {
@@ -132,6 +132,10 @@ final class Runner {
             let file = folder.appendingPathComponent("snapshot.cel")
             try source.write(to: file, atomically: true, encoding: .utf8)
             var arguments = [analyze ? "analyze" : "build", file.path]
+            if let testLine {
+                arguments[0]="build-tests"
+                if testLine>0 {arguments += ["--line",String(testLine)]}
+            }
             if let export { arguments = ["export", file.path, export.platform] }
             if let original = origin?.resolvingSymlinksInPath(), manager.fileExists(atPath: original.path) {
                 let overlay = folder.appendingPathComponent("edits")
@@ -154,6 +158,26 @@ final class Runner {
             buildFailed = build.0 != 0
             if analyze || buildFailed {
                 return (build.0, build.1.replacingOccurrences(of: "snapshot.cel:", with: name + ":"))
+            }
+            if testLine != nil {
+                // Start each case directly so Stop also terminates a spinning test.
+                var report="", passed=0, failed=0
+                for row in build.1.split(separator:"\n") {
+                    let fields=row.split(separator:"\t",maxSplits:2)
+                    guard fields.count==3, fields[0]=="@test", Int(fields[1]) != nil else {report+="\(row)\n";continue}
+                    let result=try execute(folder.appendingPathComponent("build/snapshot"),[String(fields[1])],in:folder,assets:origin?.deletingLastPathComponent())
+                    if result.0==130 {return result}
+                    for row in result.1.split(separator:"\n",omittingEmptySubsequences:false).dropLast(result.1.hasSuffix("\n") ? 1:0) where !result.1.isEmpty {
+                        if row.hasPrefix("Celer: "),row.contains(":1: E0501"){
+                            let diagnostic=row.dropFirst(7)
+                            report+=(diagnostic.first?.isNumber == true ? name+":" : "")+diagnostic+"\n"
+                        }else{report+="\(row)\n"}
+                    }
+                    if result.0==0 {passed+=1;report+="PASS \(fields[2])\n"}
+                    else {failed+=1;report+="FAIL \(fields[2])\n"}
+                    if report.utf8.count>2_000_000 {return (1,tr("Остановлено. Вывод превысил 2 МБ."))}
+                }
+                return (failed==0 && passed>0 ? 0:1,report+"✓ \(passed)   ✗ \(failed)\n")
             }
             if let export {
                 lock.lock()

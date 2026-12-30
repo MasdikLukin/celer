@@ -2,6 +2,7 @@
 let analysisID=0
 const declaration=/^(\s*)(var|let|const|for)\s+([\p{L}_][\p{L}\p{N}_]*)(?:\s*:\s*(\w+(?:\[[\w, \t\[\]]+\])?))?/u
 const unpackDeclaration=/^\s*(var|let)\s+([\p{L}_][\p{L}\p{N}_]*(?:\s*,\s*[\p{L}_][\p{L}\p{N}_]*)+)\s*=/u
+const shortDecl=/^(\s*)([\p{L}_][\p{L}\p{N}_]*(?:\s*,\s*[\p{L}_][\p{L}\p{N}_]*)*)\s*:=/u
 function inferredAt(c,l){
  return c.sources?.get(l)===l.text?c.inferred?.get(l):undefined
 }
@@ -24,6 +25,18 @@ function declarations(c){
    const start=l.text.indexOf('(')+1
    for(const p of fn[2].matchAll(/(?:^|,)\s*([\p{L}_][\p{L}\p{N}_]*)\s*:\s*(\w+(?:\[[\w, \t\[\]]+\])?)/gu)){
     rows.push({line,ch:start+p.index+p[0].indexOf(p[1]),name:p[1],kind:'param',type:p[2]})
+   }
+   return
+  }
+  const short=shortDecl.exec(l.text)
+  const index=/^\s*repeat\s+.+\s+as\s+([\p{L}_][\p{L}\p{N}_]*)\s*:/u.exec(l.text)
+  if(short||index){
+   const line=c.getLineNumber(l)
+   if(['comment','string'].includes(c.getTokenTypeAt({line,ch:l.text.search(/\S/)+1})))return
+   if(index)rows.push({name:index[1],kind:'for',type:'int',line,ch:index[0].lastIndexOf(index[1])})
+   else for(const t of short[2].matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)){
+    const name=t[0]
+    if(name!=='_')rows.push({name,line,ch:short[1].length+t.index,kind:'var',type:inferredAt(c,l)&&(c.unpacked?.get(l)?.get(name)||inferredAt(c,l))})
    }
    return
   }
@@ -94,12 +107,27 @@ function applyAnalysis({id,output}){
  c.inferred=new WeakMap()
  c.unpacked=new WeakMap()
  c.sources=new WeakMap()
+ if(c.getDoc().hasTests)c.clearGutter('testGutter')
+ c.getDoc().hasTests=false
  const definitions=new Map()
  const rows=output.split('\n')
  const detail=rows.find(row=>row.startsWith('@detail\t'))?.split('\t')
  for(const row of rows){
   if(row.startsWith('@detail\t'))continue
   if(!row)continue
+  if(row.startsWith('@test\t')){
+   const [,n,name]=row.split('\t')
+   const button=document.createElement('button')
+   button.type='button';button.className='testCase';button.textContent='▶'
+   button.title=tr('Запустить тест')+' · '+name
+   button.onclick=e=>{
+    e.stopPropagation()
+    if(!busy&&c.ticket===id){c.focus();startRun(+n)}
+   }
+   c.getDoc().hasTests=true
+   c.setGutterMarker(+n-1,'testGutter',button)
+   continue
+  }
   if(row.startsWith('@object\t')){
    const [owner,...fields]=row.slice(8).split(' ')
    c.builtinMembers.set(owner,fields.map(field=>({text:field.split(':')[0],displayText:field.includes(':')?field:field+':float'})))
@@ -167,7 +195,7 @@ function applyAnalysis({id,output}){
    const label=({i64:'int',u64:'uint',f64:'float'})[type]||type
    if(/^\s*func\s/.test(l.text)&&!/\)\s*->/.test(l.text))c.inferred.set(l,label)
    const d=declaration.exec(l.text)
-   if(unpackDeclaration.test(l.text)){
+   if(unpackDeclaration.test(l.text)||shortDecl.test(l.text)){
     if(!c.unpacked.has(l))c.unpacked.set(l,new Map())
     const fields=c.unpacked.get(l)
     fields.set(name,label)

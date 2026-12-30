@@ -1,0 +1,9 @@
+forward    17.549 ms -> 16.679 ms   1.05x
+append     10.402 ms -> 9.860 ms   1.05x
+slice      82.094 ms -> 84.949 ms   0.97x
+dict       15.060 ms -> 13.354 ms   1.13x
+list       34.240 ms -> 37.461 ms   0.91x
+path       62.215 ms -> 60.561 ms   1.03x
+csv        44.467 ms -> 37.970 ms   1.17x
+json       9.305 ms -> 9.807 ms   0.95x
+toml       16.150 ms -> 17.285 ms   0.93x

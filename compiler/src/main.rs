@@ -1,5 +1,6 @@
 mod diagnostics;
 mod export;
+mod testing;
 use export::Target;
 mod parser;
 mod value;
@@ -53,7 +54,22 @@ fn temp(parent: &Path) -> Result<Temp, String> {
 }
 fn run() -> Result<(), String> {
     let mut args: Vec<_> = env::args().skip(1).collect();
-    let usage = "celer run|build|check|analyze <файл.cel>   ·   celer export <file.cel> macos|windows|linux   ·   celer version";
+    let usage = "celer test [file.cel] [--line N]   ·   celer run|build|check|analyze <файл.cel>   ·   celer export <file.cel> macos|windows|linux   ·   celer version";
+    let test_build = args.first().is_some_and(|a| a == "build-tests");
+    let testing = test_build || args.first().is_some_and(|a| a == "test");
+    if !test_build && testing && args.len() == 1 {
+        return testing::discover();
+    }
+    let selected = if testing && args.get(2).is_some_and(|arg| arg == "--line") {
+        let n = args
+            .get(3)
+            .and_then(|s| s.parse::<usize>().ok())
+            .ok_or_else(|| usage.to_string())?;
+        args.drain(2..4);
+        Some(n)
+    } else {
+        None
+    };
     let export = if args.first().is_some_and(|a| a == "export") && matches!(args.len(), 3 | 6) {
         let target = Target::parse(&args.remove(2))?;
         args[0] = "build".into();
@@ -66,7 +82,7 @@ fn run() -> Result<(), String> {
             println!("Celer {}", version());
             return Ok(());
         }
-        Some("run" | "build" | "check" | "analyze")
+        Some("build-tests" | "test" | "run" | "build" | "check" | "analyze")
             if args.len() == 2 || (args.len() == 5 && args[2] == "--snapshot") => {}
         None | Some("--help" | "-h") => {
             println!("{usage}");
@@ -104,15 +120,20 @@ fn run() -> Result<(), String> {
     if analyze {
         project.hints()
     }
-    let body = parser::analyze(&project.source, Some(&project), &|line, name, ty| {
-        if analyze && line > offset {
-            println!(
-                "{}\t{name}\t{}",
-                line - offset,
-                parser::modules::clean(&ty.label())
-            );
-        }
-    })
+    let body = parser::analyze(
+        &project.source,
+        Some(&project),
+        testing,
+        &|line, name, ty| {
+            if analyze && line > offset {
+                println!(
+                    "{}\t{name}\t{}",
+                    line - offset,
+                    parser::modules::clean(&ty.label())
+                );
+            }
+        },
+    )
     .map_err(|e| {
         let msg = project.location(&e, analyze);
         let line = e
@@ -136,6 +157,13 @@ fn run() -> Result<(), String> {
         let source = project.original_line(line, row);
         diagnostics::render(&format!("{entry}{msg}"), &source, analyze)
     })?;
+    if analyze || test_build {
+        for (n, name) in &body.tests {
+            if selected.is_none_or(|line| line == *n) {
+                println!("@test\t{n}\t{name}")
+            }
+        }
+    }
     if analyze {
         project.imported_help(&body.calls);
         for (line, col, target) in body.calls {
@@ -160,7 +188,15 @@ fn run() -> Result<(), String> {
     if args[0] == "check" {
         return Ok(());
     }
-    let build = args[0] == "build";
+    if testing
+        && !body
+            .tests
+            .iter()
+            .any(|(n, _)| selected.is_none_or(|line| line == *n))
+    {
+        return Err("No matching tests".into());
+    }
+    let build = test_build || args[0] == "build";
     let root = if build {
         env::current_dir().map_err(|e| e.to_string())?.join("build")
     } else {
@@ -293,8 +329,9 @@ fn run() -> Result<(), String> {
         if !cross {
             cmd.args(["-x", "c++"]);
         }
+        let params = if testing { "int argc,char** argv" } else { "" };
         let file = format!(
-            "#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{header}\n{io_header}\n{}\n{startup}\nint main(){{{begin}{init}\n{}\n{finish}\n{end}}}",
+            "#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{header}\n{io_header}\n{}\n{startup}\nint main({params}){{{begin}{init}\n{}\n{finish}\n{end}}}",
             include_str!("runtime.hpp"),include_str!("text.hpp"),
             if collections {include_str!("collections.hpp")} else {""},
             body.globals,
@@ -349,6 +386,9 @@ fn run() -> Result<(), String> {
                     .parent()
                     .unwrap(),
             );
+        }
+        if testing {
+            return testing::run(&mut run, &body.tests, selected, src);
         }
         let status = run.status().map_err(|e| e.to_string())?;
         if !status.success() {

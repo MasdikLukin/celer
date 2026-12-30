@@ -273,6 +273,154 @@ const DOCS={
     ]
    ]
   },
+  "shortcuts": {
+   "title": [
+    "Short syntax & loops",
+    "Короткая запись и циклы",
+    "Короткий запис і цикли"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Declare a mutable variable with `health := 160`. It has the same static type as `var health = 160`. Update it with `=`. Use `let` for a binding that cannot be reassigned.",
+      "Запись `health := 160` объявляет изменяемую переменную того же статического типа, что и `var health = 160`. Для изменения используйте `=`. Если новое значение присваивать не нужно, выбирайте `let`.",
+      "Запис `health := 160` оголошує змінну того самого статичного типу, що й `var health = 160`. Для зміни використовуйте `=`. Якщо переприсвоєння не потрібне, обирайте `let`."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Return and swap values",
+      "Возврат и обмен значениями",
+      "Повернення й обмін значеннями"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`return a, b` returns a tuple. For `x, y = y, x` both values are evaluated before either variable changes. Use `_` to discard a position. Each name on the left of `:=` must be new in that scope.",
+      "Запись `return a, b` возвращает кортеж. При `x, y = y, x` оба значения вычисляются до присваивания. Ненужное значение можно пропустить через `_`. Все имена слева от `:=` должны быть новыми в текущей области видимости.",
+      "Запис `return a, b` повертає кортеж. У виразі `x, y = y, x` обидва значення обчислюються до присвоєння. Непотрібне значення можна пропустити через `_`. Усі імена ліворуч від `:=` мають бути новими в поточній області видимості."
+     ]
+    ],
+    [
+     "code",
+     "pairs.cel",
+     "// Return two values, then swap them without a temporary variable.\nfunc bounds(a: int, b: int):\n    return a if a < b else b, b if a < b else a\n\nlow, high := bounds(42, 7)\nprint(low, high)\nlow, high = high, low\nprint(low, high)",
+     "7 42\n42 7"
+    ],
+    [
+     "h",
+     [
+      "repeat · loop",
+      "repeat · loop",
+      "repeat · loop"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`repeat n as i` evaluates the count once. The read-only index starts at zero. A nonpositive count skips the block. Omit `as i` when you do not need an index. Use `loop` with `break` when the number of iterations is unknown.",
+      "Цикл `repeat n as i` вычисляет число повторений один раз. Индекс доступен только для чтения и начинается с нуля. При n ≤ 0 блок пропускается. Можно опустить `as i`. Если число повторений неизвестно, используйте `loop` с `break`.",
+      "Цикл `repeat n as i` обчислює кількість повторень один раз. Індекс доступний лише для читання й починається з нуля. За n ≤ 0 блок пропускається. Можна опустити `as i`. Коли кількість повторень невідома, використовуйте `loop` з `break`."
+     ]
+    ],
+    [
+     "h",
+     [
+      "Percentages and conditions",
+      "Проценты и условия",
+      "Відсотки й умови"
+     ]
+    ],
+    [
+     "p",
+     [
+      "`25%` is a float literal equal to `0.25`. A following divisor means remainder, as in `7%2` and `7%-2`. Write `(25%) + (10%)` to avoid ambiguity with signed divisors. The expression `a if condition else b` evaluates only the chosen branch.",
+      "Литерал `25%` имеет тип float и равен `0.25`. Если дальше идёт делитель, как в `7%2` или `7%-2`, вычисляется остаток. Пишите `(25%) + (10%)`, чтобы избежать неоднозначности со знаком делителя. В выражении `a if condition else b` вычисляется только выбранная ветвь.",
+      "Літерал `25%` має тип float і дорівнює `0.25`. Якщо далі йде дільник, як у `7%2` або `7%-2`, обчислюється остача. Пишіть `(25%) + (10%)`, щоб уникнути неоднозначності зі знаком дільника. Вираз `a if condition else b` обчислює лише вибрану гілку."
+     ]
+    ],
+    [
+     "code",
+     "rounds.cel",
+     "// A percent literal is a float. Modulo still works between operands.\nhealth := 160\nrepeat 3 as round:\n    let damage = health * 25%\n    let phase = \"even\" if round % 2 == 0 else \"odd\"\n    print(\"Round {round + 1} ({phase}) • {damage:.1f} damage\")\n    health -= 20\n\nrepeat 2:\n    print(\"Ready!\")\n\nloop:\n    health += 10\n    if health >= 130:\n        break\nprint(health)",
+     "Round 1 (even) • 40.0 damage\nRound 2 (odd) • 35.0 damage\nRound 3 (even) • 30.0 damage\nReady!\nReady!\n130"
+    ]
+   ]
+  },
+  "testing": {
+   "title": [
+    "Testing with assert",
+    "Тесты и assert",
+    "Тести й assert"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Open `testing.cel` in Studio. Run the file normally to see the score. Click ▶ beside a test to run that case or press ⇧⌘T to test the active file, including unsaved edits.",
+      "Откройте `testing.cel` в Studio. Обычный запуск покажет счёт. Нажмите ▶ у теста для отдельного запуска или ⇧⌘T для проверки всего активного файла с несохранёнными изменениями.",
+      "Відкрийте `testing.cel` у Studio. Звичайний запуск покаже рахунок. Натисніть ▶ біля тесту для окремого запуску або ⇧⌘T для перевірки всього активного файлу з незбереженими змінами."
+     ]
+    ],
+    [
+     "h",
+     [
+      "test · assert",
+      "test · assert",
+      "test · assert"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Each top-level test needs a unique name within its file. An assertion requires a bool. Try changing 6 to 7 and click the E0501 diagnostic to locate the failure.",
+      "Каждому тесту на верхнем уровне нужно уникальное в файле имя. Оператор assert принимает bool. Замените 6 на 7 и нажмите на ошибку E0501 для перехода к проверке.",
+      "Кожному тесту на верхньому рівні потрібна унікальна в межах файлу назва. Оператор assert приймає bool. Замініть 6 на 7 і натисніть на помилку E0501 для переходу до перевірки."
+     ]
+    ],
+    [
+     "code",
+     "testing.cel",
+     "// Use the triangle beside a test, or run celer test testing.cel.\nfunc score(hits: int) -> int:\n    total := 0\n    repeat hits as i:\n        total += i + 1\n    return total\n\ntest \"No hits\":\n    assert score(0) == 0\n\ntest \"Three hits\":\n    assert score(3) == 6\n\nfunc main():\n    print(\"Score:\", score(3))",
+     "Score: 6"
+    ],
+    [
+     "h",
+     [
+      "Command line",
+      "Командная строка",
+      "Командний рядок"
+     ]
+    ],
+    [
+     "p",
+     [
+      "From the examples directory, run the file, the case declared on line 8 or all test files under this directory. Failures produce a nonzero exit code.",
+      "Из каталога примеров можно запустить файл, один тест по строке объявления 8 или все тесты в каталоге и подкаталогах. При ошибке код завершения ненулевой.",
+      "З каталогу прикладів можна запустити файл, один тест за рядком оголошення 8 або всі тести в каталозі й підкаталогах. У разі помилки код завершення ненульовий."
+     ]
+    ],
+    [
+     "code",
+     "Terminal",
+     "celer test testing.cel\nceler test testing.cel --line 8\nceler test",
+     ""
+    ],
+    [
+     "note",
+     [
+      "Test builds skip `func main()`. Top-level statements run once per case in a fresh process. Keep interactive code in main. Ordinary builds check test bodies and omit their code. Assertions outside tests remain active.",
+      "При тестировании `func main()` пропускается. Команды верхнего уровня выполняются перед каждым тестом в отдельном процессе. Интерактивный код помещайте в main. Обычная сборка проверяет тесты и исключает их код. Проверки assert вне тестов остаются активными.",
+      "Під час тестування `func main()` пропускається. Команди верхнього рівня виконуються перед кожним тестом в окремому процесі. Інтерактивний код розміщуйте в main. Звичайна збірка перевіряє тести й вилучає їхній код. Перевірки assert поза тестами залишаються активними."
+     ]
+    ]
+   ]
+  },
   "numbers": {
    "title": [
     "Arithmetic & logic",
@@ -2549,5 +2697,5 @@ const DOCS={
    "Model  ·  x:float, y:float, z:float, scale:float, rx:float, ry:float, rz:float, visible:bool, opacity:float"
   ]
  },
- "version": "0.0.9.4"
+ "version": "0.1.0"
 };

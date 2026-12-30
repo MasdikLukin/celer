@@ -1,0 +1,16 @@
+// A percent literal is a float. Modulo still works between operands.
+health := 160
+repeat 3 as round:
+    let damage = health * 25%
+    let phase = "even" if round % 2 == 0 else "odd"
+    print("Round {round + 1} ({phase}) • {damage:.1f} damage")
+    health -= 20
+
+repeat 2:
+    print("Ready!")
+
+loop:
+    health += 10
+    if health >= 130:
+        break
+print(health)

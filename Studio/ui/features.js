@@ -174,7 +174,7 @@ function initFeatures(){
   $('minimap').hidden=!$('map').checked
   for(const c of views()){
    c.setOption('lineWrapping',$('wrap').checked)
-   c.setOption('gutters',$('fold').checked?['CodeMirror-linenumbers','CodeMirror-foldgutter']:['CodeMirror-linenumbers'])
+   c.setOption('gutters',$('fold').checked?['testGutter','CodeMirror-linenumbers','CodeMirror-foldgutter']:['testGutter','CodeMirror-linenumbers'])
    if(!$('fold').checked&&c.getOption('foldGutter'))c.execCommand('unfoldAll')
    c.setOption('foldGutter',$('fold').checked)
    c.setOption('highlightSelectionMatches',$('matches').checked?{minChars:1,delay:65,wordsOnly:true}:false)

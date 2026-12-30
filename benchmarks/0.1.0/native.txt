@@ -1,0 +1,4 @@
+repeat 499999500000 same __text
+append 100000 same __text
+swap 9 3 same __text
+tests 123 same __text

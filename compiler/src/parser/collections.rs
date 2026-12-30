@@ -149,6 +149,20 @@ impl<'a> Parser<'a> {
                 args.push(self.typed_expr(hint.get(args.len()).copied(), depth + 1)?)
             }
         }
+        self.tuple_value(args)
+    }
+    pub(super) fn values(&mut self) -> Result<Value, String> {
+        let first = self.expr(0, 0)?;
+        if self.peek() != ',' {
+            return Ok(first);
+        }
+        let mut args = vec![first];
+        while self.eat(',') {
+            args.push(self.expr(0, 0)?)
+        }
+        self.tuple_value(args)
+    }
+    fn tuple_value(&self, args: Vec<Value>) -> Result<Value, String> {
         let ty = self.compound(Tuple(args.iter().map(|v| v.ty).collect()))?;
         let items = args.iter().map(Value::emit).collect::<Vec<_>>().join(",");
         Ok(Value::runtime(
@@ -564,48 +578,115 @@ impl<'a> Parser<'a> {
         first: String,
         depth: u32,
         line: usize,
-        mutable: bool,
+        op: &str,
     ) -> Result<(), String> {
+        let assign = op == "=";
+        let mutable = op != "let";
         let mut names = vec![first];
         while self.eat(',') {
-            names.push(if depth == 0 {
+            names.push(if assign {
+                self.reference()?
+            } else if depth == 0 {
                 self.declared()?
             } else {
                 self.name()?
             });
             self.space()
         }
+        if op == ":=" {
+            self.expect(':')?;
+        }
         self.expect('=')?;
-        let value = self.expr(0, 0)?;
         let n = names.len();
-        let (types, tuple) = match value.ty.group() {
-            Some(Tuple(ts)) if ts.len() == n => (ts, true),
-            Some(Array(t, len)) if len == n => (vec![t; n], false),
-            Some(List(t)) => (vec![t; n], false),
-            _ => {
-                return Err(
-                    self.error("Для распаковки нужен кортеж, список или массив подходящей длины")
-                )
-            }
-        };
+        let value = self.expr(0, 0)?;
         self.dynamic = true;
-        writeln!(self.cpp,"auto unpack{line}={};if(unpack{line}.size()!={n})fail(\"ValueError: длина при распаковке\");",value.emit()).unwrap();
-        for (i, (name, ty)) in names.into_iter().zip(types).enumerate() {
+        let values = if self.peek() == ',' {
+            // Snapshot every RHS in source order before touching any target.
+            // Scalar swaps need neither a tuple object nor the collection runtime.
+            let mut items = vec![value];
+            while self.eat(',') {
+                items.push(self.expr(0, 0)?)
+            }
+            if items.len() != n {
+                return Err(self.error("Неверное число значений при распаковке"));
+            }
+            for (i, item) in items.iter_mut().enumerate() {
+                if item.code.is_some() {
+                    let temp = format!("part{line}_{i}");
+                    writeln!(self.cpp, "auto {temp}={};", item.emit()).unwrap();
+                    *item = Value::runtime(item.ty, temp);
+                }
+            }
+            items
+        } else {
+            let (types, tuple) = match value.ty.group() {
+                Some(Tuple(ts)) if ts.len() == n => (ts, true),
+                Some(Array(t, len)) if len == n => (vec![t; n], false),
+                Some(List(t)) => (vec![t; n], false),
+                _ => {
+                    return Err(self
+                        .error("Для распаковки нужен кортеж, список или массив подходящей длины"))
+                }
+            };
+            writeln!(self.cpp, "auto unpack{line}={};", value.emit()).unwrap();
+            if matches!(value.ty.group(), Some(List(_))) {
+                writeln!(
+                    self.cpp,
+                    r#"if(unpack{line}.size()!={n})fail("ValueError: длина при распаковке");"#
+                )
+                .unwrap();
+            }
+            types
+                .into_iter()
+                .enumerate()
+                .map(|(i, ty)| {
+                    let get = if tuple {
+                        format!("get<{i}>()")
+                    } else {
+                        format!("at({i})")
+                    };
+                    Value::runtime(ty, format!("unpack{line}.{get}"))
+                })
+                .collect()
+        };
+        let mut seen = HashSet::new();
+        for (i, (name, value)) in names.into_iter().zip(values).enumerate() {
             if name == "_" {
                 continue;
             }
+            let ty = value.ty;
+            let slot = format!("v{line}_{i}");
+            let read = value.emit();
+            if assign {
+                if !seen.insert(name.clone()) {
+                    return Err(self.error("Повторное имя при распаковке"));
+                }
+                let b = self
+                    .env
+                    .get(&name)
+                    .ok_or_else(|| self.error(&format!("Неизвестное имя {name}")))?;
+                if !b.mutable {
+                    return Err(self.error(&format!("Нельзя изменить {name}")));
+                }
+                let rhs = value.cast(b.ty).map_err(|e| self.error(&e))?;
+                writeln!(self.cpp, "{}={};", b.slot, rhs.emit()).unwrap();
+                if b.depth == 0 && !self.functions.is_empty() {
+                    writeln!(self.cpp, "ready{}=true;", b.slot).unwrap()
+                }
+                self.env.get_mut(&name).unwrap().value = Some(rhs);
+                continue;
+            }
             if reserved(&name)
+                || name == "self"
+                || self.records.contains_key(&name)
                 || self.env.get(&name).is_some_and(|b| b.depth == depth)
                 || self.overloads.contains_key(&name)
             {
                 return Err(self.error("Недопустимое имя при распаковке"));
             }
-            let slot = format!("v{line}_{i}");
-            let read = if tuple {
-                format!("get<{i}>()")
-            } else {
-                format!("at({i})")
-            };
+            if self.env.contains_key(&name) {
+                self.warning(&name)
+            }
             if depth == 0 && !self.functions.is_empty() {
                 writeln!(
                     self.globals,
@@ -613,7 +694,7 @@ impl<'a> Parser<'a> {
                     ty.native()
                 )
                 .unwrap();
-                writeln!(self.cpp, "{slot}=unpack{line}.{read};ready{slot}=true;").unwrap();
+                writeln!(self.cpp, "{slot}={read};ready{slot}=true;").unwrap();
             } else if let Some(post) = self
                 .loops
                 .last_mut()
@@ -621,9 +702,9 @@ impl<'a> Parser<'a> {
                 .filter(|p| p.depth == depth)
             {
                 writeln!(post.declarations, "{} {slot};", ty.native()).unwrap();
-                writeln!(self.cpp, "{slot}=unpack{line}.{read};").unwrap();
+                writeln!(self.cpp, "{slot}={read};").unwrap();
             } else {
-                writeln!(self.cpp, "auto {slot}=unpack{line}.{read};").unwrap()
+                writeln!(self.cpp, "auto {slot}={read};").unwrap()
             }
             (self.report)(line, &name, ty);
             self.env.insert(

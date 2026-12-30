@@ -59,7 +59,7 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
     menu("Файл",[("Проекты…","P","home"),("Новый проект…","N","wizard"),("Новый файл","n","new"),("Открыть файл…","o","open"),("Открыть папку…","O","folder"),("Сохранить","s","save"),("Сохранить как…","S","as"),("Экспорт проекта…","","export"),("Закрыть вкладку","w","close")])
     menu("Правка",[("Отменить","z","undo"),("Повторить","Z","redo"),("Вырезать","x","cut:"),("Скопировать","c","copy:"),("Вставить","v","paste:"),("Выделить всё","a","selectAll:"),("Найти","f","find"),("Комментарий","/","comment")])
     menu("Навигация",[("Поиск везде","","everywhere"),("Найти файл…","p","quick"),("Недавние файлы","e","recent"),("Поиск по проекту","F","global"),("Найти и заменить","r","replace"),("К объявлению","","definition"),("Назад","[","back"),("Вперёд","]","forward"),("Быстрое исправление","","fix")])
-    menu("Запуск",[("Запустить файл","\r","run")])
+    menu("Запуск",[("Запустить файл","\r","run"),("Запустить тесты файла","T","tests")])
     menu("Вид",[("Настройки…",",","prefs"),("Разделить редактор","E","split"),("Режим Zen","J","zen"),("Проект","b","side"),("Структура","j","outline"),("Увеличить","=","plus"),("Уменьшить","-","minus"),("Исходный размер","0","reset")])
     menu("Справка",[("Celer Docs","","docs"),("Контекстная справка","\u{F704}","contextHelp")])
     app.mainMenu=bar
@@ -233,7 +233,7 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
                     if let url=job.exported {NSWorkspace.shared.activateFileViewerSelecting([url])}
                 }
             }
-        case "run":
+        case "run","tests":
             guard runner==nil, let source=args["text"], let name=args["name"] else{return}
             let origin=files[id], edits=moduleEdits(args)
             let job=Runner()
@@ -242,7 +242,7 @@ class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessage
                 DispatchQueue.main.async { self?.send("prompt",text) }
             }
             DispatchQueue.global(qos:.userInitiated).async {
-                let (status,output)=job.run(source,name:name,origin:origin,edits:edits)
+                let (status,output)=job.run(source,name:name,origin:origin,edits:edits,testLine:cmd=="tests" ? Int(args["line"] ?? "") ?? 0 : nil)
                 DispatchQueue.main.async {
                     self.runner=nil
                     if !job.buildFailed {self.scan(onlyChanges:true)}

@@ -1,0 +1,15 @@
+// Use the triangle beside a test, or run celer test testing.cel.
+func score(hits: int) -> int:
+    total := 0
+    repeat hits as i:
+        total += i + 1
+    return total
+
+test "No hits":
+    assert score(0) == 0
+
+test "Three hits":
+    assert score(3) == 6
+
+func main():
+    print("Score:", score(3))

@@ -39,3 +39,7 @@ footer{height:30px;padding:0 20px 0 51px;gap:21px;color:#a5a6bb;font-size:12px}f
 .exportActions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .exportActions button{padding:0 14px}
 .exportActions button[type=submit]{background:#b99bff;color:#191727;font-weight:600}
+
+.testGutter{width:15px}
+button.testCase{color:#80e4bc;font-size:12px;line-height:inherit;width:16px;min-width:16px;height:auto;padding:0;cursor:pointer}
+button.testCase:hover{color:white;background:#338060}

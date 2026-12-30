@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 #[derive(Debug)]
 pub struct Program {
+    pub tests: Vec<(usize, String)>,
     pub prints: Vec<Print>,
     pub native: Option<String>,
     pub globals: String,
@@ -61,6 +62,9 @@ fn reserved(name: &str) -> bool {
             | "while"
             | "do"
             | "loop"
+            | "repeat"
+            | "test"
+            | "assert"
             | "pass"
             | "break"
             | "continue"
@@ -96,6 +100,10 @@ struct Growth {
 const BLOCK_OPEN: &str = "{\n";
 const BLOCK_CLOSE: &str = "}\n";
 struct Parser<'a> {
+    tests: Vec<(usize, String)>,
+    test_code: String,
+    testing: bool,
+    has_shorthand: bool,
     functions: Vec<Function>,
     overloads: HashMap<String, Vec<usize>>,
     definitions: HashMap<usize, usize>,
@@ -231,7 +239,37 @@ impl Parser<'_> {
             }
             s.push(self.next().unwrap());
         }
-        Value::number(&s).map_err(|e| self.error(&e))
+        let mut value = Value::number(&s).map_err(|e| self.error(&e))?;
+        // Preserve modulo whenever the next token can start a divisor (including -x).
+        if self.peek() == '%' {
+            let mut rest = self
+                .chars
+                .clone()
+                .skip(1)
+                .skip_while(|c| matches!(c, ' ' | '\t' | '\r'))
+                .peekable();
+            let suffix = match rest.peek().copied() {
+                None
+                | Some('\n' | ',' | ')' | ']' | '}' | ':' | '*' | '/' | '<' | '>' | '=' | '!') => {
+                    true
+                }
+                Some(ch) if ch.is_alphabetic() => matches!(
+                    rest.take_while(|c| ident_char(*c))
+                        .collect::<String>()
+                        .as_str(),
+                    "if" | "else" | "and" | "or"
+                ),
+                _ => false,
+            };
+            if suffix {
+                self.next();
+                value = value
+                    .binary("/", &Value::number("100")?)
+                    .map_err(|e| self.error(&e))?;
+                value.percent = true;
+            }
+        }
+        Ok(value)
     }
     fn atom(&mut self, depth: u32) -> Result<Value, String> {
         self.space();
@@ -552,7 +590,10 @@ impl Parser<'_> {
             self.lazy += 1;
             let no = self.expr(0, depth + 1)?;
             self.lazy -= 1;
-            let no = no.cast(yes.ty).map_err(|e| self.error(&e))?;
+            let (yes, no) = match no.cast(yes.ty) {
+                Ok(other) => (yes, other),
+                Err(e) => (yes.cast(no.ty).map_err(|_| self.error(&e))?, no),
+            };
             if let Some(test) = cond.truth() {
                 return Ok(if test { yes } else { no });
             }
@@ -624,6 +665,33 @@ impl Parser<'_> {
         }
         Ok(lhs)
     }
+    // Probe only a declaration prefix, without consuming a qualified name.
+    fn shorthand(&self) -> bool {
+        if !self.has_shorthand {
+            return false;
+        }
+        let mut it = self.chars.clone();
+        loop {
+            if !it.next().is_some_and(|c| c == '_' || c.is_alphabetic()) {
+                return false;
+            }
+            while it.peek().is_some_and(|c| ident_char(*c)) {
+                it.next();
+            }
+            while matches!(it.peek(), Some(' ' | '\t')) {
+                it.next();
+            }
+            match it.next() {
+                Some(':') => return it.next() == Some('='),
+                Some(',') => {
+                    while matches!(it.peek(), Some(' ' | '\t')) {
+                        it.next();
+                    }
+                }
+                _ => return false,
+            }
+        }
+    }
     fn statement(&mut self, head: String, depth: u32) -> Result<(), String> {
         self.space();
         let line = self.line;
@@ -641,6 +709,7 @@ impl Parser<'_> {
                 self.emit_return(v)?;
                 self.exits = true;
             }
+            _ if self.peek() == ',' && !reserved(&head) => self.unpack(head, depth, line, "=")?,
             _ if self.peek() == '.'
                 && self
                     .env
@@ -690,7 +759,7 @@ impl Parser<'_> {
                 self.cpp.push_str("std::putchar('\\n');}\n");
                 self.prints.push(Print(values.join(" ")));
             }
-            "var" | "let" | "const" => {
+            "var" | "let" | "const" | ":=" => {
                 let name = if depth == 0 {
                     self.declared()?
                 } else {
@@ -698,7 +767,7 @@ impl Parser<'_> {
                 };
                 self.space();
                 if self.peek() == ',' && head != "const" {
-                    self.unpack(name, depth, line, head == "var")?;
+                    self.unpack(name, depth, line, &head)?;
                     return self.advance(true);
                 }
                 if reserved(&name) || name == "self" || self.records.contains_key(&name) {
@@ -712,7 +781,10 @@ impl Parser<'_> {
                 if self.env.contains_key(&name) {
                     self.warning(&name)
                 }
-                let explicit = if self.eat(':') {
+                let explicit = if head == ":=" {
+                    self.expect(':')?;
+                    None
+                } else if self.eat(':') {
                     Some(self.type_name(0)?)
                 } else {
                     None
@@ -780,7 +852,7 @@ impl Parser<'_> {
                         slot,
                         ty,
                         value,
-                        mutable: head == "var",
+                        mutable: head != "let" && head != "const",
                     },
                 );
             }
@@ -1120,6 +1192,35 @@ impl Parser<'_> {
         let n = self.line;
         let mut iteration = None;
         match kind {
+            "repeat" => {
+                let count = self.typed_expr(Some(Type::I(64)), 0)?;
+                iteration = Some(Source::Range(
+                    format!("Range{{0,{},1,false}}", count.emit()),
+                    true,
+                ));
+                if self.token("as") {
+                    let name = self.name()?;
+                    if reserved(&name) || name == "self" {
+                        return Err(self.error("Зарезервированное имя"));
+                    }
+                    if self.env.contains_key(&name) {
+                        self.warning(&name)
+                    }
+                    let slot = format!("v{n}");
+                    let ty = Type::I(64);
+                    (self.report)(n, &name, ty);
+                    self.env.insert(
+                        name,
+                        Binding {
+                            depth: depth + 1,
+                            ty,
+                            mutable: false,
+                            value: Some(Value::runtime(ty, slot.clone())),
+                            slot,
+                        },
+                    );
+                }
+            }
             "for" => {
                 let name = self.name()?;
                 self.space();
@@ -1201,6 +1302,43 @@ impl Parser<'_> {
         self.exits = false;
         Ok(())
     }
+    // Check tests in every mode. Only test builds retain their native code.
+    fn test_block(&mut self) -> Result<(), String> {
+        let line = self.line;
+        let local = line > self.modules.map_or(0, modules::Modules::offset);
+        let title = self.string(0, true)?;
+        let name = title.show();
+        if name.trim().is_empty() || name.contains(['\n', '\r']) {
+            return Err(self.error("Expected a nonempty test name"));
+        }
+        if local && self.tests.iter().any(|(_, other)| other == &name) {
+            return Err(self.error("Duplicate test name"));
+        }
+        let outer = self.env.clone();
+        let dynamic = self.dynamic;
+        let prints = self.prints.len();
+        let start = self.cpp.len();
+        self.dynamic = true;
+        self.suite(0, 0)?;
+        self.env = outer;
+        self.dynamic = dynamic;
+        self.exits = false;
+        self.prints.truncate(prints);
+        if local {
+            let number = line - self.modules.map_or(0, modules::Modules::offset);
+            self.tests.push((number, name));
+            if self.testing {
+                writeln!(
+                    self.test_code,
+                    "if(argc==2 && std::atoi(argv[1])=={number}){}",
+                    &self.cpp[start..]
+                )
+                .unwrap();
+            }
+        }
+        self.cpp.truncate(start);
+        Ok(())
+    }
     fn block(&mut self, indent: usize, depth: u32) -> Result<(), String> {
         if depth > 64 {
             return Err(self.error("Слишком глубокая вложенность блоков"));
@@ -1216,11 +1354,15 @@ impl Parser<'_> {
             }
             exited |= self.exits;
             self.exits = false;
-            let head = self.reference()?;
+            let head = if self.shorthand() {
+                ":=".to_owned()
+            } else {
+                self.reference()?
+            };
             if depth == 0
                 && self.entry.is_some()
                 && self.scope().is_none_or(|s| s.prefix.is_empty())
-                && !matches!(head.as_str(), "func" | "const" | "struct" | "enum")
+                && !matches!(head.as_str(), "test" | "func" | "const" | "struct" | "enum")
             {
                 return Err(self.error("Нельзя совмещать main с исполняемым кодом верхнего уровня"));
             }
@@ -1240,7 +1382,7 @@ impl Parser<'_> {
                     self.definition()?;
                     continue;
                 }
-                "if" | "while" | "for" | "loop" | "do" => {
+                "if" | "while" | "for" | "repeat" | "loop" | "do" => {
                     self.dynamic = true;
                     if head == "if" {
                         self.branch(indent, depth)?
@@ -1248,6 +1390,31 @@ impl Parser<'_> {
                         self.repetition(&head, indent, depth)?
                     }
                     continue;
+                }
+                "test" => {
+                    if depth != 0 {
+                        return Err(self.error("test requires module scope"));
+                    }
+                    self.test_block()?;
+                    continue;
+                }
+                "assert" => {
+                    let position = format!("{}:1", self.line);
+                    let location = self
+                        .modules
+                        .map_or_else(|| position.clone(), |m| m.location(&position, false));
+                    // Module paths can contain quotes. Encode every source byte.
+                    let label = location
+                        .bytes()
+                        .map(|b| format!("\\x{b:02x}"))
+                        .collect::<String>();
+                    let condition = self.condition()?;
+                    self.dynamic = true;
+                    writeln!(
+                        self.cpp,
+                        r#"if(!({condition}))fail("{label}: E0501 · Assertion failed");"#
+                    )
+                    .unwrap();
                 }
                 "pass" => {}
                 "break" | "continue" => {
@@ -1290,8 +1457,14 @@ impl Parser<'_> {
     fn program(mut self) -> Result<Program, String> {
         self.advance(false)?;
         self.block(0, 0)?;
+        if self.testing {
+            self.entry = None;
+            self.dynamic = true;
+            self.cpp.push_str(&self.test_code);
+        }
         self.finish();
         Ok(Program {
+            tests: self.tests,
             globals: self.globals,
             warnings: self.warnings,
             calls: self.calls,
@@ -1303,16 +1476,34 @@ impl Parser<'_> {
 fn ident_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
+// Reuse the lexer to ignore test-like lines inside comments and long strings.
+pub fn contains_tests(source: &str) -> Result<bool, String> {
+    if !source.contains("test") {
+        return Ok(false);
+    }
+    let mut scan = Parser::new(source, &|_, _, _| {});
+    scan.advance(false)?;
+    while let Some(indent) = scan.indent {
+        if indent == 0 && scan.token("test") {
+            return Ok(true);
+        }
+        scan.skip_line()?;
+    }
+    Ok(false)
+}
 #[cfg(test)]
 pub fn parse(source: &str) -> Result<Program, String> {
-    analyze(source, None, &|_, _, _| {})
+    analyze(source, None, false, &|_, _, _| {})
 }
 pub fn analyze(
     source: &str,
     modules: Option<&modules::Modules>,
+    testing: bool,
     report: &dyn Fn(usize, &str, Type),
 ) -> Result<Program, String> {
     let mut parser = Parser::new(source, report);
+    parser.testing = testing;
+    parser.has_shorthand = source.contains(":=");
     parser.modules = modules.filter(|m| !m.scopes.is_empty());
     if let Some(m) = modules {
         for (module, &id) in &m.io {
@@ -1337,6 +1528,10 @@ pub fn analyze(
 impl<'a> Parser<'a> {
     fn new(source: &'a str, report: &'a dyn Fn(usize, &str, Type)) -> Self {
         Parser {
+            tests: vec![],
+            test_code: String::new(),
+            testing: false,
+            has_shorthand: false,
             modules: None,
             entry: None,
             functions: vec![],
