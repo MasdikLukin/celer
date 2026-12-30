@@ -53,6 +53,9 @@ impl Type {
     }
     pub fn native(self) -> String {
         if let Named(id) = self {
+            if let Some(n) = crate::math::name(self) {
+                return crate::math::native(&n);
+            }
             return format!("cel_type{id}");
         }
         if let Group(id) = self {
@@ -282,6 +285,9 @@ impl Value {
             };
             return Ok(Self::runtime(to, format!("{}{{{x}}}", to.native())));
         }
+        if let Some(v) = crate::math::cast(self, to) {
+            return v;
+        }
         if to == Any && !matches!(self.ty, Group(_) | Named(_)) {
             return Ok(Self::runtime(Any, format!("cel_any({})", self.emit())));
         }
@@ -335,6 +341,18 @@ impl Value {
         Ok(val)
     }
     pub fn unary(mut self, negative: bool) -> Res {
+        if let Some(n) = crate::math::name(self.ty) {
+            if crate::math::builtin(&n) && n.contains("vec") {
+                return Ok(if negative {
+                    Self::runtime(self.ty, format!("(-{})", self.emit()))
+                } else {
+                    self
+                });
+            }
+            if crate::math::unit(&n).is_some() {
+                return self.binary("*", &Value::number(if negative { "-1" } else { "1" })?);
+            }
+        }
         if self.code.is_some() && negative && matches!(self.ty, I(_) | F(_)) {
             return Ok(Self::runtime(
                 self.ty,
@@ -352,6 +370,9 @@ impl Value {
         Ok(v)
     }
     pub fn binary(&self, op: &str, r: &Self) -> Res {
+        if crate::math::name(self.ty).is_some() || crate::math::name(r.ty).is_some() {
+            return crate::math::binary(self, op, r);
+        }
         let constant = self.constant && r.constant;
         if let (Text(a), Text(b), Str, Str, "+") = (&self.data, &r.data, self.ty, r.ty, op) {
             if self.code.is_some() || r.code.is_some() {

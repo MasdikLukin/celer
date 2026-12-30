@@ -74,7 +74,7 @@ function home(){
  <a href="${url('functions')}">${t('Explore functions|Подробнее о функциях|Докладніше про функції')} →</a></div>
  ${snippet('main.cel','func square(x: int) = x * x\n\nfor i in 1..=3:\n    print("{i}² = {square(i)}")','1² = 1\n2² = 4\n3² = 9')}</section>
  <h2>${t('Where Celer is going|Куда движется Celer|Куди рухається Celer')}</h2>
- <p>${t('Celer is experimental. The next milestone is a public preview. Classes, interfaces and better memory management follow on the roadmap.|Celer пока экспериментальный. Ближайшая цель — первый публичный выпуск. Дальше в планах классы, интерфейсы и развитие управления памятью.|Celer поки експериментальний. Найближча мета — перший публічний випуск. Далі у планах класи, інтерфейси й розвиток керування пам’яттю.')}</p>
+ <p>${t('Celer is experimental. The public preview is available on GitHub. Classes, interfaces and better memory management follow on the roadmap.|Celer пока экспериментальный. На GitHub доступна предварительная версия. Дальше в планах классы, интерфейсы и развитие управления памятью.|Celer поки експериментальний. На GitHub доступна попередня версія. Далі у планах класи, інтерфейси й розвиток керування пам’яттю.')}</p>
  <a href="${url('roadmap')}">${t(pages.roadmap.title)} →</a>`
 }
 const tables={
@@ -83,6 +83,7 @@ platforms:[['macOS · arm64','Mach-O · Metal'],['Windows · x86-64','EXE · Ope
 input:[['Press|Нажатие|Натискання','pressed("space")','mouse_pressed(0)'],['Hold|Удержание|Утримання','key("space")','mouse_down(0)'],['Release|Отпускание|Відпускання','released("space")','mouse_released(0)']],
 roadmap:[
  [version,'Current experimental build|Текущая экспериментальная сборка|Поточна експериментальна збірка'],
+ ['0.1.3','Native math and units|Нативная математика и единицы|Нативна математика й одиниці'],
  ['0.1.2','Pipelines, libraries and OpenGL|Конвейеры, библиотеки и OpenGL|Конвеєри, бібліотеки та OpenGL'],
  ['0.1.1','Optional values and error handling|Необязательные значения и обработка ошибок|Необов’язкові значення й обробка помилок'],
  ['0.1.0','Public preview on GitHub|Публичная версия на GitHub|Публічна версія на GitHub'],
@@ -111,7 +112,7 @@ function article(){
  const blocks=page.blocks.map((b,i)=>{
  const [k,v]=b,a=anchor(i)
  if(k==='h'){toc.push([a,t(v)]);return `<h2 id="${a}">${esc(t(v))}${hash(a)}</h2>`}
- if(k==='code')return snippet(...b.slice(1))
+ if(k==='code')return `<div id="${a}">${snippet(...b.slice(1))}</div>`
  if(k==='extra')return extra(v)
  if(k==='api')return `<div class="api">${entries(b).map((s,j)=>`<div id="${anchor(i,j)}"><code>${highlight(s)}</code>${hash(anchor(i,j))}</div>`).join('')}</div>`
  if(k==='note')return `<aside>${ic('info')}<div>${inline(v)}</div></aside>`

@@ -1,0 +1,13 @@
+// Spherical interpolation steers a satellite around a central cube.
+import canvas as c
+c.window("Quaternion orbit", 800, 520)
+let start = quat.euler(0deg, 0deg, 0deg)
+let end = quat.euler(45deg, 170deg, 0deg)
+while c.frame():
+    let t = ping_pong(c.time() * 0.4, 1)
+    let q = start.slerp(end, t)
+    c.clear()
+    c.camera(vec3(0, 3, 7), vec3.ZERO)
+    c.cube(vec3.ZERO, 1.4, 0x9066FF, t, t * 2)
+    c.cube(q.rotate(vec3(2, 0, 0)), 0.5, 0x67EBDD)
+c.close()

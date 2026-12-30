@@ -1,0 +1,18 @@
+// Deterministic sparks. Reuse the same position and velocity buffers.
+import canvas as c
+c.window("Sparks", 800, 500)
+var points: list[vec2] = []
+var speeds: list[vec2] = []
+let origin = vec2(400, 250)
+for i in range(600):
+    points.append(origin)
+    speeds.append(vec2(35 + i % 140, 0).rotated(float(i) * 2.4))
+let ink = color("#6DEBDD")
+while c.frame(0):
+    c.clear(0x101425)
+    let dt = c.delta()
+    for i in range(len(points)):
+        let p = points[i] + speeds[i] * dt
+        points[i] = origin if p.distance_to(origin) > 235 else p
+        c.circle(points[i], 2, ink)
+c.close()

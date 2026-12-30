@@ -1,0 +1,5 @@
+// Unit names survive arithmetic. Values convert when dimensions match.
+let speed = 100km / 2h
+let length = 10m + 5cm
+print(speed, length.to(cm))
+print((2GiB).to(MiB), (90deg).to(rad))

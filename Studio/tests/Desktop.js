@@ -12,13 +12,13 @@ app.whenReady().then(async()=>{
   }
   throw Error('Missing '+s)
  }
- await wait("document.querySelectorAll('#examples button').length===54")
+ await wait("document.querySelectorAll('#examples button').length===64")
  await js("post('sample','pipeline')")
  await wait("typeof active!=='undefined'&&active?.name==='pipeline.cel'")
  await js("receive('run')")
  await wait("!busy&&document.getElementById('output').textContent.includes('120')")
  await js("receive('bench')")
  await wait("!busy&&document.getElementById('output').textContent.includes('median')")
- console.log('Desktop: 54 examples, file loading, execution and benchmark passed')
+ console.log('Desktop: 64 examples, file loading, execution and benchmark passed')
  clearTimeout(timeout);app.exit(0)
 }).catch(e=>{console.error(e);app.exit(1)})

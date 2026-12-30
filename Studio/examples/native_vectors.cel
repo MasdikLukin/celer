@@ -1,0 +1,7 @@
+// One steering step with a speed limit.
+let start = vec2(4, 6)
+let goal = vec2(7, 10)
+let velocity = start.direction_to(goal) * 2
+print(start + velocity, start.distance_to(goal))
+let normal = vec3.RIGHT.cross(vec3.UP)
+print(normal, normal.xz, normal.zyx)

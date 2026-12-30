@@ -3,6 +3,7 @@ mod diagnostics;
 mod export;
 mod testing;
 use export::Target;
+mod math;
 mod parser;
 mod value;
 use std::{
@@ -145,7 +146,7 @@ fn run() -> Result<(), String> {
                 println!(
                     "{}\t{name}\t{}",
                     line - offset,
-                    parser::modules::clean(&ty.label())
+                    parser::modules::clean(&ty.label()).replace('@', "")
                 );
             }
         },
@@ -293,6 +294,11 @@ fn run() -> Result<(), String> {
         } else {
             ""
         };
+        let math_header = if code.contains("cel_nm::") || body.globals.contains("cel_nm::") {
+            include_str!("native_math.hpp")
+        } else {
+            ""
+        };
         let collections = stdlib
             || io
             || code.contains("cel_")
@@ -309,7 +315,8 @@ fn run() -> Result<(), String> {
             graphics || collections || code.contains("str") || body.globals.contains("str"),
         );
         let real = u8::from(
-            stdlib
+            !math_header.is_empty()
+                || stdlib
                 || graphics
                 || io
                 || [&code, &body.globals]
@@ -430,7 +437,7 @@ fn run() -> Result<(), String> {
         }
         let params = if testing { "int argc,char** argv" } else { "" };
         let file = format!(
-            "#include <string>\n#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{safety}\n{express}\n#include <optional>\n#define CELER_REGEX {regex}\n{extra}\n{header}\n{io_header}\n{}\n{startup}\nint main({params}){{{begin}{init}\n{}\n{finish}\n{end}}}",
+            "#include <string>\n#define CELER_TABLES {tables}\n#define CELER_TEXT {text}\n#define CELER_REAL {real}\n{}\n{}\n{}\n{math_header}\n{safety}\n{express}\n#include <optional>\n#define CELER_REGEX {regex}\n{extra}\n{header}\n{io_header}\n{}\n{startup}\nint main({params}){{{begin}{init}\n{}\n{finish}\n{end}}}",
             runtime,include_str!("text.hpp"),
             if collections {include_str!("collections.hpp")} else {""},
             body.globals,

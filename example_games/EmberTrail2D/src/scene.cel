@@ -31,4 +31,6 @@ func render():
     var bounce = 0.0
     if grounded:
         bounce = 1.5 * sin(elapsed * 5)
-    c.image(art.hare, x - scroll - 36 - face * 3, base - y - 72, 72, 72 + bounce, flip=face < 0)
+    let feet = vec2(x - scroll, base - y)
+    let anchor = vec2(36 + face * 3, 72)
+    c.image(art.hare, feet - anchor, 72, 72 + bounce, flip=face < 0)

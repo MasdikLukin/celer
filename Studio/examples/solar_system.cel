@@ -1,0 +1,13 @@
+// Circular orbits and a moon relative to its planet.
+import canvas as c
+c.window("Orbits", 800, 560)
+let sun = vec2(400, 280)
+while c.frame():
+    let t = c.time()
+    let planet = sun + vec2(180, 0).rotated(t * 0.6)
+    let moon = planet + vec2(38, 0).rotated(t * 3)
+    c.clear(0x101321)
+    c.circle(sun, 42, 0xFFBB55)
+    c.circle(planet, 17, 0x44CCEE)
+    c.circle(moon, 6, 0xDDDDFF)
+c.close()

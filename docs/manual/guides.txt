@@ -413,6 +413,62 @@ print(tags)
 tags.clear()
 print(len(tags))
 ~~~
+# native-math Native math|Нативная математика|Нативна математика
+Vectors store their components inline. Use vec2, vec3 or vec4 for floating point and ivec2, ivec3 or ivec4 for signed integers. The old std.vector module still works with lists.|Векторы хранят компоненты внутри значения. Для дробных координат используйте vec2, vec3, vec4, для целых — ivec2, ivec3, ivec4. Прежний модуль std.vector продолжает работать со списками.|Вектори зберігають компоненти всередині значення. Для дробових координат використовуйте vec2, vec3, vec4, для цілих — ivec2, ivec3, ivec4. Попередній модуль std.vector далі працює зі списками.
+= native_vectors
+Read any combination of up to four components, such as v.yx or v.xxx. Assign a single component of a mutable variable. Normalizing zero returns zero. UP means negative Y in 2D and positive Y in 3D. FORWARD is negative Z.|Читайте до четырёх компонентов в любом порядке, например v.yx и v.xxx. У изменяемой переменной можно записать одну компоненту. Нормализация нуля даёт ноль. UP указывает вдоль отрицательной Y в 2D и положительной Y в 3D. FORWARD направлен вдоль отрицательной Z.|Читайте до чотирьох компонентів у довільному порядку, наприклад v.yx і v.xxx. У змінної можна записати один компонент. Нормалізація нуля дає нуль. UP вказує на від’ємну Y у 2D та додатну Y у 3D. FORWARD спрямований уздовж від’ємної Z.
+~~~ Methods raw
+v.length()   v.length_squared()   v.dot(other)   v.distance_to(other)
+v.direction_to(target)   v.normalized()   v.limit_length(maximum)
+v.lerp(target, t)   v.move_towards(target, step)   v.reflect(unit_normal)
+v.angle_to(other)   v.clamp(low, high)   v.rotated(angle)
+v3.rotated(axis, angle)   v3.cross(other)
+~~~
+## Matrices and rotations|Матрицы и повороты|Матриці й обертання
+Use column vectors. Apply the rightmost matrix first. Unmarked angles are radians. Inverting a singular matrix raises a runtime error. Transform2D and Transform3D use homogeneous coordinates.|Используйте векторы-столбцы. Первой действует крайняя правая матрица. Углы без единиц задаются в радианах. Для вырожденной матрицы inverse вызывает ошибку выполнения. Transform2D и Transform3D используют однородные координаты.|Використовуйте вектори-стовпці. Першою діє крайня права матриця. Кути без одиниць задаються в радіанах. Для виродженої матриці inverse викликає помилку виконання. Transform2D і Transform3D використовують однорідні координати.
+= matrices
+~~~ API raw
+mat2.identity()   mat3.rotate(angle)   mat3.translate(offset)
+mat4.rotate_x(angle)   mat4.rotate_y(angle)   mat4.rotate_z(angle)
+mat4.perspective(fov, aspect, near, far)
+mat4.orthographic(left, right, bottom, top, near, far)
+mat4.look_at(eye, target, up)   mat4.scale(size)
+m.transposed()   m.inverse()   m.determinant()   m.transform(point)
+quat.euler(x, y, z)   quat.look_at(direction)   q.slerp(other, t)   q.rotate(v)
+~~~
+= cube3d
+## Color|Цвет|Колір
+Use #RRGGBB or #RRGGBBAA. The rgb and rgba constructors accept byte RGB channels. Alpha and the stored r, g, b, a fields use 0 to 1. Hue is in degrees. Saturation, lightness and value use 0 to 1.|Форматы цвета — #RRGGBB и #RRGGBBAA. В rgb и rgba задавайте RGB в байтах. Альфа и поля r, g, b, a лежат в диапазоне от 0 до 1. Тон задаётся в градусах, насыщенность, светлота и яркость — от 0 до 1.|Формати кольору — #RRGGBB і #RRGGBBAA. У rgb та rgba задавайте RGB у байтах. Альфа й поля r, g, b, a мають діапазон від 0 до 1. Тон задається в градусах, насиченість, світлота та яскравість — від 0 до 1.
+= palette
+## Geometry and Canvas|Геометрия и Canvas|Геометрія та Canvas
+Use import canvas as c to keep geometry names separate from drawing commands. A shape call on its own draws one frame. Assigning a circle creates a persistent object with a 2D position. Read the pointer with c.mouse_position().|Импортируйте canvas как c для разделения имён фигур и команд рисования. Отдельный вызов рисует фигуру на один кадр. Присваивание результата circle создаёт постоянный объект с двумерной позицией. Координаты мыши даёт c.mouse_position().|Імпортуйте canvas як c, щоб розділити імена фігур і команд малювання. Окремий виклик малює фігуру на один кадр. Присвоєння результату circle створює постійний об’єкт із двовимірною позицією. Координати миші дає c.mouse_position().
+~~~ API raw
+Rect(x,y,width,height)   Circle(center,radius)
+AABB(low,high)   Sphere(center,radius)
+shape.contains(point)   shape.intersects(same_kind)
+Ray(origin,direction).at(t)   Plane(normal,offset).distance_to(point)
+clamp(x,lo,hi)   lerp(a,b,t)   inverse_lerp(a,b,x)   remap(x,a,b,c,d)
+smoothstep(a,b,x)   smooth_damp(a,b,time,dt)   move_towards(a,b,step)
+wrap(x,a,b)   ping_pong(x,length)   approximately(a,b,epsilon)
+PI   TAU   E   INF   NAN
+~~~
+= bouncing_balls
+= particles
+= solar_system
+# units Units and constrained numbers|Единицы и ограниченные числа|Одиниці та обмежені числа
+Write the unit next to the number. Addition converts the right operand to the unit on the left. The compiler rejects incompatible dimensions. Use .value to explicitly extract a float and .to(unit) to convert to a named unit.|Пишите единицу слитно с числом. При сложении правое значение приводится к единице слева. Компилятор отклоняет несовместимые размерности. Поле .value извлекает число float, метод .to(единица) выполняет перевод.|Пишіть одиницю разом із числом. Під час додавання праве значення переводиться в одиницю зліва. Компілятор відхиляє несумісні розмірності. Поле .value повертає число float, метод .to(одиниця) виконує перетворення.
+= units
+~~~ Units raw
+mm cm m km     ns us ms s min h     mg g kg t
+deg rad        B KB MB GB KiB MiB GiB
+Hz kHz MHz GHz     px
+~~~
+= simulation
+## Custom units and bounds|Свои единицы и границы|Власні одиниці та межі
+Declare units at the top level. Use a positive scale for related units. Bounds include both endpoints. Out-of-range literals fail at compile time. Dynamic values are checked when assigned.|Объявляйте единицы на верхнем уровне. Для связанных единиц задайте положительный масштаб. Обе границы включены. Литералы проверяются при компиляции, динамические значения — при присваивании.|Оголошуйте одиниці на верхньому рівні. Для пов’язаних одиниць задайте додатний масштаб. Обидві межі включені. Літерали перевіряються під час компіляції, динамічні значення — під час присвоєння.
+= health
+! Quantities use floating point. For exact accounting use integers in the smallest unit.|Величины используют числа с плавающей точкой. Для точного учёта используйте целые числа в минимальных единицах.|Величини використовують числа з рухомою комою. Для точного обліку використовуйте цілі числа в найменших одиницях.
+
 @ Standard library|Стандартная библиотека|Стандартна бібліотека
 # math std.math
 Import a module under a short name or import one function directly. Angles use radians.|Импортируйте модуль под коротким именем или отдельную функцию. Углы задаются в радианах.|Імпортуйте модуль під коротким іменем або окрему функцію. Кути задаються в радіанах.

@@ -391,6 +391,9 @@ impl Modules {
             }
             if file == Path::new("canvas") {
                 self.canvas = Some(id);
+                scope
+                    .exports
+                    .insert("mouse_position".into(), "mouse_position".into());
                 for row in CANVAS.lines() {
                     let name = row.split_once('(').unwrap().0;
                     if name.contains('.') {
@@ -633,6 +636,35 @@ impl Parser<'_> {
             } else {
                 return Ok(sym.clone());
             }
+        }
+        if crate::math::builtin(&n)
+            || crate::math::range(&n).is_some()
+            || matches!(
+                n.as_str(),
+                "unit"
+                    | "type"
+                    | "PI"
+                    | "E"
+                    | "TAU"
+                    | "NAN"
+                    | "INF"
+                    | "lerp"
+                    | "clamp"
+                    | "rgba"
+                    | "rgb"
+                    | "hsl"
+                    | "hsv"
+                    | "smoothstep"
+                    | "wrap"
+                    | "move_towards"
+                    | "smooth_damp"
+                    | "remap"
+                    | "inverse_lerp"
+                    | "ping_pong"
+                    | "approximately"
+            )
+        {
+            return Ok(n);
         }
         if !s.prefix.is_empty() && !matches!(n.as_str(), "Option" | "Result" | "Error") {
             return Ok(format!("{}{n}", s.prefix));

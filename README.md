@@ -3,6 +3,8 @@
 <p align="center"><strong>Simple by design. Fast by nature.</strong></p>
 <p align="center"><a href="#performance">Performance</a> · <a href="#quick-start">Quick start</a> · <a href="docs/Celer-Docs.zip">Offline manual</a> · <a href="#games">Games</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
+**10 million vector additions in 12.14 ms.** On Apple Silicon, switching from the list-based API in 0.1.2 to inline `vec2` values in 0.1.3 cut the median from 512.54 ms to 12.14 ms. [Compare all six workloads with Rust, C++ and Python](benchmarks/0.1.3/README.md).
+
 **One million integers in 5.09 ms.** Build a list, keep the even numbers, multiply each by ten and sum them. Celer compiles the entire chain into one native loop over the list.
 
 ```python
@@ -24,7 +26,9 @@ Just **33 microseconds** separated the two medians. Both include process startup
 
 Celer combines static typing, type inference and indentation-based syntax with native compilation. Start with one file, grow into modules, and build 2D or 3D games with the bundled Canvas library.
 
-**Developer preview · 0.1.2** — The language and APIs are evolving. The reference build environment is Apple Silicon macOS. Windows and Linux x86-64 previews include an Electron desktop host and Zig.
+**[Download Celer 0.1.3 and Studio](https://github.com/MasdikLukin/celer/releases/tag/v0.1.3)** · macOS arm64 · Windows x64 · Linux x64
+
+**Developer preview · 0.1.3** — The language and APIs are evolving. The reference build environment is Apple Silicon macOS. Windows and Linux x86-64 previews include an Electron desktop host and Zig.
 
 ![Celer Studio editing the Sky Relay game loop](docs/screenshots/studio.png)
 
@@ -56,6 +60,17 @@ target/release/celer build hello.cel
 ```
 
 Top-level statements run directly. You can also define `func main()`. The [compiler](docs/compiler.md) is written in Rust and uses Clang to turn generated C++17 or LLVM IR into native executables.
+
+## New in 0.1.3
+
+```python
+let start = vec2(4, 6)
+let goal = vec2(7, 10)
+print(start.move_towards(goal, 2))
+print(100km / 2h)
+```
+
+Explore [native vectors](Studio/examples/native_vectors.cel), [units](Studio/examples/units.cel), [quaternions](Studio/examples/cube3d.cel) and [particles](Studio/examples/particles.cel). See [release notes and limitations](docs/0.1.3.md).
 
 ## New in 0.1.2
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p target/v012
+mkdir -p target/v013
 export CELER_ZIG="$PWD/target/export-sdk/ziglang/zig" ZIG_GLOBAL_CACHE_DIR="$PWD/target/export-cache"
 export CARGO_PKG_VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
 OUT_DIR=$(cargo build --release --offline --message-format=json | python3 -c 'import json,sys;print([x["out_dir"] for x in map(json.loads,sys.stdin) if "out_dir" in x][0])')
@@ -10,7 +10,7 @@ for os in ${PLATFORMS:-linux windows}; do
  zig=x86_64-linux-gnu.2.31
  ext=""
  if [ "$os" = windows ]; then target=x86_64-pc-windows-gnu; zig=x86_64-windows-gnu; ext=.exe; fi
- dir="$PWD/target/v012"
+ dir="$PWD/target/v013"
  printf '#!/bin/bash\nexec "$CELER_ZIG" cc -target %s "$@"\n' "$zig" >"$dir/link-$os"
  if [ "$os" = windows ]; then cp scripts/zig-windows.sh "$dir/link-$os"; fi
  chmod +x "$dir/link-$os"

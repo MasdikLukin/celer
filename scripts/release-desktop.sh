@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-base=$PWD/target/v012
-out=$PWD/build/releases/0.1.2
+base=$PWD/target/v013
+out=$PWD/build/releases/0.1.3
 mkdir -p "$out"
 export COPYFILE_DISABLE=1
 for platform in "$@";do
@@ -13,7 +13,7 @@ for platform in "$@";do
  linux) kind=tar.gz;;
  *) exit 1;;
  esac
- name="Celer-0.1.2-$platform-$arch"
+ name="Celer-0.1.3-$platform-$arch"
  root=$(mktemp -d "$base/package-XXXXXXXX")
  d="$root/$name"
  mkdir -p "$d/licenses" "$d/games"

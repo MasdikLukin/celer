@@ -60,6 +60,12 @@ impl<'a> Parser<'a> {
         }) {
             return Ok(d.ty);
         }
+        if crate::math::builtin(&id)
+            || crate::math::unit(&id).is_some()
+            || crate::math::range(&id).is_some()
+        {
+            return Ok(crate::math::ty(&id));
+        }
         if id == "any" && depth > 0 {
             return Ok(Any);
         }
@@ -436,7 +442,12 @@ impl<'a> Parser<'a> {
         let direct = filter.is_empty()
             && matches!(src, Source::Range(..))
             && (matches!(element.ty, I(_) | U(_) | F(_))
-                || matches!(element.ty, Named(_)) && self.records[&element.ty.label()].plain());
+                || crate::math::name(element.ty).is_some()
+                || matches!(element.ty, Named(_))
+                    && self
+                        .records
+                        .get(&element.ty.label())
+                        .is_some_and(|r| r.plain()));
         let reserve = if !filter.is_empty() {
             String::new()
         } else if direct {

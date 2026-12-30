@@ -5,18 +5,19 @@ from game import x, y, z, yaw, stride, cameraY, elapsed, checkpoint, taken
 from std.math import sin, cos
 
 func island(p: Island, i: int):
+    let center = vec3(p.x, p.y, p.z)
     if i == 0 or i == 4 or i == 9:
-        c.mesh(art.harbor, p.x, p.y, p.z, sx=p.width, sz=p.depth)
+        c.mesh(art.harbor, center, sx=p.width, sz=p.depth)
         c.mesh(art.cedar, p.x - p.width / 2 + 0.7, p.y, p.z - p.depth / 2 + 0.7)
     else:
-        c.mesh(art.isle, p.x, p.y, p.z, sx=p.width, sz=p.depth)
+        c.mesh(art.isle, center, sx=p.width, sz=p.depth)
     if i == 4:
         if checkpoint == 4:
             c.mesh(art.saved, p.x + 1.85, p.y, p.z - 1)
         else:
             c.mesh(art.beacon, p.x + 1.85, p.y, p.z - 1)
     if i == 9:
-        c.mesh(art.gate, p.x, p.y, p.z)
+        c.mesh(art.gate, center)
     if i % 2 == 1 and i < 9 and not taken[i div 2]:
         let h = p.y + 1.12 + 0.16 * sin(elapsed * 3 + float(i))
         c.mesh(art.sunstone, p.x, h, p.z, ry=elapsed * 2)

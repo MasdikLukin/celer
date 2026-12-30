@@ -44,7 +44,7 @@
 GUI Application · скоро|GUI Application · coming soon|Графічна програма · незабаром
 Game · скоро|Game · coming soon|Гра · незабаром
 Компилятор|Compiler|Компілятор
-Celer 0.1.2 · встроенный|Celer 0.1.2 · bundled|Celer 0.1.2 · вбудований
+Celer 0.1.3 · встроенный|Celer 0.1.3 · bundled|Celer 0.1.3 · вбудований
 Добавить Hello World|Include Hello World|Додати Hello World
 Создать проект|Create Project|Створити проєкт
 Закреплённые|Pinned|Закріплені
@@ -218,7 +218,7 @@ Unicode, индексы, срезы и многострочный текст|Uni
 Нет точки входа. Проверьте [build] entry в celer.toml|No entry point. Check [build] entry in celer.toml|Немає точки входу. Перевірте [build] entry у celer.toml
 Остановить|Stop|Зупинити
 · из редактора|· from editor|· з редактора
-Celer 0.1.2 · Компиляция…|Celer 0.1.2 · Compiling…|Celer 0.1.2 · Компіляція…
+Celer 0.1.3 · Компиляция…|Celer 0.1.3 · Compiling…|Celer 0.1.3 · Компіляція…
 Остановлено|Stopped|Зупинено
 Ошибка|Error|Помилка
 · Код|· Exit code|· Код
@@ -497,3 +497,15 @@ Canvas использует Metal на macOS и OpenGL на Windows и Linux.|Ca
 Проверьте совпадения, включая одноимённые переменные.|Review matches, including unrelated variables with the same name.|Перевірте збіги, зокрема однойменні змінні.
 Применить|Apply|Застосувати
 Файл изменился|File changed|Файл змінився
+
+Движение и направление|Movement and direction|Рух і напрямок
+Локальные координаты|Local coordinates|Локальні координати
+Смешивание цветов|Mixing colors|Змішування кольорів
+Скорость и расстояние|Speed and distance|Швидкість і відстань
+Свои единицы и диапазоны|Custom units and ranges|Власні одиниці та діапазони
+Свободное падение|Free fall|Вільне падіння
+Буферы частиц|Particle buffers|Буфери частинок
+Вращение векторов|Rotating vectors|Обертання векторів
+Упругий удар|Elastic impact|Пружний удар
+Интерполяция кватернионов|Quaternion interpolation|Інтерполяція кватерніонів
+Выбрать цвет|Choose color|Вибрати колір

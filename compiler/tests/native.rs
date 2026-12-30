@@ -1603,3 +1603,68 @@ fn studio_multiple_errors() {
         "{e}"
     );
 }
+#[test]
+fn native_vectors_matrices_and_units() {
+    expect(r##"unit hp
+unit coin
+unit gem = 100coin
+type Percentage = int[0..=100]
+var hp_left = 100hp
+hp_left -= 10hp
+print(hp_left, (2gem + 50coin).to(coin), 10m + 5cm, 100km / 2h)
+print(1000ms.to(s), 2s * 3Hz, 2m > 100cm)
+var pct: Percentage = 99
+pct += 1
+print(pct, pct < 101)
+var v = vec3(1,2,3)
+v.x += 3
+print(v.xy, v.zyx, ivec2(2,3) * 2)
+let q = quat.euler(0deg,90deg,0deg)
+let m = mat4.rotate_y(90deg)
+print(approximately(m.determinant(),1), q.rotate(v).distance_to(m.transform(v)) < 0.000001)
+print(vec2.ZERO.normalized(), vec3.RIGHT.cross(vec3.UP))
+print(Rect(0,0,10,10).contains(vec2(1,2)), Sphere(vec3.ZERO, 1).contains(vec3.UP))
+var tint = color("#804020")
+tint.a = 0.5
+print(tint.to_hex(), hsl(120, 1, 0.5), rgba(255,0,0,1))"##,
+"90 hp 250 coin 10.05 m 50 km/h\n1 s 6.0 true\n100 true\nvec2(4.0, 2.0) vec3(3.0, 2.0, 4.0) ivec2(4, 6)\ntrue true\nvec2(0.0, 0.0) vec3(0.0, 0.0, 1.0)\ntrue true\n#80402080 #00FF00 #FF0000\n");
+}
+#[test]
+fn reject_invalid_native_math() {
+    for s in [
+        "print(4kg + 2s)",
+        "unit hp\nunit gold\nvar n = 2hp\nn -= 1gold",
+        "print(2cm.to(kg))",
+        "print(vec2.ZERO.z)",
+        "print(vec2(1,2)+vec3.ZERO)",
+        "print(mat3.identity()*vec2.ONE)",
+        "type Limit = int[0..=10]\nvar n: Limit = 11",
+        "type Interval = float[1..=0]",
+        "print(mat4.rotate_y(3kg))",
+    ] {
+        assert!(!flow(s, "check").status.success(), "{s}");
+    }
+}
+#[test]
+fn dynamic_math_guards() {
+    for s in [
+        "type Limit = int[0..=10]\nvar n: Limit = 9\nn += 2\nprint(n)",
+        "print(2km / 0s)",
+        "print(mat3.scale(vec2.ZERO).inverse())",
+        "print(color(\"#qqqqqq\"))",
+    ] {
+        let out = flow(s, "run");
+        assert!(
+            !out.status.success() && String::from_utf8_lossy(&out.stderr).contains("Celer:"),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+#[test]
+fn native_vector_buffers() {
+    expect(
+        "let data = [vec2(i, i) for i in range(32)]\nprint(data[3].dot(data[4]))",
+        "24.0\n",
+    );
+}

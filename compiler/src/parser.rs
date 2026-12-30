@@ -2,6 +2,7 @@ mod collections;
 pub(crate) mod modules;
 use collections::Source;
 mod express;
+mod native;
 mod records;
 mod safety;
 use records::Record;
@@ -249,12 +250,20 @@ impl Parser<'_> {
             || matches!(self.peek(), '_' | '.')
             || (!hex && s.ends_with(['e', 'E']) && matches!(self.peek(), '+' | '-'))
         {
+            if self.peek() == '.'
+                && self.chars.clone().nth(1).is_some_and(|c| c.is_alphabetic())
+                && crate::math::literal(&s).is_some()
+            {
+                break;
+            }
             if self.chars.clone().take(2).eq("..".chars()) {
                 break;
             }
             s.push(self.next().unwrap());
         }
-        let mut value = Value::number(&s).map_err(|e| self.error(&e))?;
+        let mut value = crate::math::literal(&s)
+            .unwrap_or_else(|| Value::number(&s))
+            .map_err(|e| self.error(&e))?;
         // Preserve modulo whenever the next token can start a divisor (including -x).
         if self.peek() == '%' {
             let mut rest = self
@@ -339,6 +348,9 @@ impl Parser<'_> {
                 let name = self.reference()?;
                 let saved = (self.chars.clone(), self.column);
                 self.space();
+                if let Some(v) = self.math_atom(&name, depth)? {
+                    return Ok(v);
+                }
                 if matches!(name.as_str(), "null" | "None" | "Some" | "Ok" | "Err") {
                     return self.constructor(&name, want, depth);
                 }
@@ -365,7 +377,22 @@ impl Parser<'_> {
                     if matches!(name.as_str(), "len" | "input" | "int" | "float" | "str") {
                         return self.builtin(&name, depth);
                     }
-                    let (result, code) = self.call(&name, depth)?;
+                    // In expression position a Canvas shape creates a retained handle.
+                    let mut target = name.clone();
+                    if let Some((prefix, shape)) = name.split_once(':') {
+                        if matches!(
+                            shape,
+                            "circle" | "rect" | "square" | "cube" | "line" | "text"
+                        ) && self
+                            .modules
+                            .and_then(|m| m.canvas)
+                            .is_some_and(|id| prefix == format!("#{id}"))
+                        {
+                            target =
+                                format!("{prefix}:{}{}", shape[..1].to_uppercase(), &shape[1..]);
+                        }
+                    }
+                    let (result, code) = self.call(&target, depth)?;
                     if let Output::Typed(ty) = result {
                         return Ok(Value::runtime(ty, code));
                     }
@@ -568,6 +595,8 @@ impl Parser<'_> {
                         ));
                     }
                 }
+                left = crate::math::scalar(&left);
+                right = crate::math::scalar(&right);
                 if comparisons == 0 {
                     cache(&mut left, 0, &mut chain)
                 }
@@ -583,10 +612,20 @@ impl Parser<'_> {
                         right.clone(),
                     )
                 };
+                if crate::math::name(a.ty).is_some_and(|n| {
+                    matches!(
+                        n.as_str(),
+                        "AABB" | "Sphere" | "Rect" | "Circle" | "Plane" | "Ray"
+                    )
+                }) {
+                    return Err(self.error("Use a geometric predicate"));
+                }
                 if matches!(
                     a.ty,
                     Type::Bool | Type::Group(_) | Type::Named(_) | Type::Any
-                ) && !matches!(op, "==" | "!=")
+                ) && !crate::math::name(a.ty).is_some_and(|n| {
+                    crate::math::unit(&n).is_some() || crate::math::range(&n).is_some()
+                }) && !matches!(op, "==" | "!=")
                 {
                     return Err(self.error("Для этого типа допустимы == и !="));
                 }
@@ -713,7 +752,7 @@ impl Parser<'_> {
                 break;
             };
             let rhs = self.expr(if op == "**" { prec } else { prec + 1 }, depth + 1)?;
-            if matches!(lhs.ty, Type::Named(_)) {
+            if matches!(lhs.ty, Type::Named(_)) && crate::math::name(lhs.ty).is_none() {
                 lhs = self.operator(lhs, op, rhs)?;
                 continue;
             }
@@ -1508,12 +1547,19 @@ impl Parser<'_> {
             if depth == 0
                 && self.entry.is_some()
                 && self.scope().is_none_or(|s| s.prefix.is_empty())
-                && !matches!(head.as_str(), "test" | "func" | "const" | "struct" | "enum")
+                && !matches!(
+                    head.as_str(),
+                    "unit" | "type" | "test" | "func" | "const" | "struct" | "enum"
+                )
             {
                 return Err(self.error("Нельзя совмещать main с исполняемым кодом верхнего уровня"));
             }
             self.space();
             match head.as_str() {
+                "unit" | "type" if depth == 0 => {
+                    self.skip_line()?;
+                    continue;
+                }
                 "struct" | "enum" => {
                     if depth != 0 {
                         return Err(self.error("Тип объявляется на уровне модуля"));
@@ -1661,7 +1707,42 @@ pub fn analyze(
     testing: bool,
     report: &dyn Fn(usize, &str, Type),
 ) -> Result<Program, String> {
+    crate::math::reset();
     let mut parser = Parser::new(source, report);
+    if source.contains("unit") || source.contains("type") {
+        let mut scan = Parser::new(source, &|_, _, _| {});
+        scan.advance(false)?;
+        while let Some(i) = scan.indent {
+            let is_type = i == 0 && scan.token("type");
+            if i == 0 && (is_type || scan.token("unit")) {
+                let n = scan.name()?;
+                scan.space();
+                let spec = if scan.eat('=') {
+                    Some(
+                        scan.chars
+                            .clone()
+                            .take_while(|c| *c != '\n')
+                            .collect::<String>()
+                            .split("//")
+                            .next()
+                            .unwrap()
+                            .split_whitespace()
+                            .collect::<String>(),
+                    )
+                } else {
+                    None
+                };
+                if spec.is_none()
+                    && scan.peek() != '\n'
+                    && !scan.chars.clone().take(2).eq("//".chars())
+                {
+                    return Err(scan.error("Unexpected unit declaration suffix"));
+                }
+                crate::math::declare(&n, spec.as_deref(), is_type).map_err(|e| scan.error(&e))?;
+            }
+            scan.skip_line()?;
+        }
+    }
     parser.testing = testing;
     parser.has_shorthand = source.contains(":=");
     parser.modules = modules.filter(|m| !m.scopes.is_empty());

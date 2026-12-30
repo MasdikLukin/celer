@@ -733,6 +733,65 @@ impl<'a> Parser<'a> {
         args: &[(Option<String>, Value)],
         column: usize,
     ) -> Result<(Output, String), String> {
+        if !self.candidates(name).any(|_| true) {
+            if name.starts_with('#') && name.ends_with(":mouse_position") && args.is_empty() {
+                return Ok((
+                    Output::Typed(crate::math::ty("vec2")),
+                    "cel_nm::vec2(Canvas::mouse_x(),Canvas::mouse_y())".into(),
+                ));
+            }
+            if let Some(v) = self.math_call(name, args)? {
+                if args.iter().any(|(k, _)| k.is_some()) {
+                    return Err(self.error("Use positional math arguments"));
+                }
+                return Ok(v);
+            }
+        }
+        if name.starts_with('#')
+            && matches!(
+                name.split_once(':').map(|p| p.1),
+                Some(
+                    "circle"
+                        | "Circle"
+                        | "rect"
+                        | "Rect"
+                        | "square"
+                        | "Square"
+                        | "cube"
+                        | "Cube"
+                        | "box"
+                        | "image"
+                        | "mesh"
+                        | "text"
+                        | "line"
+                        | "Line"
+                        | "camera"
+                )
+            )
+            && self.candidates(name).any(|f| {
+                f.factory
+                    .as_deref()
+                    .is_some_and(|c| c.starts_with("Canvas::"))
+            })
+            && args
+                .iter()
+                .any(|(_, v)| matches!(crate::math::name(v.ty).as_deref(), Some("vec2" | "vec3")))
+        {
+            let mut setup = String::new();
+            let mut flat = vec![];
+            for (i, (key, v)) in args.iter().enumerate() {
+                write!(setup, "auto nm{i}={};", v.emit()).unwrap();
+                if let Some(n @ ("vec2" | "vec3")) = crate::math::name(v.ty).as_deref() {
+                    for j in 0..if n == "vec2" { 2 } else { 3 } {
+                        flat.push((None, Value::runtime(Type::F(64), format!("nm{i}[{j}]"))))
+                    }
+                } else {
+                    flat.push((key.clone(), Value::runtime(v.ty, format!("nm{i}"))))
+                }
+            }
+            let (t, code) = self.resolve(name, &flat, column)?;
+            return Ok((t, format!("([&](){{{setup}return {code};}}())")));
+        }
         let mut options = vec![];
         let mut found = false;
         for f in self.candidates(name) {

@@ -148,12 +148,7 @@ function setupTools(c){
  })
  c.on('scroll',()=>tip.hidden=true)
  c.on('blur',()=>tip.hidden=true)
- c.on('renderLine',(editor,line,node)=>{
-  if(!line.text.includes('0x'))return
-  for(const token of node.querySelectorAll('.cm-number')){
-   if(/^0x[\da-f]{6}$/i.test(token.textContent))token.style.boxShadow='inset 0 -3px #'+token.textContent.slice(2)
-  }
- })
+ paintTokens(c)
  c.addKeyMap({'Shift-F6':()=>receive('symbolRename'),'Alt-F7':()=>receive('usages'),'Shift-Alt-F':()=>receive('format')})
 }
 

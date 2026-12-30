@@ -23,10 +23,8 @@ while c.frame(0):
     if c.key("down") or c.key("s"):
         dz += 1.0
     // Keep diagonal speed equal to cardinal speed.
-    if dx != 0 and dz != 0:
-        dx *= 0.70710678
-        dz *= 0.70710678
-    game.update(c.delta(), dx, dz, c.pressed("space"))
+    let direction = vec2(dx, dz).normalized()
+    game.update(c.delta(), direction.x, direction.y, c.pressed("space"))
     render()
     overlay()
 c.close()

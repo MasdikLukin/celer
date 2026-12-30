@@ -76,7 +76,7 @@ for name in ['EmberTrail2D','SkyRelay3D']:
             if f.is_file() and not f.name.startswith('.'):z.write(f,name+'/'+str(f.relative_to(game)))
 shutil.copyfile(docs/'canvas-preview.png',site/'counter.png')
 with zipfile.ZipFile(site/'Canvas.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for stem in ['poster','counter','motion','orbit','stage3d','prism','sound']:
+    for stem in ['particles','bouncing_balls','solar_system','cube3d','poster','counter','motion','orbit','stage3d','prism','sound']:
         z.write(samples/(stem+'.cel'),'Canvas/'+stem+'.cel')
     for f in (samples/'assets').glob('*'):
         if not f.name.startswith('.'):z.write(f,'Canvas/assets/'+f.name)

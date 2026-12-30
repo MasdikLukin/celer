@@ -407,6 +407,8 @@ function initAssist(){
     const origin=c.imports?.get(symbol)
     if((!d&&!origin)||p.outside||p.xRel>0&&p.ch===c.getLine(p.line).length)return
     tip.textContent=!d&&origin?(c.signatures?.get(symbol)||symbol)+'  ·  '+origin:(d.signature?'func '+d.signature:d.kind+' '+d.name+(d.type?': '+d.type:''))+tr('  ·  строка ')+(d.line+1)
+    const preview=d&&mathPreview(c.getLine(d.line))
+    if(preview)tip.textContent+='  ·  '+preview
     tip.hidden=false
     tip.style.left=Math.min(e.clientX,innerWidth-tip.offsetWidth-10)+'px'
     tip.style.top=(e.clientY>60?e.clientY-40:e.clientY+20)+'px'

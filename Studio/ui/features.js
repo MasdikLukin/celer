@@ -127,7 +127,7 @@ function configure(c){
  c.on('inputRead',(v,ch)=>{if(!['string','comment'].includes(v.getTokenTypeAt(v.getCursor()))&&v.listSelections().length===1&&ch.origin==='+input'&&/(?:[\p{L}_]{2}|[\p{L}_0-9]\.)$/u.test(v.getLine(v.getCursor().line).slice(0,v.getCursor().ch))&&!v.state.completionActive)hint()})
  c.on('change',()=>{
   if(!c.file||!c.file.tab)return
-  updateModified(c.file);autosave(c.file);scheduleMap()
+  mapCache=null;updateModified(c.file);autosave(c.file);scheduleMap()
   clearTimeout(structureTimer);structureTimer=setTimeout(symbols,180)
  })
  c.on('scroll',()=>{if(c===cm)scheduleMap()})
@@ -135,7 +135,7 @@ function configure(c){
  new ResizeObserver(()=>{c.refresh();scheduleMap()}).observe(c.getWrapperElement().parentNode)
  smoothWheel(c)
 }
-let mapFrame
+let mapFrame, mapCache
 function scheduleMap(){
  if(mapFrame)return
  mapFrame=requestAnimationFrame(()=>{
@@ -148,10 +148,19 @@ function scheduleMap(){
   const step=Math.min(4,h/cm.lineCount())
   canvas.step=step
   const stride=Math.max(1,Math.floor(1/step))
+  const palette=['--dim','--tint','--blue'].map(k=>style.getPropertyValue(k)).join('/')
+  if(mapCache?.doc===cm.getDoc()&&mapCache.w===w&&mapCache.h===h&&mapCache.ratio===ratio&&mapCache.palette===palette){
+   ctx.drawImage(mapCache.bitmap,0,0,w,h)
+  }else{
   for(let i=0;i<cm.lineCount();i+=stride){
    const line=cm.getLine(i).slice(0,85).replaceAll('\t','    ')
    ctx.fillStyle=style.getPropertyValue(/^\s*\/\//.test(line)?'--dim':/\b(var|let|func|const)\b/.test(line)?'--tint':'--blue')
    for(const word of line.matchAll(/\S+/g))ctx.fillRect(3+word.index,i*step,word[0].length,Math.max(1,step*.65))
+  }
+  const bitmap=document.createElement('canvas')
+  bitmap.width=canvas.width;bitmap.height=canvas.height
+  bitmap.getContext('2d').drawImage(canvas,0,0)
+  mapCache={bitmap,w,h,ratio,palette,doc:cm.getDoc()}
   }
   const info=cm.getScrollInfo(),height=cm.lineCount()*step
   ctx.fillStyle=style.getPropertyValue('--tint');ctx.globalAlpha=.14

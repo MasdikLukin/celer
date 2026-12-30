@@ -354,6 +354,23 @@ impl<'a> Parser<'a> {
         let name = self.name()?;
         self.space();
         use crate::value::Kind::*;
+        if crate::math::name(v.ty).is_some() {
+            return self.math_member(v, &name, depth);
+        }
+        if name == "position"
+            && self
+                .records
+                .get(&v.ty.label())
+                .is_some_and(|d| d.line == 0 && d.fields.iter().any(|f| f.name == "x"))
+        {
+            return Ok(Value::runtime(
+                crate::math::ty("vec2"),
+                format!(
+                    "([&](){{auto& p=Canvas::node({});return cel_nm::vec2(p.x,p.y);}}())",
+                    v.emit()
+                ),
+            ));
+        }
         if v.ty == Type::Str {
             return self.string_method(v, &name, depth, true);
         }
@@ -435,6 +452,47 @@ impl<'a> Parser<'a> {
                 }
                 let (_, code) = self.call_on(&id, 0, Some(Value::runtime(ty, slot)))?;
                 writeln!(self.cpp, "{code};").unwrap();
+                return Ok(());
+            }
+            if let Some(id) = crate::math::name(ty) {
+                if id == "color" && name.len() == 1 && "rgba".contains(name.as_str()) {
+                    slot += &format!(".{name}");
+                    ty = Type::F(64);
+                    continue;
+                }
+                if crate::math::builtin(&id) && id.contains("vec") && name.len() == 1 {
+                    if let Some(k) =
+                        "xyzw"[..(id.as_bytes().last().unwrap() - 48) as usize].find(&name)
+                    {
+                        slot += &format!("[{k}]");
+                        ty = if id.starts_with('i') {
+                            Type::I(64)
+                        } else {
+                            Type::F(64)
+                        };
+                        continue;
+                    }
+                }
+                return Err(self.error("Invalid math field"));
+            }
+            if name == "position"
+                && mutable
+                && self
+                    .records
+                    .get(&ty.label())
+                    .is_some_and(|d| d.line == 0 && d.fields.iter().any(|f| f.name == "x"))
+            {
+                let op = ["+=", "-=", "="]
+                    .into_iter()
+                    .find(|o| self.token(o))
+                    .ok_or_else(|| self.error("Expected position assignment"))?;
+                let v = self.typed_expr(Some(crate::math::ty("vec2")), 0)?;
+                writeln!(
+                    self.cpp,
+                    "{{auto p={};auto& n=Canvas::node({slot});n.x{op}p[0];n.y{op}p[1];}}",
+                    v.emit()
+                )
+                .unwrap();
                 return Ok(());
             }
             let (i, f) = self.access(ty, &name)?;

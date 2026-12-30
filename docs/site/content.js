@@ -401,7 +401,7 @@ const DOCS={
      "code",
      "measure.cel",
      "// Use celer bench measure.cel to measure the entire process.\nimport std.time as time\nimport std.os as os\nimport std.log as log\nimport std.uuid as uuid\nlet timer = time.start()\nvar total = 0\nfor i in range(1000000):\n    total += i % 13\nprint(total, timer.ms(), \"ms\")\nlog.info(os.name())\nprint(uuid.v4())",
-     "5999994 1.452292 ms\n508971d3-30cd-4c7f-9381-53e096c66b12"
+     "5999994 0.656542 ms\n5827f639-9c25-451f-aaac-52005b4f0456"
     ],
     [
      "h",
@@ -1646,6 +1646,206 @@ const DOCS={
      "main.cel",
      "var tags = {\"sky\", \"sea\"}\ntags.add(\"sun\")\ntags.remove(\"sea\")\nprint(tags)\ntags.clear()\nprint(len(tags))",
      "{sky, sun}\n0"
+    ]
+   ]
+  },
+  "native-math": {
+   "title": [
+    "Native math",
+    "Нативная математика",
+    "Нативна математика"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Vectors store their components inline. Use vec2, vec3 or vec4 for floating point and ivec2, ivec3 or ivec4 for signed integers. The old std.vector module still works with lists.",
+      "Векторы хранят компоненты внутри значения. Для дробных координат используйте vec2, vec3, vec4, для целых — ivec2, ivec3, ivec4. Прежний модуль std.vector продолжает работать со списками.",
+      "Вектори зберігають компоненти всередині значення. Для дробових координат використовуйте vec2, vec3, vec4, для цілих — ivec2, ivec3, ivec4. Попередній модуль std.vector далі працює зі списками."
+     ]
+    ],
+    [
+     "code",
+     "native_vectors.cel",
+     "// One steering step with a speed limit.\nlet start = vec2(4, 6)\nlet goal = vec2(7, 10)\nlet velocity = start.direction_to(goal) * 2\nprint(start + velocity, start.distance_to(goal))\nlet normal = vec3.RIGHT.cross(vec3.UP)\nprint(normal, normal.xz, normal.zyx)",
+     "vec2(5.2, 7.6) 5.0\nvec3(0.0, 0.0, 1.0) vec2(0.0, 1.0) vec3(1.0, 0.0, 0.0)"
+    ],
+    [
+     "p",
+     [
+      "Read any combination of up to four components, such as v.yx or v.xxx. Assign a single component of a mutable variable. Normalizing zero returns zero. UP means negative Y in 2D and positive Y in 3D. FORWARD is negative Z.",
+      "Читайте до четырёх компонентов в любом порядке, например v.yx и v.xxx. У изменяемой переменной можно записать одну компоненту. Нормализация нуля даёт ноль. UP указывает вдоль отрицательной Y в 2D и положительной Y в 3D. FORWARD направлен вдоль отрицательной Z.",
+      "Читайте до чотирьох компонентів у довільному порядку, наприклад v.yx і v.xxx. У змінної можна записати один компонент. Нормалізація нуля дає нуль. UP вказує на від’ємну Y у 2D та додатну Y у 3D. FORWARD спрямований уздовж від’ємної Z."
+     ]
+    ],
+    [
+     "code",
+     "Methods",
+     "v.length()   v.length_squared()   v.dot(other)   v.distance_to(other)\nv.direction_to(target)   v.normalized()   v.limit_length(maximum)\nv.lerp(target, t)   v.move_towards(target, step)   v.reflect(unit_normal)\nv.angle_to(other)   v.clamp(low, high)   v.rotated(angle)\nv3.rotated(axis, angle)   v3.cross(other)",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Matrices and rotations",
+      "Матрицы и повороты",
+      "Матриці й обертання"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use column vectors. Apply the rightmost matrix first. Unmarked angles are radians. Inverting a singular matrix raises a runtime error. Transform2D and Transform3D use homogeneous coordinates.",
+      "Используйте векторы-столбцы. Первой действует крайняя правая матрица. Углы без единиц задаются в радианах. Для вырожденной матрицы inverse вызывает ошибку выполнения. Transform2D и Transform3D используют однородные координаты.",
+      "Використовуйте вектори-стовпці. Першою діє крайня права матриця. Кути без одиниць задаються в радіанах. Для виродженої матриці inverse викликає помилку виконання. Transform2D і Transform3D використовують однорідні координати."
+     ]
+    ],
+    [
+     "code",
+     "matrices.cel",
+     "// Column vectors apply the rightmost transform first.\nlet world = mat4.translate(vec3(2, 1, 4)) * mat4.rotate_y(90deg)\nlet local = vec3(1, 0, 0)\nlet point = world.transform(local)\nprint(point, world.inverse().transform(point))\nprint(world.determinant())",
+     "vec3(2.0, 1.0, 3.0) vec3(1.0, 0.0, -4.440892098500626e-16)\n1.0"
+    ],
+    [
+     "code",
+     "API",
+     "mat2.identity()   mat3.rotate(angle)   mat3.translate(offset)\nmat4.rotate_x(angle)   mat4.rotate_y(angle)   mat4.rotate_z(angle)\nmat4.perspective(fov, aspect, near, far)\nmat4.orthographic(left, right, bottom, top, near, far)\nmat4.look_at(eye, target, up)   mat4.scale(size)\nm.transposed()   m.inverse()   m.determinant()   m.transform(point)\nquat.euler(x, y, z)   quat.look_at(direction)   q.slerp(other, t)   q.rotate(v)",
+     ""
+    ],
+    [
+     "code",
+     "cube3d.cel",
+     "// Spherical interpolation steers a satellite around a central cube.\nimport canvas as c\nc.window(\"Quaternion orbit\", 800, 520)\nlet start = quat.euler(0deg, 0deg, 0deg)\nlet end = quat.euler(45deg, 170deg, 0deg)\nwhile c.frame():\n    let t = ping_pong(c.time() * 0.4, 1)\n    let q = start.slerp(end, t)\n    c.clear()\n    c.camera(vec3(0, 3, 7), vec3.ZERO)\n    c.cube(vec3.ZERO, 1.4, 0x9066FF, t, t * 2)\n    c.cube(q.rotate(vec3(2, 0, 0)), 0.5, 0x67EBDD)\nc.close()",
+     ""
+    ],
+    [
+     "h",
+     [
+      "Color",
+      "Цвет",
+      "Колір"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use #RRGGBB or #RRGGBBAA. The rgb and rgba constructors accept byte RGB channels. Alpha and the stored r, g, b, a fields use 0 to 1. Hue is in degrees. Saturation, lightness and value use 0 to 1.",
+      "Форматы цвета — #RRGGBB и #RRGGBBAA. В rgb и rgba задавайте RGB в байтах. Альфа и поля r, g, b, a лежат в диапазоне от 0 до 1. Тон задаётся в градусах, насыщенность, светлота и яркость — от 0 до 1.",
+      "Формати кольору — #RRGGBB і #RRGGBBAA. У rgb та rgba задавайте RGB у байтах. Альфа й поля r, g, b, a мають діапазон від 0 до 1. Тон задається в градусах, насиченість, світлота та яскравість — від 0 до 1."
+     ]
+    ],
+    [
+     "code",
+     "palette.cel",
+     "// Edit a hex literal in Studio by clicking its underline.\nvar accent = color(\"#8B5CF6\")\naccent.a = 0.75\nprint(accent, accent.lighter(0.25), accent.inverted())\nprint(hsv(180, 1, 1).mix(rgb(255, 255, 255), 0.5))",
+     "#8B5CF6BF #A885F8BF #74A309BF\n#80FFFF"
+    ],
+    [
+     "h",
+     [
+      "Geometry and Canvas",
+      "Геометрия и Canvas",
+      "Геометрія та Canvas"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Use import canvas as c to keep geometry names separate from drawing commands. A shape call on its own draws one frame. Assigning a circle creates a persistent object with a 2D position. Read the pointer with c.mouse_position().",
+      "Импортируйте canvas как c для разделения имён фигур и команд рисования. Отдельный вызов рисует фигуру на один кадр. Присваивание результата circle создаёт постоянный объект с двумерной позицией. Координаты мыши даёт c.mouse_position().",
+      "Імпортуйте canvas як c, щоб розділити імена фігур і команд малювання. Окремий виклик малює фігуру на один кадр. Присвоєння результату circle створює постійний об’єкт із двовимірною позицією. Координати миші дає c.mouse_position()."
+     ]
+    ],
+    [
+     "code",
+     "API",
+     "Rect(x,y,width,height)   Circle(center,radius)\nAABB(low,high)   Sphere(center,radius)\nshape.contains(point)   shape.intersects(same_kind)\nRay(origin,direction).at(t)   Plane(normal,offset).distance_to(point)\nclamp(x,lo,hi)   lerp(a,b,t)   inverse_lerp(a,b,x)   remap(x,a,b,c,d)\nsmoothstep(a,b,x)   smooth_damp(a,b,time,dt)   move_towards(a,b,step)\nwrap(x,a,b)   ping_pong(x,length)   approximately(a,b,epsilon)\nPI   TAU   E   INF   NAN",
+     ""
+    ],
+    [
+     "code",
+     "bouncing_balls.cel",
+     "// Reflect both balls at the walls and exchange normal velocities on contact.\nimport canvas as c\nc.window(\"Collision\", 760, 440)\nvar a = vec2(100, 200)\nvar b = vec2(640, 240)\nvar va = vec2(180, 10)\nvar vb = vec2(-140, -8)\nwhile c.frame():\n    let dt = clamp(c.delta(), 0, 0.03)\n    a += va * dt\n    b += vb * dt\n    if a.x < 26 or a.x > 734:\n        va.x = -va.x\n    if b.x < 26 or b.x > 734:\n        vb.x = -vb.x\n    if a.y < 26 or a.y > 414:\n        va.y = -va.y\n    if b.y < 26 or b.y > 414:\n        vb.y = -vb.y\n    let n = a.direction_to(b)\n    let closing = (va - vb).dot(n)\n    if Circle(a, 26).intersects(Circle(b, 26)) and closing > 0:\n        va -= n * closing\n        vb += n * closing\n    c.clear()\n    c.circle(a, 26, 0x55DDFF)\n    c.circle(b, 26, 0xFF8866)\nc.close()",
+     ""
+    ],
+    [
+     "code",
+     "particles.cel",
+     "// Deterministic sparks. Reuse the same position and velocity buffers.\nimport canvas as c\nc.window(\"Sparks\", 800, 500)\nvar points: list[vec2] = []\nvar speeds: list[vec2] = []\nlet origin = vec2(400, 250)\nfor i in range(600):\n    points.append(origin)\n    speeds.append(vec2(35 + i % 140, 0).rotated(float(i) * 2.4))\nlet ink = color(\"#6DEBDD\")\nwhile c.frame(0):\n    c.clear(0x101425)\n    let dt = c.delta()\n    for i in range(len(points)):\n        let p = points[i] + speeds[i] * dt\n        points[i] = origin if p.distance_to(origin) > 235 else p\n        c.circle(points[i], 2, ink)\nc.close()",
+     ""
+    ],
+    [
+     "code",
+     "solar_system.cel",
+     "// Circular orbits and a moon relative to its planet.\nimport canvas as c\nc.window(\"Orbits\", 800, 560)\nlet sun = vec2(400, 280)\nwhile c.frame():\n    let t = c.time()\n    let planet = sun + vec2(180, 0).rotated(t * 0.6)\n    let moon = planet + vec2(38, 0).rotated(t * 3)\n    c.clear(0x101321)\n    c.circle(sun, 42, 0xFFBB55)\n    c.circle(planet, 17, 0x44CCEE)\n    c.circle(moon, 6, 0xDDDDFF)\nc.close()",
+     ""
+    ]
+   ]
+  },
+  "units": {
+   "title": [
+    "Units and constrained numbers",
+    "Единицы и ограниченные числа",
+    "Одиниці та обмежені числа"
+   ],
+   "group": 1,
+   "blocks": [
+    [
+     "p",
+     [
+      "Write the unit next to the number. Addition converts the right operand to the unit on the left. The compiler rejects incompatible dimensions. Use .value to explicitly extract a float and .to(unit) to convert to a named unit.",
+      "Пишите единицу слитно с числом. При сложении правое значение приводится к единице слева. Компилятор отклоняет несовместимые размерности. Поле .value извлекает число float, метод .to(единица) выполняет перевод.",
+      "Пишіть одиницю разом із числом. Під час додавання праве значення переводиться в одиницю зліва. Компілятор відхиляє несумісні розмірності. Поле .value повертає число float, метод .to(одиниця) виконує перетворення."
+     ]
+    ],
+    [
+     "code",
+     "units.cel",
+     "// Unit names survive arithmetic. Values convert when dimensions match.\nlet speed = 100km / 2h\nlet length = 10m + 5cm\nprint(speed, length.to(cm))\nprint((2GiB).to(MiB), (90deg).to(rad))",
+     "50 km/h 1005 cm\n2048 MiB 1.5707963267949 rad"
+    ],
+    [
+     "code",
+     "Units",
+     "mm cm m km     ns us ms s min h     mg g kg t\ndeg rad        B KB MB GB KiB MiB GiB\nHz kHz MHz GHz     px",
+     ""
+    ],
+    [
+     "code",
+     "simulation.cel",
+     "// Constant acceleration integrated at 120 Hz.\nlet acceleration = 9.81m / 1s / 1s\nlet step = 1s / 120\nvar height = 50m\nvar velocity = 0m / 1s\nrepeat 120:\n    velocity += acceleration * step\n    height -= velocity * step\nprint(height, velocity)",
+     "45.054125 m 9.81000000000001 m/s"
+    ],
+    [
+     "h",
+     [
+      "Custom units and bounds",
+      "Свои единицы и границы",
+      "Власні одиниці та межі"
+     ]
+    ],
+    [
+     "p",
+     [
+      "Declare units at the top level. Use a positive scale for related units. Bounds include both endpoints. Out-of-range literals fail at compile time. Dynamic values are checked when assigned.",
+      "Объявляйте единицы на верхнем уровне. Для связанных единиц задайте положительный масштаб. Обе границы включены. Литералы проверяются при компиляции, динамические значения — при присваивании.",
+      "Оголошуйте одиниці на верхньому рівні. Для пов’язаних одиниць задайте додатний масштаб. Обидві межі включені. Літерали перевіряються під час компіляції, динамічні значення — під час присвоєння."
+     ]
+    ],
+    [
+     "code",
+     "health.cel",
+     "// Different resources cannot be spent in place of one another.\nunit hp\nunit gold\nunit gem = 100gold\ntype Percentage = int[0..=100]\nvar health = 100hp\nvar volume: Percentage = 75\nhealth -= 15hp\nlet purse = 2gem + 50gold\nprint(health, purse.to(gold), volume)",
+     "85 hp 250 gold 75"
+    ],
+    [
+     "note",
+     [
+      "Quantities use floating point. For exact accounting use integers in the smallest unit.",
+      "Величины используют числа с плавающей точкой. Для точного учёта используйте целые числа в минимальных единицах.",
+      "Величини використовують числа з рухомою комою. Для точного обліку використовуйте цілі числа в найменших одиницях."
+     ]
     ]
    ]
   },
@@ -3137,5 +3337,5 @@ const DOCS={
    "Model  ·  x:float, y:float, z:float, scale:float, rx:float, ry:float, rz:float, visible:bool, opacity:float"
   ]
  },
- "version": "0.1.2"
+ "version": "0.1.3"
 };

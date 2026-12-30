@@ -1,0 +1,9 @@
+// Constant acceleration integrated at 120 Hz.
+let acceleration = 9.81m / 1s / 1s
+let step = 1s / 120
+var height = 50m
+var velocity = 0m / 1s
+repeat 120:
+    velocity += acceleration * step
+    height -= velocity * step
+print(height, velocity)

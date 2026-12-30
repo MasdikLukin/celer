@@ -1,0 +1,6 @@
+// Column vectors apply the rightmost transform first.
+let world = mat4.translate(vec3(2, 1, 4)) * mat4.rotate_y(90deg)
+let local = vec3(1, 0, 0)
+let point = world.transform(local)
+print(point, world.inverse().transform(point))
+print(world.determinant())

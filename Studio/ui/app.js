@@ -5,7 +5,7 @@ function icon(e){e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="curre
 document.querySelectorAll('i').forEach(icon)
 function el(p,t,cls,text=''){let e=document.createElement(t);e.className=cls;e.textContent=text;p.append(e);return e}
 const keys='func operator var let const if else elif for in repeat loop test while do match case break continue pass return yield from import as is not and or div true false null Some None Ok Err class struct enum interface extend type distinct property get set mut static public private protected internal override abstract final self weak ref unsafe async await spawn parallel serial react watch state on unit comptime macro emit require ensure using with defer try except finally raise assert immutable lazy operator'.split(' ')
-const types='int float uint byte str char any bool void list dict array set tuple Option Error ValueError FileNotFoundError IOError IndexError KeyError ZeroDivisionError OverflowError RuntimeError Result Channel Atomic Mutex i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64'.split(' ')
+const types=(nativeTypes+' int float uint byte str char any bool void list dict array set tuple Option Error ValueError FileNotFoundError IOError IndexError KeyError ZeroDivisionError OverflowError RuntimeError Result Channel Atomic Mutex i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64').split(' ')
 CodeMirror.defineMode('celer',()=>({
  startState:()=>({block:'',def:false}),
  token(s,a){
@@ -17,6 +17,7 @@ CodeMirror.defineMode('celer',()=>({
  if(s.match(/^r?"""/)){a.block='"""';return 'string'}
  if(s.match(/^(?:r"[^"]*"?|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/))return 'string'
  if(s.match(/^@[\w]+/))return 'meta'
+ if(s.match(unitPattern))return 'number unit'
  if(s.match(/^0x[\da-f]+/i))return 'number'
  if(s.match(/^\d[\w]*(?:\.\d\w*)?/))return 'number'
  if(s.match(/^[\p{L}_][\p{L}\p{N}_]*/u)){
@@ -85,7 +86,7 @@ function completions(c){
   const raw=d?.type||''
   const inner=raw.endsWith('?')?raw.slice(0,-1):raw.match(/^Option\[(.+)\]$/)?.[1]
   const type=receiver[2]&&inner?inner:raw
-  const list=collectionMethods(type).concat(recordMembers(c,receiver[1],d&&{...d,type},p.line)).filter(m=>m.text.startsWith(prefix))
+  const list=collectionMethods(type).concat(nativeMembers(type,receiver[1]),recordMembers(c,receiver[1],d&&{...d,type},p.line)).filter(m=>m.text.startsWith(prefix))
   const methods=inner&&!receiver[2]?['is_some','is_none','unwrap']:
    type.startsWith('Result[')?['is_ok','is_err','unwrap','unwrap_err']:
    type==='str'?['upper','lower','len','trim','replace','repeat','starts_with','ends_with','contains','capitalize','split']:['int','float'].includes(receiver[1])?['parse']:[]
@@ -104,7 +105,7 @@ function completions(c){
   }
   return {list,from,to:p}
  }
- const pool=[...vars.map(d=>d.name),...[...imports.keys()].map(k=>k.split('.')[0]),...keys,...types,...'print input range len'.split(' ')]
+ const pool=[...vars.map(d=>d.name),...[...imports.keys()].map(k=>k.split('.')[0]),...keys,...types,...nativeFunctions.split(" "),...'print input range len'.split(' ')]
  const list=[...new Set(pool)].filter(x=>x.startsWith(prefix)&&x!==prefix).slice(0,80).map(text=>{
   const d=vars.find(v=>v.name===text)
   if(!d&&imports.has(text))return {text,displayText:(c.signatures?.get(text)||text)+'    '+imports.get(text)}
@@ -259,7 +260,7 @@ function receive(cmd,data){
   $('runlabel').textContent=tr('Остановить')
   $('runfile').textContent=tr('Экспорт проекта')+' · '+({macos:'macOS',windows:'Windows',linux:'Linux'})[data]
   $('exit').className=''
-  $('exit').textContent=tr('Celer 0.1.2 · Компиляция…')
+  $('exit').textContent=tr('Celer 0.1.3 · Компиляция…')
   $('output').textContent=tr('Первая сборка для новой платформы может занять несколько минут.')
   break
  case 'docs':post('documentation');break
@@ -389,7 +390,7 @@ function startRun(testLine=null){
  $('runlabel').textContent=tr('Остановить')
  $('runfile').textContent=target.name+(dirty(target)?tr(' · из редактора'):'')
  $('exit').className=''
- $('exit').textContent=tr('Celer 0.1.2 · Компиляция…')
+ $('exit').textContent=tr('Celer 0.1.3 · Компиляция…')
  $('output').textContent=''
  post(testLine===null?'run':'tests',target.id,{line:String(testLine??0),name:target.name,text:target.doc.getValue(),edits:moduleEdits(target)})
  cm.focus()
@@ -434,7 +435,7 @@ function finishRun({status,output,buildFailed}){
  $('play').title=tr('Запустить ⌘Enter')
  $('runlabel').textContent=tr('Запустить')
  $('exit').className=status?'failed':'success'
- $('exit').textContent='Celer 0.1.2 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
+ $('exit').textContent='Celer 0.1.3 · '+(status===130?tr('Остановлено'):status?tr('Ошибка'):tr('Готово'))+tr(' · Код ')+status
  if(buildFailed||/^.+\.cel:\d+:1: E0501/m.test(output))showBuildError(output,runTarget)
  else $('output').textContent=output
  $('output').scrollTop=0

@@ -1,0 +1,28 @@
+// Reflect both balls at the walls and exchange normal velocities on contact.
+import canvas as c
+c.window("Collision", 760, 440)
+var a = vec2(100, 200)
+var b = vec2(640, 240)
+var va = vec2(180, 10)
+var vb = vec2(-140, -8)
+while c.frame():
+    let dt = clamp(c.delta(), 0, 0.03)
+    a += va * dt
+    b += vb * dt
+    if a.x < 26 or a.x > 734:
+        va.x = -va.x
+    if b.x < 26 or b.x > 734:
+        vb.x = -vb.x
+    if a.y < 26 or a.y > 414:
+        va.y = -va.y
+    if b.y < 26 or b.y > 414:
+        vb.y = -vb.y
+    let n = a.direction_to(b)
+    let closing = (va - vb).dot(n)
+    if Circle(a, 26).intersects(Circle(b, 26)) and closing > 0:
+        va -= n * closing
+        vb += n * closing
+    c.clear()
+    c.circle(a, 26, 0x55DDFF)
+    c.circle(b, 26, 0xFF8866)
+c.close()

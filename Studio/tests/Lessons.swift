@@ -42,7 +42,7 @@ final class Lessons: NSObject, WKScriptMessageHandler {
         if(!document.getElementById('hello').disabled||!document.getElementById('details').textContent.includes('Metal'))throw Error('Canvas template')
         document.querySelector('[data-page="examples"]').click()
         const rows=document.querySelectorAll('#examples button')
-        if(rows.length!==54||!rows[0].offsetHeight)throw Error('Missing lessons')
+        if(rows.length!==64||!rows[0].offsetHeight)throw Error('Missing lessons')
         Array.from(rows).find(r=>r.textContent.includes('overloads.cel')).click()
         """# : #"""
         project({root:'/tmp/Celer',name:'Celer',entry:'src/main.cel',list:[{dir:'1',path:'src',id:'dir'},{dir:'0',path:'src/main.cel',id:'file'}]})

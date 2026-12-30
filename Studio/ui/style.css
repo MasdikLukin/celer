@@ -43,3 +43,5 @@ footer{height:30px;padding:0 20px 0 51px;gap:21px;color:#a5a6bb;font-size:12px}f
 .testGutter{width:15px}
 button.testCase{color:#80e4bc;font-size:12px;line-height:inherit;width:16px;min-width:16px;height:auto;padding:0;cursor:pointer}
 button.testCase:hover{color:white;background:#338060}
+
+.CodeMirror .cm-unit{border-bottom:1px dotted currentColor}

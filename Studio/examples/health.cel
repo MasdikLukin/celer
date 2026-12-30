@@ -1,0 +1,10 @@
+// Different resources cannot be spent in place of one another.
+unit hp
+unit gold
+unit gem = 100gold
+type Percentage = int[0..=100]
+var health = 100hp
+var volume: Percentage = 75
+health -= 15hp
+let purse = 2gem + 50gold
+print(health, purse.to(gold), volume)

@@ -14,6 +14,16 @@ function node(parent,tag,text,cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
 }
 for(const [group,id,title,detail] of [
+ ['mathLessons','native_vectors','Native Vectors','Движение и направление'],
+ ['mathLessons','matrices','Matrices','Локальные координаты'],
+ ['mathLessons','palette','Palette','Смешивание цветов'],
+ ['mathLessons','units','Units','Скорость и расстояние'],
+ ['mathLessons','health','Health','Свои единицы и диапазоны'],
+ ['mathLessons','simulation','Simulation','Свободное падение'],
+ ['mathLessons','particles','Particles','Буферы частиц'],
+ ['mathLessons','solar_system','Solar System','Вращение векторов'],
+ ['mathLessons','bouncing_balls','Bouncing Balls','Упругий удар'],
+ ['mathLessons','cube3d','Cube3D','Интерполяция кватернионов'],
  ['expressLessons','pipeline','Цепочки операций','Лямбды и распаковка'],
  ['expressLessons','words','Текст Unicode','Строки и конвейеры'],
  ['expressLessons','toolkit','Библиотеки','Векторы, матрицы и цвета'],

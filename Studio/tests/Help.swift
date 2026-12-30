@@ -9,6 +9,8 @@ import WebKit
         ("let a = int.parse(\"5\")",0,"parse","nullable"),
         ("let a: Result[int, str] = Ok(1)",0,"Result","results"),
         ("raise ValueError(\"x\")",0,"raise","recovery"),
+        ("let v = vec2(1, 2)",0,"vec2","native-math"),
+        ("unit hp",0,"unit","units"),
         ("print(42)",0,"print","builtins"),
         ("print(len([1]))",0,"len","builtins"),
         ("from std.math import sqrt as root\nprint(root(4.0))",1,"root","math"),

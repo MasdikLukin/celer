@@ -11,6 +11,12 @@ function referenceFor({name,module,owner,signature,comment,source}){
   ]}
   return ['local']
  }
+ const exampleRoute=key=>{
+  const index=pages[key].blocks.findIndex(b=>b[0]==='code'&&b[2].split(/[^a-zA-Z_0-9]/).includes(name))
+  return index<0?[key]:[key,anchor(index)]
+ }
+ if(!module&&['unit','to','type'].includes(name))return exampleRoute('units')
+ if(!module&&(/^(i?vec[234]|mat[234]|color|quat|Rect|Circle|AABB|Sphere|Plane|Ray|Transform[23]D)$/.test(owner||name)||'normalized length_squared direction_to dot cross angle_to rotated swizzle slerp inverse determinant perspective orthographic lerp move_towards smooth_damp smoothstep clamp remap approximately hsv hsl rgb rgba'.split(' ').includes(name)))return exampleRoute('native-math')
  if(!module&&['null','Option','Some','None','parse','upper','lower','is_some','is_none'].includes(name))return ['nullable']
  if(['Result','Ok','Err','is_ok','is_err','unwrap','unwrap_err'].includes(name))return ['results']
  if(['try','except','raise','finally','defer','with','Error','ValueError','IOError','FileNotFoundError','IndexError','KeyError','OverflowError','ZeroDivisionError','RuntimeError'].includes(name))return ['recovery']
